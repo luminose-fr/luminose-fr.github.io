@@ -617,14 +617,28 @@ button.res-cal-jour {
 // retour est un lien au-dessus du titre, au nom de l'écran d'avant : il ajoute une page
 // à l'historique, comme tout lien. Un navigateur qui ne connaît pas :has() montre les
 // quatre écrans à la suite, et l'impression aussi : tout y reste lisible et utilisable.
+//
+// L'ancre de chaque écran est un élément vide, fixe en haut de la fenêtre : la viser ne
+// fait rien défiler, la page reste où elle est (Florent, 29/11 : une page qui remonte à
+// chaque étape est gênante).
 @media screen {
   @supports selector(:has(*)) {
+    .res-ancre {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 0;
+      height: 0;
+    }
+
     .res-aiguillage > section { display: none; }
 
-    .res-aiguillage > section:target,
-    .res-aiguillage:not(:has(> section:target)) > section:first-child { display: block; }
+    .res-aiguillage > .res-ancre:target + section,
+    .res-aiguillage:not(:has(> .res-ancre:target)) > section:first-of-type { display: block; }
   }
 }
+
+.res-ancre:focus { outline: none; }
 
 // Quand les écrans se suivent, de l'air entre deux.
 @media print {
@@ -641,12 +655,12 @@ button.res-cal-jour {
 // 24 px, filets, ombres de contact, un dégradé, un peu de mouvement. Polices et violets
 // du site inchangés.
 //
-// Une seule idée porte l'écran, tirée du nom et du métier : LA LUMIÈRE ET LE SEUIL. Le
-// jour passe sous les deux portes du premier écran ; la porte poussée, l'écran suivant
-// est éclairé. Rien d'autre ne brille : séances, lieux et textes restent unis.
+// Une seule idée, tirée du nom et du métier : LA LUMIÈRE ET LE SEUIL. Le jour passe sous
+// les deux portes du premier écran, et monte un peu quand on en pousse une. Rien
+// d'autre ne brille : titres, séances, lieux et textes restent unis. (Un halo derrière
+// le titre a été essayé puis retiré le 29/11 : trop grossier, surtout en sombre.)
 .res-aiguillage {
   --aig-carte: 24px;
-  --aig-bouton: 16px;
   // Un filet plutôt qu'un aplat ; plus soutenu sous le doigt ou le pointeur.
   --aig-trait: rgba(96, 64, 127, 0.16);
   --aig-trait-fort: rgba(96, 64, 127, 0.36);
@@ -657,9 +671,6 @@ button.res-cal-jour {
   --aig-lueur: rgba(255, 239, 222, 0.7);
   --aig-lueur-bord: rgba(237, 227, 255, 0.8);
   --aig-jour: #FFD7A6;
-  // Les deux violets du site, de l'un à l'autre.
-  --aig-degrade: linear-gradient(135deg, #6163A5 10%, #60407F 100%);
-  --aig-ombre-bouton: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 10px 18px -12px rgba(74, 40, 94, 0.7);
   --aig-courbe: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
@@ -670,57 +681,14 @@ button.res-cal-jour {
   --aig-lueur: rgba(232, 200, 159, 0.2);
   --aig-lueur-bord: rgba(99, 69, 117, 0.5);
   --aig-jour: #E8C89F;
-  --aig-ombre-bouton: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 10px 18px -12px rgba(0, 0, 0, 0.8);
 }
 
-// La lumière de l'écran : un halo derrière le titre. Il éclot à l'arrivée — c'est le
-// seul mouvement que personne n'a demandé —, puis respire à peine, lentement.
-.res-aiguillage > section {
-  position: relative;
-  isolation: isolate;
-  // L'écran visé se montre depuis le haut de la page, logo compris : la marge dépasse
-  // toute hauteur d'écran, le navigateur s'arrête donc tout en haut.
-  scroll-margin-top: 100vh;
-
-  // Il reçoit le focus en arrivant (tabindex="-1"), pour que la lecture reprenne à son
-  // titre ; sans cadre, comme les titres des autres écrans.
-  &:focus { outline: none; }
-
-  &::before {
-    content: "";
-    position: absolute;
-    z-index: -1;
-    top: -3.5rem;
-    left: -1rem;
-    width: min(27rem, 100%);
-    height: 15rem;
-    // Deux nappes : l'ivoire au cœur, le violet pâle autour, fondues l'une dans l'autre.
-    background:
-      radial-gradient(closest-side, var(--aig-lueur), transparent 72%) 12% 40% / 62% 70% no-repeat,
-      radial-gradient(closest-side, var(--aig-lueur-bord), transparent);
-    transform-origin: 25% 45%;
-    pointer-events: none;
-  }
-}
-
-@keyframes aig-eclosion {
-  from { opacity: 0; transform: scale(0.82); }
-}
-
-@keyframes aig-souffle {
-  to { transform: scale(1.07); }
-}
-
+// Le contenu d'un écran arrive par un fondu bref, sans glissement ni cascade.
 @keyframes aig-arrivee {
   from { opacity: 0; }
 }
 
 @media screen and (prefers-reduced-motion: no-preference) {
-  .res-aiguillage > section::before {
-    animation: aig-eclosion 0.9s var(--aig-courbe) backwards, aig-souffle 6s ease-in-out 0.9s infinite alternate;
-  }
-
-  // Le contenu, lui, est là tout de suite : un fondu bref, sans glissement ni cascade.
   .res-aiguillage > section > * { animation: aig-arrivee 0.24s ease-out backwards; }
 }
 
@@ -941,7 +909,7 @@ button.res-cal-jour {
 }
 
 // --- L'écran « Nouveau client » ---
-// Le bouton principal : les deux violets du site, de l'un à l'autre.
+// Le bouton principal : celui du site, sur toute la largeur du téléphone.
 .res-aiguillage .button.is-primary.res-aiguillage-action {
   display: flex;
   box-sizing: border-box;
@@ -949,16 +917,6 @@ button.res-cal-jour {
   height: auto;
   min-height: 3.25rem;
   margin-top: 1.5rem;
-  border: 0;
-  border-radius: var(--aig-bouton);
-  background-image: var(--aig-degrade);
-  box-shadow: var(--aig-ombre-bouton);
-  // Sur ce dégradé, le texte est blanc dans les deux thèmes.
-  color: #FFFFFF;
-  transition: filter 0.2s, translate 0.08s var(--aig-courbe);
-
-  &:hover { filter: brightness(1.07); }
-  &:active { translate: 0 1px; }
 }
 
 .res-aiguillage-suite {
@@ -1017,12 +975,10 @@ button.res-cal-jour {
   .res-porte::after,
   .res-voie,
   .res-chevron,
-  .res-parent::before,
-  .res-aiguillage .button.is-primary.res-aiguillage-action { transition: none; }
+  .res-parent::before { transition: none; }
 
   .res-porte:active,
-  .res-voie:active,
-  .res-aiguillage .button.is-primary.res-aiguillage-action:active { translate: none; }
+  .res-voie:active { translate: none; }
 }
 
 @include mixins.tablet {

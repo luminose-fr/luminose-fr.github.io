@@ -13,11 +13,15 @@ redirect_from:
   qui s'ouvrait sur « Prendre un rendez-vous » (décision de Florent, 29/11/2026) : les
   parcours sont des pages, leur premier pas aussi.
 
-  Quatre écrans, ceux de l'ancienne fenêtre, textes compris. Chacun est une section qui a
-  son adresse (rendez-vous.html#deja-client) ; les choix sont des liens. Aucun script :
-  la feuille n'affiche que la section visée par l'adresse, la première sans ancre
-  (_sass/ui-reservation.scss, « L'aiguillage »). Le bouton Précédent du navigateur, un
-  lien direct vers un écran et la lecture d'écran en découlent.
+  Quatre écrans, ceux de l'ancienne fenêtre, textes compris. Chacun a son adresse
+  (rendez-vous.html#deja-client) ; les choix sont des liens. Aucun script : la feuille
+  n'affiche que l'écran dont l'ancre est visée par l'adresse, le premier sans ancre
+  (_sass/ui-reservation.scss, « L'aiguillage »). Le bouton Précédent du navigateur et
+  les liens directs en découlent.
+
+  L'ancre est un élément vide posé DEVANT sa section, et fixe à l'écran : le navigateur
+  n'a donc rien à faire défiler pour l'atteindre, et la page ne bouge pas quand on
+  change d'écran. Elle reçoit le focus ; la section qui la suit est lue ensuite.
 
   Le retour : un lien au-dessus du titre, qui porte le nom de l'écran d'avant.
 
@@ -32,7 +36,8 @@ redirect_from:
   <div class="campagne-conteneur">
     <div class="res-page res-aiguillage">
 
-      <section id="choix" tabindex="-1" aria-labelledby="t-choix">
+      <span class="res-ancre" id="choix" tabindex="-1"></span>
+      <section aria-labelledby="t-choix">
         <h1 id="t-choix">Prendre rendez-vous</h1>
         <ul class="res-portes">
           <li><a class="res-porte" href="#nouveau-client" data-track="bt_prise_rdv_nouveau_client"><span class="res-porte-nom">Nouveau client</span><span class="res-chevron" aria-hidden="true"></span></a></li>
@@ -41,7 +46,8 @@ redirect_from:
         <p class="res-aiguillage-note">Note : depuis janvier 2026, le paiement des séances doit se faire au moins 3 jours avant votre séance.</p>
       </section>
 
-      <section id="nouveau-client" tabindex="-1" aria-labelledby="t-nouveau-client">
+      <span class="res-ancre" id="nouveau-client" tabindex="-1"></span>
+      <section aria-labelledby="t-nouveau-client">
         <a class="res-parent" href="#choix">Prendre rendez-vous</a>
         <h1 id="t-nouveau-client">Nouveau client</h1>
         <p>Je ne propose pas de séances ponctuelles : mon accompagnement se construit dans la durée. Tout commence par un échange téléphonique offert, d'une vingtaine de minutes, pour faire connaissance et vérifier que je peux vous aider.</p>
@@ -53,7 +59,8 @@ redirect_from:
         </details>
       </section>
 
-      <section id="deja-client" tabindex="-1" aria-labelledby="t-deja-client">
+      <span class="res-ancre" id="deja-client" tabindex="-1"></span>
+      <section aria-labelledby="t-deja-client">
         <a class="res-parent" href="#choix">Prendre rendez-vous</a>
         <h1 id="t-deja-client">Déjà client</h1>
         <p class="res-groupe" id="g-suivi">Séance de suivi</p>
@@ -88,7 +95,8 @@ redirect_from:
         </ul>
       </section>
 
-      <section id="seance-adulte" tabindex="-1" aria-labelledby="t-seance-adulte">
+      <span class="res-ancre" id="seance-adulte" tabindex="-1"></span>
+      <section aria-labelledby="t-seance-adulte">
         <a class="res-parent" href="#deja-client">Déjà client</a>
         <h1 id="t-seance-adulte">Séance adulte ou adolescent</h1>
         <ul class="res-voies">

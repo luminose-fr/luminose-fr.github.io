@@ -433,7 +433,11 @@
       var retour = cible.querySelector('[data-precedent]');
       if (retour) retour.hidden = actifs()[0] === cible;
       cible.hidden = false;
-      window.scrollTo(0, 0);
+      // La page ne remonte que si le début du parcours est sorti de la vue, et jusqu'à
+      // lui seulement — en douceur, sauf si l'appareil demande moins d'animations.
+      var repere = cible.closest('.res-page') || cible;
+      var haut = repere.getBoundingClientRect().top;
+      if (haut < 0) window.scrollBy({ top: haut - 12, behavior: (sansEffet || !DUREE) ? 'auto' : 'smooth' });
       mesurer();
       enregistrer();
       // Deux images : la première pose l'état de départ, la seconde lance la transition.

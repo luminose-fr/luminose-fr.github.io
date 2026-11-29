@@ -1,0 +1,179 @@
+// ============================================
+// CHARTE V2 — UN ESSAI (Florent, 29/11/2026)
+// ============================================
+// Ce que la charte du site pourrait devenir, sans toucher à sa structure, à ses polices
+// ni à ses violets. Cette feuille se charge en dernier et ne fait que surcharger : la
+// retirer de css/main.scss rend le site tel qu'il était.
+//
+// Le parti :
+// - TROIS RAYONS au lieu d'un. La carte (24 px), ce qu'elle contient et ce qu'on
+//   actionne (16 px), le détail (8 px). Le jeton historique du site, employé partout,
+//   devient celui des cartes ; boutons, champs, barres et étiquettes le redéfinissent
+//   pour eux-mêmes.
+// - DES FILETS plutôt que des bordures épaisses ; une ombre de contact, courte et
+//   teintée, pour ce qui se choisit — rien pour ce qui se lit.
+// - UN SEUL DÉGRADÉ : les deux violets du site, celui des sections violettes ; le
+//   bouton principal le prend aussi. Un reflet très léger l'éclaire d'en haut à gauche.
+// - PRESQUE RIEN NE BOUGE : un bouton s'enfonce d'un pixel, le filet d'un choix se
+//   renforce. Rien avec prefers-reduced-motion.
+@use "ui-variables" as v;
+
+:root {
+  --lum-rayon-carte: 24px;
+  --lum-rayon-interieur: 16px;
+  --lum-rayon-detail: 8px;
+  --bulma-radius-large: var(--lum-rayon-carte);
+  --bulma-radius: var(--lum-rayon-interieur);
+  --bulma-radius-medium: var(--lum-rayon-interieur);
+
+  --lum-filet: rgba(96, 64, 127, 0.16);
+  --lum-filet-fort: rgba(96, 64, 127, 0.36);
+  --lum-ombre-contact: 0 1px 1px rgba(74, 40, 94, 0.05), 0 8px 16px -12px rgba(74, 40, 94, 0.4);
+  --lum-ombre-bouton: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 8px 16px -12px rgba(74, 40, 94, 0.7);
+  --lum-degrade: linear-gradient(135deg, #{v.$purple} 10%, #{v.$purple-heavy} 100%);
+  --lum-reflet: radial-gradient(120% 140% at 0% 0%, rgba(255, 255, 255, 0.13), transparent 55%);
+  // Le jour sous la porte : la seule teinte chaude, et seulement là.
+  --lum-jour: #FFD7A6;
+  --lum-courbe: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+@mixin charte-sombre {
+  --lum-filet: rgba(187, 149, 221, 0.22);
+  --lum-filet-fort: rgba(187, 149, 221, 0.5);
+  --lum-ombre-contact: 0 1px 1px rgba(0, 0, 0, 0.25), 0 10px 18px -12px rgba(0, 0, 0, 0.7);
+  --lum-ombre-bouton: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 10px 18px -12px rgba(0, 0, 0, 0.8);
+  --lum-reflet: radial-gradient(120% 140% at 0% 0%, rgba(255, 255, 255, 0.07), transparent 55%);
+  --lum-jour: #E8C89F;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root { @include charte-sombre; }
+}
+
+[data-theme=dark],
+.theme-dark { @include charte-sombre; }
+
+// --- Ce qu'on actionne : 16 px ---
+.button,
+.input,
+.textarea,
+.select select,
+#main-navbar,
+#secondary-navbar,
+.main-navbar-alt,
+section.newsletter form {
+  --bulma-radius-large: var(--lum-rayon-interieur);
+}
+
+// --- Le détail : 8 px. Une étiquette ne doit pas ressembler à un bouton. ---
+.tag,
+.is-styled-tag,
+.article .achat .infos .ligne span.valeur,
+.res-cal-jour {
+  --bulma-radius-large: var(--lum-rayon-detail);
+}
+
+.tag { border-radius: var(--lum-rayon-detail); }
+
+// --- Les sous-menus : la page en cours en pastille, sur téléphone comme sur ordinateur ---
+#relative-navbar,
+.entete-sous-menu {
+  --bulma-radius-large: 999px;
+}
+
+// --- Le bouton principal : le dégradé des sections violettes ---
+.button.is-primary,
+a.button.is-primary,
+button.button.is-primary {
+  border-color: transparent;
+  background-image: var(--lum-reflet), var(--lum-degrade);
+  box-shadow: var(--lum-ombre-bouton);
+  color: #FFFFFF;
+
+  &:hover,
+  &:focus-visible {
+    border-color: transparent;
+    color: #FFFFFF;
+    filter: brightness(1.07);
+  }
+
+  &[disabled],
+  &.is-loading { box-shadow: none; }
+}
+
+// Le bouton secondaire : un filet, plus soutenu au survol.
+a.button.is-purple-bordered,
+button.button.is-purple-bordered {
+  border: 1px solid var(--lum-filet-fort);
+
+  &:hover { border-color: v.$purple; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .button { transition: translate 0.08s var(--lum-courbe), filter 0.2s, border-color 0.2s; }
+  .button:active { translate: 0 1px; }
+}
+
+// --- Les cartes à filet : ce qu'on consulte comme un tout ---
+.purple-border,
+.citation {
+  border: 1px solid var(--lum-filet);
+}
+
+// La carte de l'auteur : sans le motif de vagues ni le second cadre.
+section.florent,
+.column section.florent {
+  border: 1px solid var(--lum-filet);
+  background: var(--res-fond);
+  background-image: none;
+
+  .container {
+    border: 0;
+    background: transparent;
+  }
+}
+
+// --- Les sections violettes : le même dégradé, éclairé d'en haut à gauche ---
+section.highlight,
+section.article div.highlight,
+#md-cookies > .modal-content {
+  background-image: var(--lum-reflet), linear-gradient(135deg, v.$purple, v.$purple-heavy);
+}
+
+// --- Les images de contenu prennent le rayon des cartes ---
+.content img.fill,
+.content .illustration img,
+.campagne-vecu-image img {
+  border-radius: var(--lum-rayon-carte);
+}
+
+// --- Les choix qui mènent quelque part : filet, ombre de contact ---
+section.payer-seance .liste-evenements a.evenement,
+.push-confirmation section.evenements .liste-evenements a.evenement {
+  border-radius: var(--lum-rayon-carte);
+  box-shadow: var(--lum-ombre-contact);
+}
+
+// --- Le parcours de réservation suit ---
+.res-heure label.button,
+.res-nav .button,
+.res-actions .button { min-height: 2.75rem; }
+
+.res-panneau { border: 1px solid transparent; }
+
+// D'une page à l'autre : un fondu bref au lieu d'un éclair blanc, là où le navigateur
+// le permet. À juger en recette, sur un vrai téléphone.
+@view-transition {
+  navigation: auto;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.16s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) { animation: none !important; }
+}
