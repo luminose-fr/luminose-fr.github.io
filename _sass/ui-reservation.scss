@@ -614,17 +614,25 @@ button.res-cal-jour {
 //
 // Un écran à la fois, sans script. Chaque écran est une section qui a son ancre ; seule
 // celle que vise l'adresse s'affiche (:target), la première quand l'adresse n'en vise
-// aucune. Le bouton Précédent du navigateur et les liens directs en découlent. Un
-// navigateur qui ne connaît pas :has() montre les quatre écrans à la suite : tout y
-// reste utilisable.
-@supports selector(:has(*)) {
-  .res-aiguillage > section { display: none; }
+// aucune. Le bouton Précédent du navigateur et les liens directs en découlent.
+// « Retour » est un lien vers l'écran d'avant : il ajoute une page à l'historique, comme
+// tout lien. Un navigateur qui ne connaît pas :has() montre les quatre écrans à la
+// suite, et l'impression aussi : tout y reste lisible et utilisable.
+@media screen {
+  @supports selector(:has(*)) {
+    .res-aiguillage > section { display: none; }
 
-  .res-aiguillage > section:target,
-  .res-aiguillage:not(:has(> section:target)) > section:first-child {
-    display: block;
-    animation: res-apparait 0.18s ease;
+    .res-aiguillage > section:target,
+    .res-aiguillage:not(:has(> section:target)) > section:first-child {
+      display: block;
+      animation: res-apparait 0.18s ease;
+    }
   }
+}
+
+// Quand les écrans se suivent, de l'air entre deux.
+@media print {
+  .res-aiguillage > section + section { margin-top: 3rem; }
 }
 
 @supports not selector(:has(*)) {
