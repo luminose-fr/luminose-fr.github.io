@@ -1,0 +1,104 @@
+---
+layout: campagne
+title: "Prendre rendez-vous - Luminose"
+description: "Prendre rendez-vous avec Florent Jaouali, psychopraticien transpersonnel à Villefranche-de-Lauragais : premier échange offert, séance de suivi, breathwork holotropique."
+section: reservation
+sitemap: false
+---
+
+{% comment %}
+  L'aiguillage : par où l'on entre dans la prise de rendez-vous. Il remplace la fenêtre
+  qui s'ouvrait sur « Prendre un rendez-vous » (décision de Florent, 29/11/2026) : les
+  parcours sont des pages, leur premier pas aussi.
+
+  Quatre écrans, ceux de l'ancienne fenêtre, textes compris. Chacun est une section qui a
+  son adresse (rendez-vous.html#deja-client) ; les choix sont des liens. Aucun script :
+  la feuille n'affiche que la section visée par l'adresse, la première sans ancre
+  (_sass/ui-reservation.scss, « L'aiguillage »). Le bouton Précédent du navigateur, un
+  lien direct vers un écran et la lecture d'écran en découlent.
+
+  Les data-track sont ceux de la fenêtre, sur des liens <a> : la mesure du site
+  (« Clic CTA », js/luminose.js) et les déclencheurs de Tag Manager s'y accrochent.
+  « bt_prise_rdv_deja_client » retire en plus la personne des analyses d'acquisition.
+
+  Durées et tarifs : ceux de la fenêtre, écrits comme sur les écrans de réservation.
+  CLAUDE.md, garde-fou 4 : ils ne changent pas sans instruction de Florent.
+{% endcomment %}
+<section class="campagne-section campagne-etape res-section">
+  <div class="campagne-conteneur">
+    <div class="res-page res-aiguillage">
+
+      <section id="choix" tabindex="-1" aria-labelledby="t-choix">
+        <h1 id="t-choix">Prendre rendez-vous</h1>
+        <div class="res-panneau">
+          <ul class="res-voies">
+            <li><a class="res-voie est-seule-ligne" href="#nouveau-client" data-track="bt_prise_rdv_nouveau_client">
+              <span class="res-voie-titre">Nouveau client</span>
+            </a></li>
+            <li><a class="res-voie est-seule-ligne" href="#deja-client" data-track="bt_prise_rdv_deja_client">
+              <span class="res-voie-titre">Déjà client</span>
+            </a></li>
+          </ul>
+        </div>
+        <p class="help">Note : depuis janvier 2026, le paiement des séances doit se faire au moins 3 jours avant votre séance.</p>
+      </section>
+
+      <section id="nouveau-client" tabindex="-1" aria-labelledby="t-nouveau-client">
+        <p class="res-aiguillage-retour"><a class="button is-white is-purple-bordered res-nav-retour" href="#choix">Retour</a></p>
+        <h1 id="t-nouveau-client">Nouveau client</h1>
+        <p>Je ne propose pas de séances ponctuelles : mon accompagnement se construit dans la durée. Tout commence par un échange téléphonique offert, d'une vingtaine de minutes, pour faire connaissance et vérifier que je peux vous aider.</p>
+        <p>Vous souhaitez seulement découvrir le breathwork holotropique ? C'est possible en une séance, après le même échange de 20 minutes. <a href="{{ site.baseurl }}/respiration-holotropique/decouverte.html" data-track="bt_prise_rdv_decouverte_breathwork">Découvrir le breathwork</a></p>
+        <div class="res-actions">
+          <a class="button is-primary" href="{{ site.baseurl }}/rendez-vous/rencontre.html" data-track="bt_prise_rdv_initier_parcours">Initier un parcours</a>
+          <a class="button is-white is-purple-bordered" href="{{ site.baseurl }}/commencer-un-accompagnement.html">Comprendre le parcours</a>
+        </div>
+      </section>
+
+      <section id="deja-client" tabindex="-1" aria-labelledby="t-deja-client">
+        <p class="res-aiguillage-retour"><a class="button is-white is-purple-bordered res-nav-retour" href="#choix">Retour</a></p>
+        <h1 id="t-deja-client">Déjà client</h1>
+        <div class="res-panneau">
+          <p class="res-intro" id="g-suivi">Séance de suivi</p>
+          <ul class="res-voies" aria-labelledby="g-suivi">
+            <li><a class="res-voie" href="#seance-adulte" data-track="bt_prise_rdv_seance_adulte">
+              <span class="res-voie-titre">Séance adulte ou adolescent</span>
+              <span class="res-voie-detail">Pour les adultes et adolescents de plus de 14 ans.</span>
+              <span class="res-voie-faits"><span class="is-styled-tag">1&nbsp;h&nbsp;30</span> <span class="is-styled-tag">80&nbsp;€</span></span>
+            </a></li>
+            <li><a class="res-voie" href="{{ site.baseurl }}/rendez-vous/seance-enfant.html" data-track="bt_prise_rdv_seance_enfant">
+              <span class="res-voie-titre">Séance enfant</span>
+              <span class="res-voie-detail">Pour les enfants de 10 à 14 ans.<br>Note : les séances se déroulent sans le(s) parent(s).</span>
+              <span class="res-voie-faits"><span class="is-styled-tag">1&nbsp;h</span> <span class="is-styled-tag">60&nbsp;€</span></span>
+            </a></li>
+          </ul>
+          <p class="res-intro" id="g-breathwork">Breathwork holotropique</p>
+          <ul class="res-voies" aria-labelledby="g-breathwork">
+            <li><a class="res-voie" href="{{ site.baseurl }}/rendez-vous/breathwork.html" data-track="bt_prise_rdv_seance_breathwork">
+              <span class="res-voie-titre">Séance de respiration holotropique</span>
+              <span class="res-voie-detail">Pour les adultes et adolescents de plus de 16 ans.<br>Inclut une séance d'intégration de 30&nbsp;min 1 à 2 semaines après la respiration.</span>
+              <span class="res-voie-faits"><span class="is-styled-tag">1&nbsp;h&nbsp;45</span> + <span class="is-styled-tag">30&nbsp;min</span> <span class="is-styled-tag">140&nbsp;€</span></span>
+            </a></li>
+          </ul>
+        </div>
+      </section>
+
+      <section id="seance-adulte" tabindex="-1" aria-labelledby="t-seance-adulte">
+        <p class="res-aiguillage-retour"><a class="button is-white is-purple-bordered res-nav-retour" href="#deja-client">Retour</a></p>
+        <h1 id="t-seance-adulte">Séance adulte ou adolescent</h1>
+        <div class="res-panneau">
+          <ul class="res-voies">
+            <li><a class="res-voie" href="{{ site.baseurl }}/rendez-vous/seance.html" data-track="bt_prise_rdv_seance_adulte_presence">
+              <span class="res-voie-titre">En présence</span>
+              <span class="res-voie-detail">2 Avenue de Verdun, 31290 Villefranche-de-Lauragais</span>
+            </a></li>
+            <li><a class="res-voie" href="{{ site.baseurl }}/rendez-vous/seance-distance.html" data-track="bt_prise_rdv_seance_adulte_distance">
+              <span class="res-voie-titre">À distance</span>
+              <span class="res-voie-detail">En visio-conférence avec <i class="fas fa-video" aria-hidden="true"></i> Google Meet.</span>
+            </a></li>
+          </ul>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</section>
