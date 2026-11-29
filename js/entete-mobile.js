@@ -1,15 +1,33 @@
-// Proposition d'en-tête pour téléphone (_includes/maquettes/entete-mobile.html).
+// L'en-tête pour téléphone, sous 769 px (_includes/entete-telephone.html).
+// Ouvrir et fermer le menu, rendre la page inerte pendant ce temps, amener la page en
+// cours dans le sous-menu. Chargé une fois, par _includes/scripts.html ; sur une page
+// sans navigation, il ne trouve pas l'en-tête et ne fait rien.
+//
+// La page inerte s'appuie sur l'attribut `inert`, sans solution de rechange :
+// Safari 15.5, Chrome 102, Firefox 112 et suivants.
 (function () {
   'use strict';
 
   var entete = document.querySelector('[data-entete-mobile]');
-  if (!entete) return;
+  if (!entete || entete.hasAttribute('data-entete-actif')) return;
+  entete.setAttribute('data-entete-actif', '');
 
   var bouton = entete.querySelector('[data-entete-menu]');
   var menu = document.getElementById('entete-menu');
+  // La même largeur que is-hidden-tablet, qui masque l'en-tête au-dessus.
+  var auDessusDuSeuil = window.matchMedia('(min-width: 769px)');
+
+  function estOuvert() {
+    return bouton.getAttribute('aria-expanded') === 'true';
+  }
+
+  // Fermé, le menu n'est atteignable ni au clavier ni au lecteur d'écran, tout de suite :
+  // `inert` n'attend pas la fin du fondu (la visibilité, elle, attend).
+  menu.inert = true;
 
   function ouvrir(ouvert) {
     menu.classList.toggle('est-ouvert', ouvert);
+    menu.inert = !ouvert;
     bouton.setAttribute('aria-expanded', ouvert ? 'true' : 'false');
     // Le même bouton ouvre et ferme : son libellé dit ce qu'il fera.
     bouton.textContent = ouvert ? 'Fermer' : 'Menu';
@@ -21,42 +39,62 @@
 
   // Menu ouvert, la page qu'il recouvre ne doit plus recevoir ni le clavier ni le
   // lecteur d'écran : tout ce qui n'est pas l'en-tête devient inerte, puis le redevient.
+  // Un élément déjà inerte avant l'ouverture le reste après la fermeture.
   function rendreLeResteInerte(ouvert) {
     for (var noeud = entete; noeud && noeud !== document.body; noeud = noeud.parentNode) {
       Array.prototype.forEach.call(noeud.parentNode.children, function (voisin) {
         if (voisin === noeud || voisin.tagName === 'SCRIPT') return;
         if (ouvert && !voisin.inert) {
           voisin.inert = true;
-          voisin.dataset.enteteInerte = '';
-        } else if (!ouvert && 'enteteInerte' in voisin.dataset) {
+          voisin.setAttribute('data-entete-inerte', '');
+        } else if (!ouvert && voisin.hasAttribute('data-entete-inerte')) {
           voisin.inert = false;
-          delete voisin.dataset.enteteInerte;
+          voisin.removeAttribute('data-entete-inerte');
         }
       });
     }
   }
 
   bouton.addEventListener('click', function () {
-    ouvrir(bouton.getAttribute('aria-expanded') !== 'true');
+    ouvrir(!estOuvert());
   });
 
   // Un lien du menu, ou « Rendez-vous » dans la barre, referme le menu avant d'agir.
   entete.addEventListener('click', function (e) {
-    if (e.target.closest('a')) ouvrir(false);
+    if (e.target.closest('a') && estOuvert()) ouvrir(false);
   });
 
   document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape' && bouton.getAttribute('aria-expanded') === 'true') {
+    if (e.key === 'Escape' && estOuvert()) {
       ouvrir(false);
       bouton.focus();
     }
   });
 
+  // Au passage du seuil (un téléphone qu'on pivote, une fenêtre qu'on élargit), la barre
+  // et son bouton « Fermer » disparaissent : le menu se referme de lui-même, et si le
+  // focus était dans l'en-tête, il passe au premier lien visible de la navigation.
+  function auPassageDuSeuil() {
+    if (auDessusDuSeuil.matches) {
+      var focusDedans = entete.contains(document.activeElement);
+      if (estOuvert()) ouvrir(false);
+      if (focusDedans) {
+        var liens = document.querySelectorAll('header.entete-ordinateur a[href]');
+        for (var i = 0; i < liens.length; i++) {
+          if (liens[i].getClientRects().length) { liens[i].focus(); break; }
+        }
+      }
+    } else {
+      positionner();
+    }
+  }
+  if (auDessusDuSeuil.addEventListener) auDessusDuSeuil.addEventListener('change', auPassageDuSeuil);
+  else if (auDessusDuSeuil.addListener) auDessusDuSeuil.addListener(auPassageDuSeuil);
+
   // Le sous-menu défile sur le côté. La page en cours est amenée à l'écran sans être
   // centrée : le lien qui la précède reste coupé à mi-mot, ce qui dit mieux qu'un fondu
   // qu'il y a d'autres pages de ce côté. Le fondu ne se pose que là où il reste à défiler.
   var sousMenu = document.querySelector('[data-entete-sous-menu]');
-  if (!sousMenu) return;
 
   function fondus() {
     var reste = sousMenu.scrollWidth - sousMenu.clientWidth - sousMenu.scrollLeft;
@@ -64,23 +102,39 @@
     sousMenu.classList.toggle('a-defiler-a-droite', reste > 2);
   }
 
-  var enCours = sousMenu.querySelector('[aria-current]');
-  var precedent = enCours && enCours.previousElementSibling;
-  if (precedent) {
-    var coupe = precedent.offsetLeft + precedent.offsetWidth / 2;
-    // La page en cours doit tenir entière à l'écran, même si son libellé est long.
-    var entiere = enCours.offsetLeft + enCours.offsetWidth + 16 - sousMenu.clientWidth;
-    var voulu = Math.max(coupe, entiere, 0);
-    // En fin de liste, la ligne ne défile pas assez loin pour couper le lien précédent :
-    // un blanc après le dernier lien lui en donne la course.
-    var manque = voulu - (sousMenu.scrollWidth - sousMenu.clientWidth);
-    if (manque > 0) {
-      var dernier = sousMenu.lastElementChild;
-      dernier.style.marginRight = (parseFloat(getComputedStyle(dernier).marginRight) + manque) + 'px';
+  // Calculé à l'entrée sous le seuil et quand la largeur change : masqué (au-dessus du
+  // seuil), le sous-menu n'a pas de largeur, et le calcul n'a pas de sens.
+  function positionner() {
+    if (!sousMenu || !sousMenu.clientWidth) return;
+    var dernier = sousMenu.lastElementChild;
+    dernier.style.marginRight = '';
+    var enCours = sousMenu.querySelector('[aria-current]');
+    var precedent = enCours && enCours.previousElementSibling;
+    var voulu = 0;
+    if (precedent) {
+      var coupe = precedent.offsetLeft + precedent.offsetWidth / 2;
+      // La page en cours doit tenir entière à l'écran, même si son libellé est long.
+      var entiere = enCours.offsetLeft + enCours.offsetWidth + 16 - sousMenu.clientWidth;
+      voulu = Math.max(coupe, entiere, 0);
+      // En fin de liste, la ligne ne défile pas assez loin pour couper le lien précédent :
+      // un blanc après le dernier lien lui en donne la course.
+      var manque = voulu - (sousMenu.scrollWidth - sousMenu.clientWidth);
+      if (manque > 0) {
+        dernier.style.marginRight = (parseFloat(getComputedStyle(dernier).marginRight) + manque) + 'px';
+      }
     }
     sousMenu.scrollLeft = voulu;
+    fondus();
   }
+
+  if (!sousMenu) return;
+  var largeur = window.innerWidth;
   sousMenu.addEventListener('scroll', fondus, { passive: true });
-  window.addEventListener('resize', fondus);
-  fondus();
+  window.addEventListener('resize', function () {
+    // Le défilement vertical d'un téléphone change la hauteur, pas la largeur.
+    if (window.innerWidth === largeur) return;
+    largeur = window.innerWidth;
+    positionner();
+  });
+  positionner();
 })();

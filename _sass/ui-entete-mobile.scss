@@ -1,23 +1,24 @@
 // ============================================
-// PROPOSITION d'en-tête pour téléphone (24/11/2026) — _includes/maquettes/entete-mobile.html.
-// Montrée sur la seule page maquettes/reservation/ (body.maquette-entete) ; l'en-tête
-// actuel n'est pas touché.
+// L'en-tête pour téléphone, sous 769 px — _includes/entete-telephone.html, appelé par
+// la navigation (_includes/navigation.html) ; comportement : js/entete-mobile.js.
 //
-// Le constat : sur un téléphone, le logo empilé, les deux boutons et le sous-menu en
-// liste prennent environ 400px avant le premier titre d'une page de rubrique.
-// La proposition : 60px de barre collée, 52px de sous-menu sur une ligne.
+// Une barre de 60 px collée en haut (logo, « Rendez-vous », « Menu »), le menu du
+// premier niveau ouvert sous elle, et le sous-menu de la rubrique sur une ligne qui
+// défile sur le côté, non collé. La page en cours n'y est pas centrée : le lien
+// précédent reste coupé, pour montrer qu'il défile ; ses liens font 44 px de haut.
 //
 // Rien de neuf à l'œil : les boutons sont ceux de la navigation (.button.is-primary,
 // .button.is-white.is-purple-bordered, 44px), le menu ouvert reprend le fond pâle,
-// les liens et la page en cours sur fond blanc du menu actuel, la pastille du
+// les liens et la page en cours sur fond blanc du menu d'origine, la pastille du
 // sous-menu reprend le vert (et l'orange du thème sombre) de son élément actif.
-// Ne sont d'ici que la mise en rangée, le collage et le défilement du sous-menu.
-// Après la relecture du 24/11 : la page en cours n'est plus centrée dans le sous-menu
-// (le lien précédent reste coupé, pour montrer qu'il défile), ses liens font 44px de
-// haut, et la page devient inerte quand le menu est ouvert (js/entete-mobile.js).
+//
+// Une seule des deux variantes existe à une largeur donnée. L'en-tête pour téléphone
+// et son sous-menu portent is-hidden-tablet (Bulma : « screen and (min-width: 769px),
+// print ») ; l'en-tête d'origine est masqué par la requête exactement complémentaire,
+// « not screen and (min-width: 769px) », et non par « max-width: 768px », qui
+// laisserait les deux à 768,5 px. À l'impression, c'est l'en-tête d'origine.
 // ============================================
 @use "ui-variables" as v;
-@use "bulma-1.0.4/sass/utilities/mixins";
 
 $barre: 3.75rem;
 
@@ -35,19 +36,13 @@ $barre: 3.75rem;
   --entete-sous-menu-actif-texte: #{v.$green-heavy};
 }
 
-@include mixins.mobile {
-  // --- Sur la page de démonstration : l'en-tête actuel laisse la place ---
-  body.maquette-entete {
-    > header.section.header { display: none; }
+// Sous le seuil : tout ce qui suit, sauf le thème sombre.
+@media not screen and (min-width: 769px) {
+  // --- L'en-tête d'origine laisse la place, en entier ---
+  header.entete-ordinateur { display: none; }
 
-    // Le script de l'en-tête actuel compense sa barre fixe par un remplissage du body ;
-    // la barre proposée est collée (sticky) et n'en a pas besoin.
-    &.has-navbar-fixed-top { padding-top: 0; }
-  }
-
-  // Le site met « overflow-x: hidden » sur html ET body en mobile, ce qui empêche tout
-  // collage ; « clip » coupe le débordement de la même façon sans ce défaut.
-  body:has(.entete-mobile) { overflow-x: clip; }
+  // Une ancre, ou un élément qui reçoit le focus, n'arrive pas sous la barre.
+  html { scroll-padding-top: calc(#{$barre} + 0.5rem); }
 
   // --- La barre : logo à gauche, rendez-vous et menu à droite ---
   .entete-mobile {
@@ -198,6 +193,13 @@ $barre: 3.75rem;
     .entete-actions .button { padding-left: 0.625rem; padding-right: 0.625rem; }
     .entete-actions [data-entete-menu] { min-width: 4.5rem; }
   }
+}
+
+// À l'impression, la requête ci-dessus vaut aussi (« not screen ») : l'en-tête
+// d'origine s'imprime, comme avant ; celui pour téléphone, masqué par is-hidden-tablet,
+// ne s'imprime pas.
+@media print {
+  header.entete-ordinateur { display: block; }
 }
 
 // --- Thème sombre : les couleurs que le site donne déjà à sa navigation ---
