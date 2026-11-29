@@ -41,8 +41,11 @@ $barre: 3.75rem;
   // --- L'en-tête d'origine laisse la place, en entier ---
   header.entete-ordinateur { display: none; }
 
-  // Une ancre, ou un élément qui reçoit le focus, n'arrive pas sous la barre.
-  html { scroll-padding-top: calc(#{$barre} + 0.5rem); }
+  // Une ancre, ou un élément qui reçoit le focus, n'arrive pas sous la barre. Par une
+  // marge sur ce qui défile, et non par scroll-padding sur html : une barre collée en
+  // haut tomberait dans cette marge, et y amener le focus ferait remonter la page.
+  body > :not([data-entete-mobile]),
+  body > :not([data-entete-mobile]) * { scroll-margin-top: calc(#{$barre} + 0.5rem); }
 
   // --- La barre : logo à gauche, rendez-vous et menu à droite ---
   .entete-mobile {

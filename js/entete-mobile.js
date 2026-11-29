@@ -74,9 +74,15 @@
   // Au passage du seuil (un téléphone qu'on pivote, une fenêtre qu'on élargit), la barre
   // et son bouton « Fermer » disparaissent : le menu se referme de lui-même, et si le
   // focus était dans l'en-tête, il passe au premier lien visible de la navigation.
+  // Un élément focalisé qui devient masqué perd le focus avant que le passage du seuil
+  // soit annoncé : on retient donc où était le dernier focus.
+  var focusDansEntete = false;
+  document.addEventListener('focusin', function (e) { focusDansEntete = entete.contains(e.target); });
+
   function auPassageDuSeuil() {
     if (auDessusDuSeuil.matches) {
-      var focusDedans = entete.contains(document.activeElement);
+      var actif = document.activeElement;
+      var focusDedans = entete.contains(actif) || ((!actif || actif === document.body) && focusDansEntete);
       if (estOuvert()) ouvrir(false);
       if (focusDedans) {
         var liens = document.querySelectorAll('header.entete-ordinateur a[href]');
@@ -111,7 +117,9 @@
     var enCours = sousMenu.querySelector('[aria-current]');
     var precedent = enCours && enCours.previousElementSibling;
     var voulu = 0;
-    if (precedent) {
+    // Toute la ligne tient à l'écran : rien à faire défiler, rien à couper.
+    var deborde = sousMenu.scrollWidth > sousMenu.clientWidth + 1;
+    if (precedent && deborde) {
       var coupe = precedent.offsetLeft + precedent.offsetWidth / 2;
       // La page en cours doit tenir entière à l'écran, même si son libellé est long.
       var entiere = enCours.offsetLeft + enCours.offsetWidth + 16 - sousMenu.clientWidth;
