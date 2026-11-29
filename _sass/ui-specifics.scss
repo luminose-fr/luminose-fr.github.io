@@ -8,25 +8,10 @@
     margin-top:0;
   }
 
-  body.has-relative-navbar-fixed-top {
-    //padding-top: 15rem;
-  }
-
-  body.has-navbar-fixed-top {
-    padding-top: 14.6rem;
-
-    .section.header {
-      padding-bottom: 0;
-      //padding-top:10.2rem;
-    }
-
-    #main-navbar {
-      #main-navigation.navbar-menu {
-        display: none;
-      }
-    }
-  }
-
+  // Sous 769 px, l'en-tête d'origine est masqué en entier (_sass/ui-entete-mobile.scss) :
+  // ses règles pour téléphone (logo empilé, boutons, menu déroulant, sous-menu en
+  // liste) sont parties avec lui. Restent celles de l'en-tête du gabarit « essentiel »,
+  // qui le garde à toute largeur.
   #secondary-navbar {
     display: none;
 
@@ -39,184 +24,6 @@
     }
   }
 
-  #relative-navbar {
-    display: block;
-    height: auto;
-    position: static;
-    padding-top: 0;
-    padding-bottom: 0;
-
-    #relative-navigation {
-
-      .navbar-start>.navbar-item,
-      .navbar-start .navbar-link {
-        display: block;
-        border: 2px v.$green-light solid;
-        border-top: 0;
-      }
-
-      .navbar-start>.navbar-item:first-of-type,
-      .navbar-start .navbar-link:first-of-type {
-        border-top: 2px v.$green-light solid;
-        border-top-right-radius: var(--bulma-radius-large);
-        border-bottom-right-radius: 0;
-        border-bottom-left-radius: 0;
-      }
-
-      .navbar-start>.navbar-item:last-of-type,
-      .navbar-start .navbar-link:last-of-type {
-        //border-bottom-left: 2px v.$green-light solid;
-        border-bottom-left-radius: var(--bulma-radius-large);
-        border-top-right-radius: 0;
-        border-top-left-radius: 0;
-      }
-    }
-  }
-
-  #relative-navbar.navbar.is-fixed-top {
-    display: block;
-    height: auto;
-    position: static;
-  }
-
-  #main-navbar {
-    padding: 0;
-    background: #ffffff;
-
-    #main-navigation.navbar-menu {
-      padding-top: 1.5rem;
-      display: block;
-      text-align: center;
-    }
-
-    #mobile-navbar-brand {
-
-      #mobile-navigation {
-        padding: 1rem;
-
-        a.button.is-primary {
-          margin-bottom: 0;
-          color: #ffffff;
-          border: 2px transparent solid;
-        }
-      }
-    }
-  }
-
-  #main-navbar.is-fixed-top {
-    padding: 0;
-  }
-
-  #relative-navbar {
-
-    .navbar-menu {
-      display: block;
-      box-shadow: none;
-
-    }
-  }
-
-  body.menu-active {
-    position: fixed;
-    top: 0;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    overflow: hidden;
-
-    #relative-navbar {
-      display: none;
-    }
-
-    #mobile-navbar-brand {
-      position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      background-color: #ffffff;
-      display: block;
-      box-shadow: 0 2px 23px 0 v.$purple-light;
-      transition: box-shadow 0.3s ease-in-out;
-
-      .master-logo {
-        display: none;
-      }
-
-    }
-
-    #main-navbar {
-      display: block;
-      position: fixed;
-      background-color: #ffffff;
-      top: 0;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      padding-top: 0;
-
-      .navbar-start {
-        padding: 1.5rem;
-      }
-
-      .navbar-menu {
-
-        .navbar-start>.navbar-item,
-        .navbar-start .navbar-link {
-          margin-right: 0;
-        }
-      }
-
-
-      .container {
-        height: 100%;
-
-        #main-navigation.navbar-menu {
-          text-align: center;
-          display: block;
-          padding-top: 6rem;
-
-          .navbar-start.is-hidden-mobile {
-            display: block !important;
-          }
-        }
-      }
-    }
-  }
-
-  #main-navbar {
-    .navbar-menu.is-active {
-      background-color: v.$purple-light;
-      padding-top: 5rem;
-      max-height: none;
-      position: absolute;
-      // bottom:0;
-      left: 0;
-      right: 0;
-      height: 100%;
-    }
-
-    .navbar-brand a#bt-navigation.is-active,
-    .navbar-start>.navbar-item.is-active {
-      background-color: #FFFFFF;
-      color: v.$purple-heavy;
-    }
-
-    .navbar-brand a#bt-navigation.is-active:hover,
-    .navbar-start>.navbar-item.is-active:hover {
-      background-color: v.$purple-light;
-    }
-
-    .navbar-menu.is-active .navbar-start>a {
-      display: block;
-      text-align: left;
-    }
-
-    // Sous-items des deux piliers dans le menu mobile (deux niveaux)
-    .navbar-menu.is-active .navbar-start>a.navbar-sub-item {
-      padding-left: 2.5rem;
-      font-size: 0.95em;
-    }
-  }
   .no-padding-right {
     padding-right: .75rem;
   }
@@ -617,9 +424,14 @@
 
 @include mixins.mobile {
 
+  // « clip » coupe le débordement comme « hidden », sans faire de html ni de body un
+  // conteneur de défilement : la barre de l'en-tête pour téléphone peut coller
+  // (_sass/ui-entete-mobile.scss). « hidden » reste pour qui ne connaît pas « clip »
+  // (Safari avant 16) : la barre n'y colle pas, rien ne déborde.
   html,
   body {
     overflow-x: hidden;
+    overflow-x: clip;
   }
 
   body {

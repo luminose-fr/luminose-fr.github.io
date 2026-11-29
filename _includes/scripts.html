@@ -4,6 +4,9 @@
   aucune modification du code, même après purge du cache Cloudflare.
 {% endcomment %}
 <script defer src="{{ "/js/luminose.js" | prepend: site.baseurl }}?v={{ site.time | date: "%s" }}"></script>
+{% comment %} L'en-tête pour téléphone (_includes/entete-telephone.html) : chargé ici seulement.
+  Sur une page sans navigation, il ne trouve pas l'en-tête et ne fait rien. {% endcomment %}
+<script defer src="{{ "/js/entete-mobile.js" | prepend: site.baseurl }}?v={{ site.time | date: "%s" }}"></script>
 
 {% if page.layout != "core" %}
 <script defer src="https://sibforms.com/forms/end-form/build/main.js"></script>

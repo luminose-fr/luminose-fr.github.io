@@ -563,56 +563,9 @@ section.payer-seance .liste-evenements {
 
 	@include mixins.mobile {
 	
-		body.menu-active {
-			#mobile-navbar-brand {
-				background-color: v.$dark-purple-heaviest;
-				box-shadow: 0 2px 23px 0 v.$dark-purple-heaviest;
-			}
-		}
-	
-		#main-navbar {
-			background-color: v.$dark-purple-heaviest;
-	
-			#mobile-navbar-brand #mobile-navigation {
-				a.button.is-primary {
-					color: v.$purple-heavy;
-				}
-			}
-	
-			.navbar-menu.is-active {
-				background-color: v.$dark-purple-heavy;
-			}
-	
-			.navbar-brand a#bt-navigation.is-active,
-			.navbar-start>.navbar-item.is-active {
-				color: v.$purple-light;
-				border: 2px v.$purple-logo solid;
-				background-color: v.$dark-purple-heaviest;
-			}
-	
-			.navbar-brand a#bt-navigation.is-active:hover,
-			.navbar-start>.navbar-item.is-active:hover {
-				background-color: v.$purple-logo;
-			}
-		}
-	
-	
-		#relative-navbar {
-			#relative-navigation {
-	
-				.navbar-start>.navbar-item,
-				.navbar-start .navbar-link {
-					border: 2px v.$dark-orange-light solid;
-					border-top: 0;
-				}
-	
-				.navbar-start>.navbar-item:first-of-type,
-				.navbar-start .navbar-link:first-of-type {
-					border-top: 2px v.$dark-orange-light solid;
-				}
-			}
-		}
-	
+		// L'en-tête d'origine pour téléphone est retiré : l'en-tête pour téléphone a son
+		// thème sombre dans _sass/ui-entete-mobile.scss.
+
 		section.newsletter .main form .field.has-addons .control input.input.is-purple-bordered {
 			border: 2px v.$purple-logo solid;
 		}

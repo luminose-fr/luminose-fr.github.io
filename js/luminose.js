@@ -449,27 +449,22 @@ var App = {
     this.navbars = {
       main: null,
       secondary: null,
-      relative: null,
-      mobileNavbarBrand: null
+      relative: null
     };
     this.navbarsHeights = {
       main: null,
       mainNavigation: null,
-      mobileMenu: null,
       secondary: null
     };
     if (this.navbars.main == null) {
       this.navbars.main = document.getElementById("main-navbar");
       this.navbars.relative = document.getElementById('relative-navbar');
       this.navbars.secondary = document.getElementById('secondary-navbar');
-      this.navbars.mobileNavbarBrand = document.getElementById("mobile-navbar-brand");
-
-      this.burgerButton = document.getElementById('bt-navigation');
     }
+    // Sous 769 px, la navigation est l'en-tête pour téléphone (js/entete-mobile.js).
     if (this.navbars.main !== null) {
       this._loadNavbarsHeights();
       this._stickNavigation();
-      this._enableButtonBurger();
     }
     if (this.hypnotherapyTabs == null) {
       this.hypnotherapyTabs = document.getElementById("hypnotherapy-tabs");
@@ -491,6 +486,9 @@ var App = {
 
       // Load the good tab depending on anchor and scroll accorgingly
       var realblockHeight = this.navbarsHeights.secondary; //this.navbarsHeights.main +
+      // Sous 769 px, la barre collée de l'en-tête pour téléphone (0 au-dessus : masquée).
+      var barreTelephone = document.querySelector('[data-entete-mobile]');
+      if (barreTelephone) realblockHeight += barreTelephone.offsetHeight;
       var elementPosition = that.hypnotherapyTabs.getBoundingClientRect().top;
       var offsetPosition = elementPosition + window.pageYOffset - realblockHeight;
       //console.log(offsetPosition);
@@ -1915,8 +1913,25 @@ var App = {
       }
     });
   
+    // Sous 769 px, l'en-tête d'origine est masqué : rien ne se colle, et ce qui l'était
+    // au-dessus du seuil se décolle (le remplissage de body.has-navbar-fixed-top
+    // décalerait la page sous la barre de l'en-tête pour téléphone).
+    var auDessusDuSeuil = window.matchMedia('(min-width: 769px)');
+    var decoller = function() {
+      that.sticky.mainNavigation.classList.remove("is-fixed-top");
+      that.sticky.documentBody.classList.remove("has-navbar-fixed-top");
+      if (that.sticky.relativeNavigation != undefined) {
+        that.sticky.relativeNavigation.classList.remove("is-fixed-top");
+        that.sticky.relativeNavigation.style.top = 0;
+        that.sticky.documentBody.classList.remove("has-relative-navbar-fixed-top");
+      }
+    };
+    var auPassageDuSeuil = function() { if (!auDessusDuSeuil.matches) decoller(); };
+    if (auDessusDuSeuil.addEventListener) auDessusDuSeuil.addEventListener('change', auPassageDuSeuil);
+    else if (auDessusDuSeuil.addListener) auDessusDuSeuil.addListener(auPassageDuSeuil);
+
     window.addEventListener('scroll', function() {
-      if (!that.burgerButton.classList.contains('is-active')) { // Exécuter seulement si le menu mobile est inactif.
+      if (auDessusDuSeuil.matches) {
         if (that.sticky.documentBody.scrollTop > (that.sticky.whenToStick) || document.documentElement.scrollTop > (that.sticky.whenToStick)) {
           that.sticky.mainNavigation.classList.add("is-fixed-top");
           that.sticky.documentBody.classList.add("has-navbar-fixed-top");
@@ -1945,7 +1960,6 @@ var App = {
     this.navbarsHeights.secondary = this.navbars.secondary.offsetHeight;
     this.navbarsHeights.mainNavigation = this.navbars.main.querySelector('#main-navigation').offsetHeight;
     this.navbarsHeights.main = this.navbars.main.offsetHeight;
-    this.navbarsHeights.mobileMenu = this.navbars.mobileNavbarBrand.querySelector('#mobile-navigation').offsetHeight;
   },
   
   _findWhenToStickNavigation: function() {
@@ -1961,38 +1975,6 @@ var App = {
   },
   
   
-  _enableButtonBurger: function() {
-    var that = this;
-    var button = that.burgerButton;
-  
-    if (button !== null) {
-      button.addEventListener("click", function() {
-        // Get the target from the "data-target" attribute
-        const target = button.dataset.target;
-        const $target = document.getElementById(target);
-        var isShowing = !button.classList.contains('is-active');
-        var navIsFixed = that.sticky.mainNavigation.classList.contains('is-fixed-top');
-  
-        if (isShowing) {
-          that.currentScroll = document.documentElement.scrollTop;
-          document.body.classList.add('menu-active');
-          if (!navIsFixed) {
-            that.sticky.mainNavigation.classList.add("is-fixed-top");
-          }
-        } else {
-          document.body.classList.remove('menu-active');
-          that.sticky.mainNavigation.classList.remove("is-fixed-top");
-          window.scrollBy(0, that.currentScroll);
-        }
-  
-        button.classList.toggle('is-active');
-        $target.classList.toggle('is-active');
-        button.setAttribute('aria-expanded', isShowing ? 'true' : 'false');
-
-      });
-    }
-  },
-
   respiration: {
 
     _runningTimer: null,
