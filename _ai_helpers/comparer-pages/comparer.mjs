@@ -2,7 +2,7 @@
 /**
  * Comparer deux sites construits, page par page, pixel par pixel.
  *
- *   node comparer.mjs --avant <_site d'avant> --apres <_site d'après> --sortie <dossier hors git> [--pages motif] [--paralleles 4]
+ *   node comparer.mjs --avant <_site d'avant> --apres <_site d'après> --sortie <dossier hors git> [--pages motif] [--paralleles 4] [--largeurs 390,1280]
  *
  * Pour chaque page HTML : une photo pleine hauteur à 390 px et à 1280 px, en thème
  * clair et en thème sombre par le réglage du système, et en thème sombre par
@@ -99,7 +99,8 @@ const pagesDe = (racine) => {
 
 const PAGES = [...new Set([...pagesDe(AVANT), ...pagesDe(APRES)])].sort().filter((p) => !FILTRE || p.includes(FILTRE));
 
-const LARGEURS = [390, 1280];
+// --largeurs 769,1024,1280 : d'autres largeurs que celles par défaut.
+const LARGEURS = arg('largeurs', '390,1280').split(',').map(Number);
 /** Trois thèmes : le réglage du système, clair et sombre ; et l'attribut que les feuilles connaissent. */
 const THEMES = [
   { nom: 'clair', schema: 'light', attribut: false },
@@ -159,7 +160,8 @@ const charger = async (page, url) => {
  * Ceux qui demandent le réseau (la fenêtre Calendly chargée) ne sont pas rejouables.
  */
 const ETATS = [
-  { nom: 'menu-ouvert', largeurs: [390], parGabarit: true, existe: '#bt-navigation', jouer: (p) => p.click('#bt-navigation') },
+  // Le bouton « Menu » de l'en-tête pour téléphone (et celui d'avant le 29/11/2026).
+  { nom: 'menu-ouvert', largeurs: [390], parGabarit: true, existe: '[data-entete-menu], #bt-navigation', jouer: (p) => p.locator('[data-entete-menu]:visible, #bt-navigation:visible').first().click() },
   { nom: 'bandeau-cookies', parGabarit: true, zone: 'fenetre', sansCookie: true, existe: '#md-cookies', jouer: async () => {} },
   { nom: 'rdv-accueil', parGabarit: true, zone: 'fenetre', existe: '.bt-prise-rdv', jouer: (p) => p.locator('.bt-prise-rdv').first().click() },
   { nom: 'rdv-nouveau-client', parGabarit: true, zone: 'fenetre', existe: '.bt-prise-rdv', jouer: async (p) => { await p.locator('.bt-prise-rdv').first().click(); await p.click('#bt-choix-nouveau-client'); } },
