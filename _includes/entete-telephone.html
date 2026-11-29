@@ -1,0 +1,51 @@
+{% comment %}
+  L'en-tête pour téléphone, sous 769 px : appelé par la seule navigation
+  (_includes/navigation.html), dont il reprend les liens (_data/navigation.yml) et la
+  rubrique (`rubrique`, tirée de la `section` de la page).
+
+  - Une barre de 60 px, collée en haut : le logo horizontal, « Rendez-vous » (le
+    bouton de rendez-vous du site, en libellé court), « Menu ».
+  - « Menu » ouvre le menu sous la barre et devient « Fermer ». Le menu ne porte que
+    le premier niveau ; les pages d'une rubrique sont dans son sous-menu.
+  - Le sous-menu de la rubrique, sur une ligne qui défile sur le côté, la page en
+    cours en pastille ; il ne reste pas collé. Une page sans rubrique n'en a pas.
+  aria-current="page" ne désigne que le lien de l'adresse même de la page, une seule
+  fois : dans le sous-menu quand la page y figure. Le lien parent d'une page de sa
+  rubrique (le menu, pour une page de rubrique ; « Blog », pour un article ; « L'agenda »,
+  pour un évènement) est marqué aria-current="true".
+  Mise en place : _sass/ui-entete-mobile.scss ; comportement : js/entete-mobile.js,
+  chargé avec les scripts du site (_includes/scripts.html).
+{% endcomment %}
+<header class="entete-mobile is-hidden-tablet" data-entete-mobile>
+  <div class="entete-barre">
+    <a class="entete-logo" href="{{ site.baseurl }}/">{% img_optimized "luminose-logo-hz.png" alt="Luminose, accueil" width=240 height=80 loading="eager" %}</a>
+    <div class="entete-actions">
+      {% bouton_rendez_vous | court %}
+      <button type="button" class="button is-white is-purple-bordered" data-entete-menu aria-expanded="false" aria-controls="entete-menu">Menu</button>
+    </div>
+  </div>
+
+  <nav id="entete-menu" class="entete-menu" aria-label="Menu principal">
+    {%- for groupe in (1..2) %}
+    {%- if groupe == 1 %}{% assign liens = nav.menu %}{% else %}{% assign liens = nav.secondaire %}{% endif %}
+    <ul>
+      {%- for l in liens %}
+      {%- assign actuel = "" -%}
+      {%- comment -%} Le lien d'une rubrique qui a un sous-menu est son parent : la page de
+      son adresse est aussi dans le sous-menu, qui seul la marque « page ». {%- endcomment -%}
+      {%- if l.sous_menu and l.sections contains page.section %}{% assign actuel = ' aria-current="true"' %}{% elsif page.url == l.adresse %}{% assign actuel = ' aria-current="page"' %}{% elsif l.sections contains page.section %}{% assign actuel = ' aria-current="true"' %}{% endif %}
+      <li><a href="{{ site.baseurl }}{{ l.adresse }}"{{ actuel }}>{{ l.titre }}</a></li>
+      {%- endfor %}
+    </ul>
+    {%- endfor %}
+  </nav>
+</header>
+{%- if rubrique %}
+<nav class="entete-sous-menu is-hidden-tablet" aria-label="Dans cette rubrique" data-entete-sous-menu>
+  {%- for l in nav.sous_menus[rubrique] %}
+  {%- assign actuel = "" -%}
+  {%- if page.url == l.adresse %}{% assign actuel = ' aria-current="page"' %}{% elsif page.section == l.section %}{% assign actuel = ' aria-current="true"' %}{% endif %}
+  <a href="{{ site.baseurl }}{{ l.adresse }}"{{ actuel }}>{{ l.titre }}</a>
+  {%- endfor %}
+</nav>
+{%- endif %}

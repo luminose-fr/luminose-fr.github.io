@@ -1,0 +1,70 @@
+# Les liens de la navigation du site, décrits une seule fois.
+#
+# _includes/navigation.html en fait deux rendus : la navigation à partir de 769 px
+# (en-tête d'origine) et l'en-tête pour téléphone, sous 769 px. Une page ajoutée ici
+# figure dans les deux.
+#
+# - titre : le libellé, tel qu'il s'affiche (HTML permis : &nbsp;).
+# - adresse : sans site.baseurl, qui s'ajoute au rendu.
+# - sections : les rubriques (la `section` du front matter des pages) dont ce lien est
+#   le parent ; il est alors actif (is-active), et marqué aria-current="true" dans
+#   l'en-tête pour téléphone. aria-current="page" ne désigne que le lien de l'adresse
+#   même de la page.
+# - sous_menu : la clé, dans `sous_menus`, des pages de cette rubrique.
+
+# Le premier niveau, dans la barre principale.
+menu:
+  - titre: "Accueil"
+    adresse: "/"
+    sections: [accueil]
+  - titre: "L'accompagnement individuel"
+    adresse: "/commencer-un-accompagnement.html"
+    sections: [accompagnement, hypnotherapie, meditation, holotropique]
+    sous_menu: accompagnement
+  - titre: "Ateliers & stages"
+    adresse: "/ateliers-stages.html"
+    sections: [ateliers, evenements]
+    sous_menu: ateliers
+  # RECETTE SEULEMENT (Florent, 28/11/2026) : les écrans des parcours de réservation
+  # plus rares. À retirer avant la publication.
+  - titre: "Parcours rares"
+    adresse: "/maquettes/reservation/"
+    sections: [maquette-entete]
+
+# Le second groupe : en haut à droite à partir de 769 px, sous le premier dans le menu
+# pour téléphone.
+secondaire:
+  - titre: "Tarifs & Infos pratiques"
+    adresse: "/tarifs-seances-adresse.html"
+    sections: [tarifs]
+  - titre: "Qui suis-je&nbsp;?"
+    adresse: "/florent-jaouali.html"
+    sections: [qui]
+  - titre: "Blog"
+    adresse: "/blog.html"
+    sections: [blog]
+
+# Les pages de chaque rubrique : la barre de rubrique à partir de 769 px, le sous-menu
+# sur une ligne sous 769 px. Une page y est la page en cours si sa `section` est celle
+# du lien.
+sous_menus:
+  accompagnement:
+    - titre: "Le premier pas"
+      adresse: "/commencer-un-accompagnement.html"
+      section: accompagnement
+    - titre: "L'hypnose"
+      adresse: "/hypnotherapie.html"
+      section: hypnotherapie
+    - titre: "La méditation"
+      adresse: "/meditation.html"
+      section: meditation
+    - titre: "Le breathwork holotropique"
+      adresse: "/respiration-holotropique.html"
+      section: holotropique
+  ateliers:
+    - titre: "Marcher ensemble"
+      adresse: "/ateliers-stages.html"
+      section: ateliers
+    - titre: "L'agenda"
+      adresse: "/evenements.html"
+      section: evenements
