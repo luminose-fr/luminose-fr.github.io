@@ -131,6 +131,9 @@ var App = {
   },
 
   _run: function() {
+    // Une page chargée avec #prise-rdv part vers l'aiguillage du rendez-vous
+    // (_includes/head.html) : elle ne mesure rien et ne s'installe pas.
+    if (window.luminoseRenvoi) return;
     // console.log(`App running in ${this._config.environment} mode`);
     this.setupMesure();
     this.setupEvenementsMesure();
@@ -140,7 +143,6 @@ var App = {
     this.setupCookiesModal();
     this.setupNavigation();
     this.setupCarouselTemoignages();
-    this.setupButtonPriseRdv();
     this.setupSocialLinks();
     this.setupButtonConfirmationQuestionnaireSante();
     this.setupClicAnnonce();
@@ -590,110 +592,6 @@ var App = {
     // Gérer l'état des boutons
     btnLeft.disabled = index === 0;
     btnRight.disabled = index === maxIndex;
-  },
-
-  setupButtonPriseRdv() {
-    const modalElement = document.querySelector('#md-prise-rdv');
-    if (modalElement) {
-      const modal = new BulmaModal('#md-prise-rdv');
-      const buttons = document.querySelectorAll('.bt-prise-rdv');
-      const buttonsRetour = modalElement.querySelectorAll(".modal-bt-retour");
-      const btSliderNextNouveau = modalElement.querySelector("#bt-choix-nouveau-client");
-      const btSliderNextDejaClient = modalElement.querySelector("#bt-choix-deja-client");
-      const btSliderNextAdulte = modalElement.querySelector("#bt-choix-lieu-adulte");
-      const track = modalElement.querySelector(".carousel-track");
-      const panels = {
-        home: modalElement.querySelector("#panel-home"),
-        nouveauClient: modalElement.querySelector("#panel-nouveau-client"),
-        dejaClient: modalElement.querySelector("#panel-deja-client"),
-        adulteChoixLieu: modalElement.querySelector("#panel-seance-adulte")
-      };
-
-      // Pile de navigation pour gérer l'historique
-      let navigationStack = ['home'];
-
-      buttons.forEach(button => {
-        button.addEventListener('click', (e) => {
-          e.preventDefault();
-          modal.show();
-          // Les boutons « échange offert » ouvrent directement l'étape Nouveau client
-          if (button.dataset.panel === 'nouveau-client') {
-            navigateTo('nouveauClient');
-          }
-        });
-      });
-
-      const navigateTo = (targetPanel) => {
-        // Ajoute le panneau cible à la pile
-        navigationStack.push(targetPanel);
-        
-        // Réorganise les panneaux dans l'ordre de navigation
-        track.innerHTML = "";
-        navigationStack.forEach(panelKey => {
-          track.appendChild(panels[panelKey]);
-        });
-
-        // Anime vers le dernier panneau
-        requestAnimationFrame(() => {
-          track.style.transform = `translateX(-${100 * (navigationStack.length - 1)}%)`;
-        });
-      };
-
-      const goBack = () => {
-        if (navigationStack.length > 1) {
-          // Retire le panneau actuel de la pile
-          navigationStack.pop();
-          
-          // Anime vers le panneau précédent
-          track.style.transform = `translateX(-${100 * (navigationStack.length - 1)}%)`;
-        }
-      };
-
-      const resetNavigation = () => {
-        navigationStack = ['home'];
-        track.innerHTML = "";
-        track.appendChild(panels.home);
-        track.style.transform = 'translateX(0%)';
-      };
-
-      // Navigation depuis home
-      btSliderNextNouveau.addEventListener("click", (e) => {
-        e.preventDefault();
-        navigateTo("nouveauClient");
-      });
-
-      btSliderNextDejaClient.addEventListener("click", (e) => {
-        e.preventDefault();
-        navigateTo("dejaClient");
-      });
-
-      // Navigation depuis dejaClient vers adulte (3e niveau)
-      btSliderNextAdulte.addEventListener("click", (e) => {
-        e.preventDefault();
-        navigateTo("adulteChoixLieu");
-      });
-
-      // Boutons retour
-      buttonsRetour.forEach(btn => {
-        btn.addEventListener("click", () => goBack());
-      });
-
-      // Reset à la fermeture de la modale
-      modal.on('modal:close', () => resetNavigation());
-
-      // Les rendez-vous se prennent sur le site (rendez-vous/*.html) : les boutons des
-      // séances sont des liens, plus des fenêtres Calendly.
-
-      // Ouverture automatique depuis l'URL
-      if (window.location.hash === '#prise-rdv') {
-        modal.show();
-        const uri = window.location.toString();
-        if (uri.indexOf("#") > 0) {
-          const clean_uri = uri.substring(0, uri.indexOf("#"));
-          window.history.replaceState({}, document.title, clean_uri);
-        }
-      }
-    }
   },
 
   setupButtonConfirmationQuestionnaireSante: function() {

@@ -109,6 +109,7 @@
         }
       } catch (e) { /* le consentement reste refusé */ }
 
+      var adresseNettoyee = false;
       try {
         window.luminoseParametres = {};
         var prefixesPersonnels = ['invitee_', 'answer_', 'coordonnees_participant['];
@@ -145,7 +146,25 @@
           // Les autres paramètres (utm_*, gclid…) restent tels quels, avec l'ancre.
           history.replaceState(history.state, '', location.pathname + (segmentsGardes.length ? '?' + segmentsGardes.join('&') : '') + location.hash);
         }
+        adresseNettoyee = true;
       } catch (e) { /* l'adresse reste telle quelle */ }
+
+      {% comment %}
+        5. L'ancre #prise-rdv ouvrait la fenêtre de rendez-vous sur n'importe quelle
+           page ; des liens hors du site la visent encore (un lien annexe Google Ads
+           pointe sur https://www.luminose.fr/#prise-rdv). Elle mène désormais à
+           l'aiguillage du rendez-vous, par location.replace : « Précédent » ne ramène
+           pas sur l'ancre. L'adresse est celle que le point 2 vient de nettoyer, et
+           ses paramètres suivent (le clic d'annonce et les utm_* se lisent à
+           l'arrivée) ; si le nettoyage a échoué, aucun ne suit. La page quittée ne
+           charge ni Tag Manager ni la mesure (window.luminoseRenvoi).
+      {% endcomment %}
+      try {
+        if (location.hash === '#prise-rdv') {
+          window.luminoseRenvoi = true;
+          location.replace('{{ site.baseurl }}/rendez-vous.html' + (adresseNettoyee ? location.search : ''));
+        }
+      } catch (e) { /* la page reste affichée, sans la fenêtre */ }
 
       try {
         // Chaque cookie est effacé deux fois : posé sans domaine, ou sur .luminose.fr.
@@ -183,7 +202,7 @@
   
   {% if jekyll.environment == "production" %}
     <!-- Google Tag Manager -->
-    <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+    <script>if (!window.luminoseRenvoi) (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
     new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
     j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);

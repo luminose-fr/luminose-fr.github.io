@@ -6,7 +6,8 @@
  *   PLAYWRIGHT=<chemin du module playwright> RECETTE_MOT_DE_PASSE=… \
  *     node _recette/test/navigateur.mjs <origine> <dossier construit> <rapport>
  *
- * Sur chaque page : le chargement, le défilement, la fenêtre de rendez-vous,
+ * Sur chaque page : le chargement, le défilement, les boutons de rendez-vous
+ * (des liens, suivis et vérifiés, et l'aiguillage parcouru écran par écran),
  * les liens coupés et les boutons de paiement, puis chaque formulaire, rempli
  * de valeurs d'essai et envoyé.
  *
@@ -111,11 +112,43 @@ for (const chemin of pages) {
     }
   }).catch(() => {});
 
+  // Le rendez-vous : les boutons sont des liens vers l'aiguillage (/rendez-vous.html),
+  // ou droit vers la réservation de l'échange. Chaque pas quitte la page : l'adresse et
+  // l'écran affiché se vérifient, puis la page est rechargée avant le geste suivant.
   geste = 'rendez-vous';
-  for (const sel of ['.bt-prise-rdv', '#bt-choix-nouveau-client', '[id^=bt-seance-]', 'lite-youtube']) {
-    const l = p.locator(`${sel}:visible`);
-    for (let i = 0; i < Math.min(await l.count().catch(() => 0), 3); i++) await l.nth(i).click({ timeout: 1500 }).catch(() => {});
+  const revenir = async () => {
+    if (p.url() !== origine + chemin) await p.goto(origine + chemin, { waitUntil: 'load' }).catch(() => {});
+  };
+  const suivre = async (lien, attendus) => {
+    const href = await lien.getAttribute('href').catch(() => null);
+    await Promise.all([p.waitForLoadState('load').catch(() => {}), lien.click({ timeout: 1500 }).catch(() => {})]);
+    await p.waitForTimeout(200);
+    const arrivee = new URL(p.url());
+    if (!attendus.includes(arrivee.pathname + arrivee.hash)) echecs.push(`${chemin} (${geste}) : ${href} mène à ${arrivee.pathname}${arrivee.hash}`);
+    return arrivee;
+  };
+  const boutons = p.locator('.bt-prise-rdv:visible');
+  for (let i = 0; i < Math.min(await boutons.count().catch(() => 0), 3); i++) {
+    await suivre(boutons.nth(i), ['/rendez-vous.html', '/rendez-vous/rencontre.html']);
+    await revenir();
   }
+  if (chemin === '/rendez-vous.html') {
+    // L'aiguillage, écran par écran : chaque choix montre son écran, et lui seul.
+    for (const [porte, ancre] of [['#nouveau-client', 'nouveau-client'], ['#deja-client', 'deja-client']]) {
+      await revenir();
+      await suivre(p.locator(`a[href="${porte}"]:visible`).first(), [`/rendez-vous.html${porte}`]);
+      const visibles = await p.evaluate(() => [...document.querySelectorAll('.res-aiguillage > section')].filter((s) => s.offsetParent).map((s) => s.previousElementSibling?.id));
+      if (visibles.length !== 1 || visibles[0] !== ancre) echecs.push(`${chemin} (${geste}) : ${porte} montre ${visibles.join(', ') || 'aucun écran'}`);
+      const voies = await p.locator('.res-aiguillage > section:visible a[href$=".html"]').evaluateAll((l) => l.map((a) => a.getAttribute('href')));
+      for (const href of voies) {
+        await suivre(p.locator(`.res-aiguillage > section:visible a[href="${href}"]`).first(), [new URL(href, origine).pathname]);
+        await p.goBack({ waitUntil: 'load' }).catch(() => {});
+      }
+    }
+    await revenir();
+  }
+  const videos = p.locator('lite-youtube:visible');
+  for (let i = 0; i < Math.min(await videos.count().catch(() => 0), 3); i++) await videos.nth(i).click({ timeout: 1500 }).catch(() => {});
   await p.waitForTimeout(300);
 
   geste = 'liens coupés et paiement';

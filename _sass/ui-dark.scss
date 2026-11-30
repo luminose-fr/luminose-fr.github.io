@@ -66,8 +66,7 @@ button.button.is-purple-bordered:hover {
 	background: v.$purple-logo;
 	color: #FFFFFF;
 }
-.buttons a.button.is-purple-bordered,
-#md-prise-rdv .buttons a.button.is-purple-bordered {
+.buttons a.button.is-purple-bordered {
   color: v.$purple-heavy;
 }
 
@@ -300,62 +299,6 @@ textarea.is-purple-bordered.is-success {
 	transition: box-shadow 0.3s ease-in-out;
 }
 
-#md-prise-rdv .modal-card {
-	color: v.$purple;
-
-	strong {
-		color: v.$purple-heavy;
-	}
-	.purple-border {
-		border-color: v.$purple-light-border;
-	}
-
-	a.button.is-primary {
-		color: #ffffff;
-		background: v.$purple;
-	}
-	a.button.is-primary:hover {
-		background: v.$purple-heavy;
-	}
-	.modal-bt-retour {
-    	color: v.$purple-heavy;
-		border: 2px v.$purple-light-border solid;
-		box-shadow: none;
-		background-color: transparent;
-    }
-
-	.modal-card-body {
-		background-color: #FFFFFF;
-	}
-
-	span.is-styled-tag {
-		background-color: v.$purple-light;
-		color: v.$purple;
-	}
-
-	.carousel-track {
-    //   min-height: 500px; /* ou la hauteur souhaitée */
-    }
-
-	a.button.is-purple-bordered,
-	div.fake-button {
-		background-color: #FFFFFF;
-		border-color: v.$purple-light-border;
-
-		.title {
-			color: v.$purple-heavy;
-		}
-
-		.description {
-			font-size: var(--bulma-size-7);
-			color: v.$purple;
-		}
-	}
-
-	.button.is-purple-bordered:hover {
-		background: v.$purple-light;
-	}
-}
 
 section.highlight,
 section.article div.highlight {

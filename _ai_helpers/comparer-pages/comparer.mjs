@@ -8,7 +8,7 @@
  * clair et en thème sombre par le réglage du système, et en thème sombre par
  * l'attribut `data-theme="dark"` que les feuilles connaissent (le site n'a pas de
  * bascule : l'attribut la remplace). Puis les états que le site sait prendre — menu,
- * bandeau de cookies, fenêtre de rendez-vous et ses étapes, formulaire en erreur,
+ * bandeau de cookies, écrans de l'aiguillage du rendez-vous, fenêtres d'erreur, formulaire en erreur,
  * onglets, image agrandie, survol et focus — rejoués des deux côtés à l'identique.
  *
  * Rendu stable : animations et transitions neutralisées, images à chargement
@@ -163,10 +163,13 @@ const ETATS = [
   // Le bouton « Menu » de l'en-tête pour téléphone (et celui d'avant le 29/11/2026).
   { nom: 'menu-ouvert', largeurs: [390], parGabarit: true, existe: '[data-entete-menu], #bt-navigation', jouer: (p) => p.locator('[data-entete-menu]:visible, #bt-navigation:visible').first().click() },
   { nom: 'bandeau-cookies', parGabarit: true, zone: 'fenetre', sansCookie: true, existe: '#md-cookies', jouer: async () => {} },
-  { nom: 'rdv-accueil', parGabarit: true, zone: 'fenetre', existe: '.bt-prise-rdv', jouer: (p) => p.locator('.bt-prise-rdv').first().click() },
-  { nom: 'rdv-nouveau-client', parGabarit: true, zone: 'fenetre', existe: '.bt-prise-rdv', jouer: async (p) => { await p.locator('.bt-prise-rdv').first().click(); await p.click('#bt-choix-nouveau-client'); } },
-  { nom: 'rdv-deja-client', parGabarit: true, zone: 'fenetre', existe: '.bt-prise-rdv', jouer: async (p) => { await p.locator('.bt-prise-rdv').first().click(); await p.click('#bt-choix-deja-client'); } },
-  { nom: 'rdv-seance-adulte', parGabarit: true, zone: 'fenetre', existe: '.bt-prise-rdv', jouer: async (p) => { await p.locator('.bt-prise-rdv').first().click(); await p.click('#bt-choix-deja-client'); await p.click('#bt-choix-lieu-adulte'); } },
+  // L'aiguillage du rendez-vous (/rendez-vous.html), un écran par ancre, en pleine page.
+  // Le premier écran (#choix) est la page elle-même, sans ancre.
+  ...['nouveau-client', 'deja-client', 'seance-adulte'].map((ancre) => (
+    { nom: `rdv-${ancre}`, pleinePage: true, existe: '.res-aiguillage', jouer: (p) => p.evaluate((a) => { location.hash = a; window.scrollTo(0, 0); }, `#${ancre}`) })),
+  // Les fenêtres d'erreur, ouvertes comme le script les ouvre (classe is-active).
+  ...['md-erreur-payer-seance', 'md-erreur-questionnaire-sante'].map((id) => (
+    { nom: id.replace('md-', ''), zone: 'fenetre', existe: `#${id}`, jouer: (p) => p.evaluate((i) => document.getElementById(i).classList.add('is-active'), id) })),
   // Sans envoyer : la bulle de validation du navigateur n'est pas du CSS, et son apparition n'est pas stable.
   // Une saisie invalide puis la sortie du champ : la validation du site, et :user-invalid, prennent la main.
   { nom: 'formulaire-en-erreur', existe: 'form input[type=email], form input[required]', jouer: async (p) => {
@@ -269,7 +272,7 @@ const main = async () => {
         return b.width > 0 && b.height > 0 ? b : null;
       }, { zone: t.etat?.zone ?? null, largeur: t.largeur });
       const optionsDe = async (p) => {
-        if (!t.etat) return { fullPage: true, timeout: 120_000 };
+        if (!t.etat || t.etat.pleinePage) return { fullPage: true, timeout: 120_000 };
         const zone = t.etat.zone ? await zoneDe(p) : null;
         return zone ? { clip: zone, timeout: 60_000 } : { timeout: 60_000 };
       };
@@ -296,7 +299,7 @@ const main = async () => {
       }
       // Les états qui existent sur cette page, pour la passe suivante.
       if (premiere && !t.etat && !SANS_ETATS) {
-        const signature = await pa.evaluate(() => `${document.body.className}|${!!document.getElementById('main-navbar')}|${!!document.getElementById('md-prise-rdv')}|${!!document.getElementById('md-cookies')}`);
+        const signature = await pa.evaluate(() => `${document.body.className}|${!!document.getElementById('main-navbar')}|${!!document.getElementById('md-cookies')}`);
         for (const etat of ETATS) {
           if (etat.largeurs && !etat.largeurs.includes(t.largeur)) continue;
           if (t.theme.attribut) continue;

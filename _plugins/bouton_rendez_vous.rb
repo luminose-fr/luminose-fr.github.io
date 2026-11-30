@@ -26,7 +26,8 @@ class BoutonRendezVousTag < Liquid::Tag
     	extra_classes = extra_classes_array.join(' ')
 	end
 
-	href = ""
+	# Un lien vers l'aiguillage du rendez-vous : il marche sans script.
+	href = context.environments.first["site"]["baseurl"].to_s + "/rendez-vous.html"
 	default_classes = "button bt-prise-rdv"
 	
 	# Write the output HTML string

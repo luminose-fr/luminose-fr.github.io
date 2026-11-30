@@ -12,6 +12,10 @@ locale interceptée avant de partir et notée, dès le premier chargement.
   d'information, les questionnaires de santé, la découverte du breathwork.
 - **La fenêtre de rendez-vous** ouverte : les boutons `.bt-prise-rdv`,
   `#bt-choix-nouveau-client`, `[id^=bt-seance-]`.
+  *Depuis le 30/11/2026, cette fenêtre n'existe plus : les boutons `.bt-prise-rdv`
+  sont des liens vers l'aiguillage du rendez-vous, `/rendez-vous.html`, une page
+  parmi les autres, ou droit vers `/rendez-vous/rencontre.html`. L'essai en
+  navigateur suit ces liens et parcourt l'aiguillage écran par écran.*
 - **Les fenêtres et navigations** produites par script, notées.
 - **La lecture du code** — `js/luminose.js`, `_includes/`, `_layouts/` — pour ce
   qu'un parcours ne déclenche pas : les paiements, les préconnexions ajoutées au

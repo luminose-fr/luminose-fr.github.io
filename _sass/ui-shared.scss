@@ -969,8 +969,7 @@ textarea.is-purple-bordered:hover, {
   border: 2px v.$purple-light-border solid;
   box-shadow: none;
 }
-.buttons a.button.is-purple-bordered,
-#md-prise-rdv .buttons a.button.is-purple-bordered {
+.buttons a.button.is-purple-bordered {
   border-radius: var(--bulma-radius-large);
   border-bottom: 2px v.$purple-light-border solid;
   padding-bottom: calc(var(--bulma-button-padding-vertical) - var(--bulma-button-border-width));
@@ -2283,156 +2282,9 @@ section.newsletter {
   }
 }
 
-#md-prise-rdv,
-#md-erreur-payer-seance {
-  .modal-card {
-    .block {
-      text-align: center;
-    }
-    .modal-bt-retour {
-      padding-left:1.6rem;
-      margin-bottom: var(--bulma-block-spacing);
-    }
-
-    .modal-bt-retour:before {
-      content: '\0042';
-      rotate: 180deg;
-      position: absolute;
-      display: flex;
-      align-items: center;
-      left: 0.5rem;
-      top:0;
-      bottom:0;
-      font-size: var(--bulma-size-7);
-      font-family: 'luminose';
-      font-style: normal;
-      font-weight: normal;
-      line-height: 1;
-      -webkit-font-smoothing: antialiased;
-      -moz-osx-font-smoothing: grayscale;
-    }
-
-    .modal-card-body {
-      border-bottom-left-radius: var(--bulma-radius-large);
-      border-bottom-right-radius: var(--bulma-radius-large);
-    }
-
-    .paiement-a-reservation {
-      text-align: left;
-      margin-top: var(--bulma-block-spacing);
-      // font-size: var(--bulma-size-7);
-    }
-
-    .introduction.purple-border {
-      text-align: left;
-      padding: 0.75rem;
-    }
-
-    .carousel {
-      overflow: hidden;
-      position: relative;
-    }
-
-    .carousel-track {
-      display: flex;
-      transition: transform 0.4s ease-in-out;
-      width: 100%; /* 3 panneaux */
-      min-height: 580px;
-    }
-
-    .carousel-panel {
-      flex: 0 0 100%;
-      box-sizing: border-box;
-    }
-
-    div.block > span.is-styled-tag {
-      margin: 0;
-      border-bottom-left-radius: 0;
-      border-bottom-right-radius: 0;
-      font-size: var(--bulma-size-small);
-    }
-
-  }
-  a#bt-choix-nouveau-client,
-  a#bt-choix-deja-client {
-
-    .title {
-      margin-bottom: 0;
-      line-height: 4rem;
-    }
-  }
-
-  a.button.is-purple-bordered {
-    border-radius: 0;
-    border-bottom: 0;
-  }
-
-  a.button.is-purple-bordered:first-of-type {
-    border-top-left-radius: var(--bulma-radius-large);
-    border-top-right-radius: var(--bulma-radius-large);
-  }
-
-  a.button.is-purple-bordered:last-of-type {
-    border-bottom: 2px v.$purple-light-border solid;
-    border-bottom-left-radius: var(--bulma-radius-large);
-    border-bottom-right-radius: var(--bulma-radius-large);
-  }
-
-  a.button.is-purple-bordered,
-  div.fake-button {
-    white-space: normal;
-    height: auto;  
-    display: block;
-    transition: background-color .3s ease;
-    padding: .75rem;
-    text-align: left;
-
-    .title {
-      font-family: 'Futura LT W05 Book', sans-serif;
-      text-transform: none;
-      font-size: var(--bulma-size-6);
-      color: v.$purple-heavy;
-      margin-top: 0;
-      margin-bottom: 0.75rem; 
-    }
-
-    .details {
-      display: flex;
-      align-items: flex-start;
-
-      .description {
-        width:57%;
-        font-size: var(--bulma-size-7);
-        color: v.$purple;
-      }
-      .description-longue {
-        width:100%;
-      }
-      
-      .tarif-duree {
-        width:43%;
-        padding-left: .5rem;
-        text-align: right;
-
-        font-size: var(--bulma-size-7);
-        color: v.$purple;
-
-        span.is-styled-tag {
-          display: inline-block;
-          margin: 0 .5rem 0 0;
-        }
-      }
-    }
-
-    span {
-      display: block;
-    }
-  }
-
-  .button.is-purple-bordered:hover {
-    background: v.$purple-light;
-  }
-
+#md-erreur-payer-seance .modal-card .modal-card-body {
+  border-bottom-left-radius: var(--bulma-radius-large);
+  border-bottom-right-radius: var(--bulma-radius-large);
 }
 
 #md-erreur-questionnaire-sante {
