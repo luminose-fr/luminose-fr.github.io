@@ -46,6 +46,8 @@
 {% if include.questionnaire == "non" %}{% assign avec_questionnaire = false %}{% endif %}
 {% if contexte == "seance" %}
   {% capture objet %}votre séance{% endcapture %}
+{% elsif contexte == "decouverte" %}
+  {% capture objet %}notre échange préalable{% endcapture %}
 {% else %}
   {% capture objet %}notre entretien préalable{% endcapture %}
 {% endif %}
@@ -78,9 +80,9 @@
   </section>
   {% elsif contexte == "decouverte" %}
   <section class="res-ecran" data-ecran="accueil">
-    <h1 class="res-titre-coche" tabindex="-1"><i class="icon icon-confirmation" aria-hidden="true"></i><span>Votre entretien est réservé</span></h1>
+    <h1 class="res-titre-coche" tabindex="-1"><i class="icon icon-confirmation" aria-hidden="true"></i><span>Votre échange est réservé</span></h1>
     <p class="res-date" data-reservation hidden><span data-reservation-date></span><span data-reservation-nom></span></p>
-    <p>Il reste le questionnaire de santé, obligatoire avant l'entretien. Comptez moins de 5&nbsp;minutes.</p>
+    <p>Il reste le questionnaire de santé, obligatoire avant l'échange. Comptez moins de 5&nbsp;minutes.</p>
     {% include reservation/nav.html retour="non" libelle="Commencer" %}
   </section>
   {% elsif contexte == "journee" %}

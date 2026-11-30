@@ -9,6 +9,8 @@
   - intro : la phrase qui dit ce qu'on réserve, sous le premier titre ;
   - suite : la page qui suit une réservation réussie (le questionnaire, ou la confirmation) ;
   - transmettre : « oui » quand la suite est le questionnaire, qui ne redemande pas l'identité ;
+  - retour_libelle, retour_adresse : le lien de retour du premier écran, vers l'écran
+    d'où l'on vient (sans site.baseurl) ; sans eux, pas de lien ;
   - reel : « oui » sur une page du site — les créneaux et la réservation sont ceux de
     gestion, à l'adresse de l'API (site.api_origine, celle de la production par défaut,
     CLAUDE.md). Sans lui — les maquettes —, créneaux inventés et envoi simulé, pour que
@@ -72,6 +74,9 @@
   <section class="res-ecran res-creneau" data-ecran="creneau" data-vue="jour">
     {% comment %} Sans créneau à proposer (aucun de libre, ou la réservation qui ne répond
     pas), le titre ne demande plus de choisir. {% endcomment %}
+    {% comment %} Le retour vers l'écran d'où l'on vient (Florent, 30/11/2026) : sous la
+    progression, au-dessus du titre, sur le premier écran seulement. {% endcomment %}
+    {% if include.retour_adresse %}<a class="res-parent" href="{{ site.baseurl }}{{ include.retour_adresse }}">{{ include.retour_libelle }}</a>{% endif %}
     <h1 id="t-creneau" tabindex="-1" data-rdv-titre data-titre="Choisissez un créneau" data-titre-sans-creneau="Prendre rendez-vous">Choisissez un créneau</h1>
     <p class="res-intro">{{ include.intro }}</p>
 
@@ -111,6 +116,7 @@
     <div class="res-etat" data-rdv-vide hidden>
       <p>Aucun créneau n'est libre pour le moment.</p>
       <p>Appelez-moi au <a href="tel:+33637332655">06&nbsp;37&nbsp;33&nbsp;26&nbsp;55</a>, ou écrivez-moi à <a href="mailto:florent@luminose.fr">florent@luminose.fr</a>&nbsp;: nous trouverons un moment.</p>
+      <p class="res-etat-actions"><a class="button is-primary" href="tel:+33637332655">Appeler</a></p>
     </div>
 
     {% comment %} La réservation ne répond pas : le téléphone, écrit dans la page — elle doit
@@ -118,7 +124,7 @@
     <div class="res-etat" data-rdv-panne role="alert" hidden>
       <p class="help is-danger">La réservation en ligne ne répond pas pour le moment.</p>
       <p>Appelez-moi au <a href="tel:+33637332655">06&nbsp;37&nbsp;33&nbsp;26&nbsp;55</a>, ou écrivez-moi à <a href="mailto:florent@luminose.fr">florent@luminose.fr</a>&nbsp;: nous fixerons le rendez-vous ensemble.</p>
-      <p><button type="button" class="button is-white is-purple-bordered" data-rdv-reessayer>Réessayer</button></p>
+      <p class="res-etat-actions"><a class="button is-primary" href="tel:+33637332655">Appeler</a> <button type="button" class="button is-white is-purple-bordered" data-rdv-reessayer>Réessayer</button></p>
     </div>
   </section>
 
