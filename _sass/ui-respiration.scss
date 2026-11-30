@@ -1,4 +1,10 @@
 @use "ui-variables" as v;
+// L'outil de respiration garde son interface (brief du 30/11/2026 : il ne reçoit que
+// ce qui lui vient du socle) : ses teintes sont celles d'avant l'habillage « astres ».
+$outil-violet: #6163A5;
+$outil-violet-fonce: #60407F;
+$outil-violet-pale: #F9F5FF;
+
 
 // Respiration animation
 $default-animation-speed: 10s;
@@ -31,43 +37,43 @@ body.outil-respiration * {
 
 @-webkit-keyframes loader {
   0%{
-    background: v.$purple-heavy;
+    background: $outil-violet-fonce;
     height:100%;
   }50%{
-    background: v.$purple;
+    background: $outil-violet;
     height:0%;
   }100%{
-    background: v.$purple-heavy;
+    background: $outil-violet-fonce;
     height:100%;
   }
 }
 @keyframes loader {
   0%{
-    background: v.$purple-heavy;
+    background: $outil-violet-fonce;
     height:100%;
   }50%{
-    background: v.$purple;
+    background: $outil-violet;
     height:0%;
   }100%{
-    background: v.$purple-heavy;
+    background: $outil-violet-fonce;
     height:100%;
   }
 }
 @-webkit-keyframes trackprogress {
   0%{
-    background: v.$purple;
+    background: $outil-violet;
     width:0%;
   }100%{
-    background: v.$purple;
+    background: $outil-violet;
     width:100%;
   }
 }
 @keyframes trackprogress {
   0%{
-    background: v.$purple;
+    background: $outil-violet;
     width:0%;
   }100%{
-    background: v.$purple;
+    background: $outil-violet;
     width:100%;
   }
 }
@@ -96,7 +102,7 @@ body.outil-respiration .loader__bar:before{
           animation-delay: 0ms;
   -webkit-animation-iteration-count: infinite;
           animation-iteration-count: infinite;
-  background: v.$purple-heavy;
+  background: $outil-violet-fonce;
   background-size: 200% 200%;
   content: "";
   height:0%;
@@ -138,13 +144,13 @@ body.outil-respiration .playpause {
   height:5em;
   text-align: center;
   background: transparent;
-  border:3px v.$purple solid;
+  border:3px $outil-violet solid;
   transition: 500ms all ease;
 }
 
 body.outil-respiration .playpause.paused {
   background: #ffffff;
-  border:3px v.$purple-heavy solid;
+  border:3px $outil-violet-fonce solid;
   transition: 500ms all ease;
 }
 
@@ -158,14 +164,14 @@ body.outil-respiration .playpause span {
   position: absolute;
   top: 50%; left: 50%;
   transform: translate(-50%, -50%);
-  border-color: transparent transparent transparent v.$purple;
+  border-color: transparent transparent transparent $outil-violet;
   border-style: double;
   border-width: 0 0 0 6em;
 }
 
 body.outil-respiration .playpause.paused span {
   transition: 500ms all ease;
-  border-color: transparent transparent transparent v.$purple-heavy;
+  border-color: transparent transparent transparent $outil-violet-fonce;
   border-style: solid;
   border-width: 3.7em 0 3.7em 6em;
 }
@@ -182,13 +188,13 @@ body.outil-respiration .stop {
   height:2.2em;
   text-align: center;
   background: #ffffff;
-  border:3px v.$purple-heavy solid;
+  border:3px $outil-violet-fonce solid;
 }
 
 body.outil-respiration .stop.running {
   background: transparent;
   transition: 500ms all ease;
-  border:3px v.$purple solid;
+  border:3px $outil-violet solid;
 }
 
 body.outil-respiration .stop span {
@@ -197,7 +203,7 @@ body.outil-respiration .stop span {
   box-sizing: border-box;
   width: 0.8em;
   height: 0.8em;
-  background: v.$purple-heavy;
+  background: $outil-violet-fonce;
   position: absolute;
   top: 50%; left: 50%;
   transform: translate(-50%, -50%);
@@ -205,7 +211,7 @@ body.outil-respiration .stop span {
 
 body.outil-respiration .stop.running span {
   transition: 500ms all ease;
-  background: v.$purple;
+  background: $outil-violet;
 }
 
 body.outil-respiration .configure {
@@ -220,7 +226,7 @@ body.outil-respiration .configure {
   height:2.2em;
   text-align: center;
   background: #ffffff;
-  border:3px v.$purple-heavy solid;
+  border:3px $outil-violet-fonce solid;
 }
 body.outil-respiration .configure span {
   position: absolute;
@@ -244,19 +250,19 @@ body.outil-respiration .configure span,
 body.outil-respiration .configure span:before,
 body.outil-respiration .configure span:after {
   border-radius: 50%;
-  border: solid 0.16em v.$purple-heavy;
-  background: v.$purple-heavy;
+  border: solid 0.16em $outil-violet-fonce;
+  background: $outil-violet-fonce;
 }
 
 body.outil-respiration .configure.running {
   background: transparent;
   transition: 500ms all ease;
-  border:3px v.$purple solid;
+  border:3px $outil-violet solid;
 }
 body.outil-respiration .configure.running span,
 body.outil-respiration .configure.running span:before,
 body.outil-respiration .configure.running span:after {
-  border: solid 0.16em v.$purple;
+  border: solid 0.16em $outil-violet;
 }
 body.outil-respiration .configure.running.is-active {
   background: #fff;
@@ -359,18 +365,18 @@ body.outil-respiration .panel-config .setting .values span {
   white-space: nowrap;
 }
 body.outil-respiration .panel-config .setting .values span.is-active {
-  background: v.$purple-heavy;
+  background: $outil-violet-fonce;
   color: #ffffff;
 }
 body.outil-respiration .panel-config .setting .values span.is-waiting {
-  background: v.$purple;
+  background: $outil-violet;
   animation: blinkingBackground 2s infinite;
   color: #ffffff;
 }
 @keyframes blinkingBackground{
-	0%		{ background-color: v.$purple;}
-	25%		{ background-color: v.$purple-light;}
-	50%		{ background-color: v.$purple;}
-	75%		{ background-color: v.$purple-light;}
-	100%	{ background-color: v.$purple;}
+	0%		{ background-color: $outil-violet;}
+	25%		{ background-color: $outil-violet-pale;}
+	50%		{ background-color: $outil-violet;}
+	75%		{ background-color: $outil-violet-pale;}
+	100%	{ background-color: $outil-violet;}
 }

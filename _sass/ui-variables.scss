@@ -1,27 +1,72 @@
-// Set your brand colors
-$purple-logo: #613F7F;
+// Les constantes de l'interface (Sass). Les couleurs que les règles emploient sont des
+// propriétés CSS, définies une fois par thème dans _sass/ui-theme.scss : les règles ne
+// connaissent que ces propriétés. Ces constantes ne servent qu'à les écrire, et à régler
+// Bulma (css/critical.scss, _sass/bulma.scss).
+//
+// La palette (Florent, 30/11/2026) : une clairière entre deux ciels. En haut, le ciel
+// violet de la marque ; le sol de la page monte en arc dans le ciel ; en bas, le soir
+// tombe jusqu'à la nuit. Le thème sombre est la même page, la clairière de nuit.
 
-$purple: #6163A5;
-$purple-heavy: #60407F;
-$purple-light: #F9F5FF;
-$purple-light-border: #E8DEF6;
-$purple-heavy-border: #6163A5;
+// --- Les deux encres de référence ---
+$encre: #2A1845;
+$ivoire: #FBEFE3;
+$lavande: #E4D6F4;      // le texte posé sur le ciel
+$lavande-nuit: #C3ABE0; // le texte posé sur la nuit (et du thème sombre)
+
+// --- Thème clair ---
+$clair-fond: #F6F1FD;
+$clair-surface: #FFFFFF;
+$clair-fort: $encre;
+$clair-texte: #54407A;
+$clair-ciel-haut: #4D2F75;
+$clair-ciel-bas: #6A4696;
+$clair-ciel-surface: #5C3B87;
+$clair-soir: #3A2360;
+$clair-soir-bas: #2B1A47;
+$clair-nuit: #1A0F29;
+$clair-nuit-surface: #261640;
+$clair-encart: #E8E2F0;
+$clair-etiquette: #ECEAEE;
+$clair-jour-libre: #EEEDF0;
+$clair-categorie: #DED7E7;
+$clair-alerte: #CC0029;
+
+// --- Thème sombre ---
+$sombre-fond: #1A0F29;
+$sombre-surface: #261640;
+$sombre-fort: $ivoire;
+$sombre-texte: #C3ABE0;
+$sombre-ciel-haut: #3B2462;
+$sombre-ciel-bas: #54357F;
+$sombre-ciel-surface: #4A2F78;
+$sombre-soir: #2E1C4E;
+$sombre-soir-bas: #22143A;
+$sombre-nuit: #120A1D;
+$sombre-nuit-surface: #1E1232;
+$sombre-encart: #2A1F36;
+$sombre-etiquette: #392A4F;
+$sombre-jour-libre: #37274D;
+$sombre-categorie: #352A3F;
+$sombre-alerte: #FF8A9B;
+
+// --- Bulma est réglé sur le thème clair ; ses quelques usages restants passent par
+// les propriétés du thème (_sass/ui-theme.scss). ---
+$purple: $clair-texte;
+$purple-heavy: $encre;
+
+// À signaler, sans y toucher (brief du 30/11/2026) : le Seuil et les étiquettes
+// d'alerte gardent leurs teintes, qu'aucune règle n'emploie plus.
 $purple-seuil : #86285A;
 $purple-seuil-alt :#ffa19d;
-$grey-light: #F2F2F2;
-$green-light: #b4ffc8;
-$green-heavy: #335b3e;
 $warning-tag-background: #FCDBA3;
 $warning-tag-color: #663E25;
 
-$dark-purple: #BB95DD;
-$dark-purple-heavy: #3F2258;
-$dark-purple-heaviest: #20122E;
-
-$dark-orange-light: #9A2700;
-$dark-orange-lighter: #FE5A22;
-$dark-warning-tag-background: #8A001E;
-$dark-warning-tag-color: #E5899D;
-
+// --- Les polices ---
 $family-sans-serif: 'Futura LT W05 Book', sans-serif;
+$family-medium: 'Futura LT W05 Medium', 'Futura LT W05 Book', sans-serif;
 $family-serif: 'Abril Display W05 Italic', serif;
+
+// --- Les formes ---
+$horizon-telephone: 56px;
+$horizon-ordinateur: 84px;
+$etoile: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);

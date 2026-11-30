@@ -3,26 +3,48 @@
 
   {% include head.html %}
 
-  <body class="{{ page.section }}">
+  {% comment %}
+    Les pages d'une colonne (« Qui suis-je », les outils, l'Oracle, les confirmations),
+    et l'accueil.
+    - Hors de l'accueil : le ciel et le titre de la page, pris dans le contenu
+      (_plugins/ciel_de_page.rb), puis la clairière, le contenu sur une colonne.
+    - L'accueil (section « accueil ») dessine lui-même son ciel (index.html).
+    - Le bas de page : le contact, la lettre d'information, le pied. Les drapeaux
+      layout_remove_florent et layout_remove_newsletter des pages gardent leur effet.
+  {% endcomment %}
+  <body class="{{ page.section }} gabarit-default">
     
     {% include noscript.html %}
 
     {% include navigation.html %}
 
-    {{ content }}
-
-    {% if page.layout_remove_florent != true %}
-    {% include bandeaux/bandeau-florent.html %}
-    {% endif %}
-
-    {% if page.layout_remove_newsletter != true %}
-    {% include bandeaux/bandeau-newsletter.html %}
+    {% if page.section == "accueil" %}
+    <main class="accueil">
+      {{ content }}
+    </main>
     {% else %}
-    <hr class="light-bg" />
+    {%- assign ciel = content | ciel_de_page -%}
+    <main>
+      <div class="ciel-page zone-ciel{% if ciel.banniere %} avec-banniere{% endif %}">
+        <div class="ciel-page-contenu">{{ ciel.titre }}</div>
+      </div>
+      <div class="clairiere clairiere-seule">
+        {{ ciel.corps }}
+      </div>
+    </main>
     {% endif %}
 
-    {% include footer.html %}
-	
+    <div class="bas zone-nuit">
+      {% if page.layout_remove_florent != true %}
+      {% include bandeaux/bandeau-florent.html %}
+      {% endif %}
+
+      {% if page.layout_remove_newsletter != true %}
+      {% include bandeaux/bandeau-newsletter.html %}
+      {% endif %}
+
+      {% include footer.html %}
+    </div>
     
     {% include modales/modal-cookies.html %}
 

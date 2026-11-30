@@ -1,3 +1,6 @@
+---
+sitemap: false
+---
 <!DOCTYPE html>
 <html lang="fr">
     <head>
@@ -9,13 +12,22 @@
         <link rel="stylesheet" href="/css/main.css">
     </head>
 
-    <body>
+    {% comment %}
+      La page d'erreur : le socle de l'habillage, sans gabarit (le logo seul dans le
+      ciel, comme les pages sans navigation). L'en-tête de ce fichier permet à Jekyll
+      d'interpréter la balise du logo, qui s'affichait telle quelle.
+    {% endcomment %}
+    <body class="campagne page-erreur">
+        <header class="campagne-entete">
+            <div class="campagne-conteneur">
+                <a href="https://www.luminose.fr/" class="campagne-logo">{% img_optimized "luminose-logo-hz.png" alt="Luminose" width=240 height=80 loading="eager" %}</a>
+            </div>
+        </header>
         <section class="section article confirmation">
             <div class="container">
             <div class="content">
                 <div class="columns is-centered">
                 <div class="column is-12-mobile is-8-tablet is-7-desktop is-6-widescreen is-6-fullhd ">
-                    <p><a href="https://www.luminose.fr/" class="master-logo">{% img_optimized "luminose-logo-hz.png" alt="Luminose" class="logo" width=240 height=80 %}</a></p>
                     <div class="purple-border">
                         <div class="block">
                             <h1>La page recherchée n'existe pas</h1>

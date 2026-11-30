@@ -3,31 +3,50 @@
 
   {% include head.html %}
 
-  <body class="{{ page.section }}">
+  {% comment %}
+    La page de contenu (pages, articles, évènements, pages légales).
+    - Le ciel : le titre de la page (et son chapeau), pris dans le contenu par le
+      filtre ciel_de_page (_plugins/ciel_de_page.rb) ; une petite lune.
+    - La clairière : le sol monte en arc dans le ciel. Sur téléphone, une colonne :
+      le contenu, puis la carte de l'Oracle. À partir de 769 px, deux : le contenu, et
+      à droite la carte de l'auteur puis celle de l'Oracle.
+    - Le bas de page : le contact (sur téléphone seulement : à partir de 769 px, il est
+      dans la colonne de droite), la lettre d'information, le pied.
+  {% endcomment %}
+  {%- assign ciel = content | ciel_de_page -%}
+  <body class="{{ page.section }} gabarit-colonne">
     
     {% include noscript.html %}
 
     {% include navigation.html %}
 
-    <div class="container">
-      <div class="columns">
-        <div class="column is-8">
-          {{ content }}
-        </div>
-        <div class="column is-4 right-column">
-          {% include colonnes/colonne-florent.html %}
+    <main>
+      <div class="ciel-page zone-ciel{% if ciel.banniere %} avec-banniere{% endif %}">
+        <div class="ciel-page-contenu">{{ ciel.titre }}</div>
+      </div>
+      <div class="clairiere">
+        <div class="clairiere-colonnes">
+          <div class="clairiere-contenu">
+            {{ ciel.corps }}
+          </div>
+          <aside class="right-column" aria-label="Florent Jaouali et l'Oracle de mes ressources">
+            {% include colonnes/colonne-florent.html %}
 
-          {% include colonnes/colonne-oracle.html %}
+            {% include colonnes/colonne-oracle.html %}
+          </aside>
         </div>
       </div>
+    </main>
+
+    <div class="bas zone-nuit avec-colonne">
+      {% include bandeaux/bandeau-florent.html %}
+
+      {% unless page.newsletter_in_content %}
+      {% include bandeaux/bandeau-newsletter.html %}
+      {% endunless %}
+
+      {% include footer.html %}
     </div>
-
-    {% unless page.newsletter_in_content %}
-    {% include bandeaux/bandeau-newsletter.html %}
-    {% endunless %}
-
-    {% include footer.html %}
-	
   
     {% include modales/modal-cookies.html %}
 

@@ -1,0 +1,179 @@
+// ============================================
+// Le thème : les couleurs de l'interface, en propriétés CSS, une fois par thème.
+//
+// Un seul jeu de règles (Florent, 30/11/2026) : les règles du site ne connaissent que
+// ces propriétés ; le thème sombre ne surcharge rien, il change leurs valeurs. Il suit
+// le réglage de l'appareil (prefers-color-scheme) ; [data-theme=dark] et .theme-dark
+// restent des entrées du thème sombre.
+//
+// Deux « zones » changent l'encre de ce qu'elles portent, dans les deux thèmes : le
+// ciel (.zone-ciel : l'en-tête, le titre d'une page, les fenêtres sur le ciel) et la
+// nuit (.zone-nuit : « Marcher ensemble », le bas de page). Leur encre est ivoire et
+// lavande ; leurs traits, ivoire.
+//
+// Les teintes calculées par color-mix() dans la maquette sont écrites en dur : le site
+// vise des navigateurs qui ne l'ont pas tous (Safari 15.5, Chrome 102, Firefox 112).
+// Chargé par les deux feuilles (css/critical.scss, css/main.scss).
+// ============================================
+@use "ui-variables" as v;
+
+@mixin theme-clair {
+  --fond: #{v.$clair-fond};
+  --surface: #{v.$clair-surface};
+  --fort: #{v.$clair-fort};
+  --texte: #{v.$clair-texte};
+  --trait: rgba(42, 24, 69, 0.2);
+  --trait-champ: rgba(42, 24, 69, 0.5);
+  --trait-bouton: rgba(42, 24, 69, 0.32);
+  --ciel-haut: #{v.$clair-ciel-haut};
+  --ciel-bas: #{v.$clair-ciel-bas};
+  --ciel-surface: #{v.$clair-ciel-surface};
+  --soir: #{v.$clair-soir};
+  --soir-bas: #{v.$clair-soir-bas};
+  --nuit: #{v.$clair-nuit};
+  --nuit-surface: #{v.$clair-nuit-surface};
+  --ombre: 0 22px 44px -30px rgba(42, 24, 69, 0.5), 0 0 0 1px rgba(42, 24, 69, 0.06);
+  --horizon: transparent;
+  --encart: #{v.$clair-encart};
+  --etiquette: #{v.$clair-etiquette};
+  --jour-libre: #{v.$clair-jour-libre};
+  --categorie: #{v.$clair-categorie};
+  --alerte: #{v.$clair-alerte};
+  --sur-fort: #FFFFFF;
+  // Le libellé d'un bouton plein : la couleur du sol ; sur le ciel et la nuit, l'encre.
+  --sur-plein: #{v.$clair-fond};
+  --voile: rgba(26, 15, 41, 0.45);
+  // La clairière, pour ce qui y revient depuis le ciel (une carte posée sur le ciel).
+  --clairiere-fond: #{v.$clair-fond};
+  --clairiere-surface: #{v.$clair-surface};
+  --clairiere-fort: #{v.$clair-fort};
+  --clairiere-texte: #{v.$clair-texte};
+  --clairiere-trait: rgba(42, 24, 69, 0.2);
+  --clairiere-trait-champ: rgba(42, 24, 69, 0.5);
+  --clairiere-trait-bouton: rgba(42, 24, 69, 0.32);
+  --clairiere-encart: #{v.$clair-encart};
+  --clairiere-etiquette: #{v.$clair-etiquette};
+  --clairiere-alerte: #{v.$clair-alerte};
+  --clairiere-sur-fort: #FFFFFF;
+  // Ce que le thème ne change pas : l'encre du ciel et de la nuit.
+  --ivoire: #{v.$ivoire};
+  --lavande: #{v.$lavande};
+  --lavande-nuit: #{v.$lavande-nuit};
+}
+
+@mixin theme-sombre {
+  --fond: #{v.$sombre-fond};
+  --surface: #{v.$sombre-surface};
+  --fort: #{v.$sombre-fort};
+  --texte: #{v.$sombre-texte};
+  --trait: rgba(251, 239, 227, 0.22);
+  --trait-champ: rgba(251, 239, 227, 0.5);
+  --trait-bouton: rgba(251, 239, 227, 0.4);
+  --ciel-haut: #{v.$sombre-ciel-haut};
+  --ciel-bas: #{v.$sombre-ciel-bas};
+  --ciel-surface: #{v.$sombre-ciel-surface};
+  --soir: #{v.$sombre-soir};
+  --soir-bas: #{v.$sombre-soir-bas};
+  --nuit: #{v.$sombre-nuit};
+  --nuit-surface: #{v.$sombre-nuit-surface};
+  --ombre: 0 0 0 1px rgba(251, 239, 227, 0.07);
+  --horizon: rgba(251, 239, 227, 0.16);
+  --encart: #{v.$sombre-encart};
+  --etiquette: #{v.$sombre-etiquette};
+  --jour-libre: #{v.$sombre-jour-libre};
+  --categorie: #{v.$sombre-categorie};
+  --alerte: #{v.$sombre-alerte};
+  --sur-fort: #{v.$sombre-fond};
+  --sur-plein: #{v.$sombre-fond};
+  --voile: rgba(9, 5, 15, 0.62);
+  --clairiere-fond: #{v.$sombre-fond};
+  --clairiere-surface: #{v.$sombre-surface};
+  --clairiere-fort: #{v.$sombre-fort};
+  --clairiere-texte: #{v.$sombre-texte};
+  --clairiere-trait: rgba(251, 239, 227, 0.22);
+  --clairiere-trait-champ: rgba(251, 239, 227, 0.5);
+  --clairiere-trait-bouton: rgba(251, 239, 227, 0.4);
+  --clairiere-encart: #{v.$sombre-encart};
+  --clairiere-etiquette: #{v.$sombre-etiquette};
+  --clairiere-alerte: #{v.$sombre-alerte};
+  --clairiere-sur-fort: #{v.$sombre-fond};
+}
+
+// L'encre du ciel et de la nuit, la même dans les deux thèmes.
+@mixin encre-du-ciel($texte: v.$lavande) {
+  --fort: #{v.$ivoire};
+  --texte: #{$texte};
+  --trait: rgba(251, 239, 227, 0.28);
+  --trait-champ: rgba(251, 239, 227, 0.5);
+  --trait-bouton: rgba(251, 239, 227, 0.4);
+  --sur-fort: #{v.$encre};
+  --sur-plein: #{v.$encre};
+  --encart: rgba(251, 239, 227, 0.08);
+  --etiquette: rgba(251, 239, 227, 0.14);
+  --alerte: #{v.$sombre-alerte};
+  color: var(--texte);
+}
+
+:root { @include theme-clair; }
+
+@media (prefers-color-scheme: dark) {
+  :root { @include theme-sombre; }
+}
+
+[data-theme=dark],
+.theme-dark { @include theme-sombre; }
+
+// L'encre de la clairière, rendue à ce qui est posé sur le ciel ou la nuit (une carte).
+@mixin encre-de-la-clairiere {
+  --fond: var(--clairiere-fond);
+  --surface: var(--clairiere-surface);
+  --fort: var(--clairiere-fort);
+  --texte: var(--clairiere-texte);
+  --trait: var(--clairiere-trait);
+  --trait-champ: var(--clairiere-trait-champ);
+  --trait-bouton: var(--clairiere-trait-bouton);
+  --encart: var(--clairiere-encart);
+  --etiquette: var(--clairiere-etiquette);
+  --alerte: var(--clairiere-alerte);
+  --sur-fort: var(--clairiere-sur-fort);
+  --sur-plein: var(--clairiere-fond);
+  color: var(--texte);
+}
+
+// --- Les zones ---
+.zone-ciel {
+  --fond: var(--ciel-haut);
+  --surface: var(--ciel-surface);
+  @include encre-du-ciel;
+}
+
+.zone-clairiere { @include encre-de-la-clairiere; }
+
+.zone-nuit {
+  --fond: var(--nuit);
+  --surface: var(--nuit-surface);
+  --ombre: 0 0 0 1px rgba(251, 239, 227, 0.07);
+  @include encre-du-ciel(v.$lavande-nuit);
+  --trait: rgba(251, 239, 227, 0.22);
+}
+
+// Bulma garde ses propres propriétés ; celles qu'il emploie encore pour le texte, les
+// fonds et les liens suivent le thème.
+:root,
+[data-theme=dark],
+.theme-dark {
+  --bulma-body-background-color: var(--fond);
+  --bulma-body-color: var(--texte);
+  --bulma-text: var(--texte);
+  --bulma-text-strong: var(--fort);
+  --bulma-strong-color: var(--fort);
+  --bulma-link-text: var(--fort);
+  --bulma-scheme-main: var(--surface);
+  --bulma-background: var(--encart);
+  --bulma-border: var(--trait-champ);
+  --bulma-title-color: var(--fort);
+  --bulma-subtitle-color: var(--texte);
+  --bulma-content-heading-color: var(--fort);
+  --bulma-radius: 8px;
+  --bulma-radius-large: 8px;
+}

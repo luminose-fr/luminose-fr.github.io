@@ -1,0 +1,583 @@
+// ============================================
+// L'accueil (index.html) : essai « astres », validé par Florent le 30/11/2026.
+//
+// Le ciel et son grand croissant ; la clairière qui monte en arc, le portrait levé sur
+// l'horizon ; les quatre piliers, une constellation dans une fenêtre sur le ciel ; le
+// déroulement des séances (la lune croît d'une séance à l'autre) et l'appel ; « Marcher
+// ensemble » dans la nuit ; les témoignages, quand la clairière reprend ; l'Oracle.
+// Les règles sont cantonnées à main.accueil : d'autres pages emploient les mêmes
+// classes du site pour d'autres blocs.
+// ============================================
+@use "ui-variables" as v;
+
+$tablette: 769px;
+$ordinateur: 1024px;
+
+main.accueil {
+  overflow-x: hidden;
+  overflow-x: clip;
+
+  .title.is-2 { margin: 0; }
+  .content p { margin: 0; }
+  .content p + p { margin-top: 1rem; }
+}
+
+// --- Le ciel ---
+.accueil-ciel {
+  position: relative;
+  padding: 9.75rem var(--marge) calc(2.25rem + #{v.$horizon-telephone + 26px});
+  overflow: hidden;
+  background: linear-gradient(180deg, var(--ciel-haut), var(--ciel-bas));
+
+  // Le croissant, fin, à demi sorti du cadre. Jamais de soleil.
+  &::before {
+    content: "";
+    position: absolute;
+    top: 74px;
+    right: -58px;
+    width: 176px;
+    height: 176px;
+    border-radius: 50%;
+    background: rgba(251, 239, 227, 0.03);
+    box-shadow: inset 11px -9px 0 0 var(--fort);
+  }
+
+  // Quelques étoiles.
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(circle at 14% 14%, var(--fort) 0 1.2px, transparent 1.7px),
+      radial-gradient(circle at 40% 11%, var(--fort) 0 0.9px, transparent 1.4px),
+      radial-gradient(circle at 56% 22%, var(--fort) 0 1.5px, transparent 2px),
+      radial-gradient(circle at 7% 31%, var(--texte) 0 1px, transparent 1.5px);
+  }
+}
+
+.accueil-mantra {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  font-family: v.$family-serif;
+  font-size: 2.5rem;
+  line-height: 1.08;
+  letter-spacing: -0.005em;
+  color: var(--fort);
+}
+
+// Sous 769 px, l'en-tête pour téléphone est au-dessus du ciel : le ciel commence sous lui.
+@media screen and (max-width: 768px) {
+  .accueil-ciel::before { top: 14px; }
+}
+
+// --- La présentation : la clairière monte en arc, le portrait se lève sur l'horizon ---
+.accueil-presentation {
+  position: relative;
+  z-index: 1;
+  margin-top: -(v.$horizon-telephone);
+  padding: 0 var(--marge) 2.5rem;
+  border-radius: 50% 50% 0 0 / #{v.$horizon-telephone} #{v.$horizon-telephone} 0 0;
+  background: var(--fond);
+}
+
+.accueil-auteur {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+
+  .portrait {
+    flex: 0 0 84px;
+    height: 84px;
+    margin-top: -27px;
+    overflow: hidden;
+    border-radius: 50%;
+    background: #FFFFFF;
+    box-shadow: 0 0 0 5px var(--fond);
+
+    img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  }
+
+  .accueil-auteur-texte { padding-top: 18px; }
+
+  .title.person {
+    font-family: v.$family-medium;
+    font-size: 1.125rem;
+    line-height: 1.5;
+    color: var(--fort);
+  }
+
+  .subtitle.job {
+    margin: 0;
+    font-family: v.$family-sans-serif;
+    font-size: 0.9375rem;
+    line-height: 1.35;
+    color: var(--texte);
+  }
+}
+
+.accueil-intro { margin-top: 2rem; }
+
+// --- Les quatre piliers : une constellation, dans une fenêtre sur le ciel ---
+.accueil-approche {
+  position: relative;
+  margin: 0 0.75rem;
+  padding: 2.25rem 1.25rem;
+  overflow: hidden;
+  border-radius: 32px;
+  background: linear-gradient(180deg, var(--ciel-haut), var(--ciel-bas));
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(circle at 70% 3%, var(--texte) 0 0.9px, transparent 1.4px),
+      radial-gradient(circle at 88% 3.6%, var(--fort) 0 1.2px, transparent 1.7px),
+      radial-gradient(circle at 94% 15%, var(--texte) 0 1px, transparent 1.5px);
+  }
+
+  .title.is-2 { font-size: 2rem; line-height: 1.12; text-align: left; }
+}
+
+.accueil-fil { display: none; }
+
+.accueil-piliers {
+  position: relative;
+  margin: 2rem 0 0 7px;
+  padding: 0 0 0 2rem;
+  border-left: 1px dashed var(--trait);
+  list-style: none;
+
+  li {
+    position: relative;
+    padding-bottom: 1.75rem;
+
+    &:last-child { padding-bottom: 0; }
+
+    // Une étoile à quatre branches par pilier.
+    &::before {
+      content: "";
+      position: absolute;
+      left: calc(-2rem - 9px);
+      top: 3px;
+      width: 17px;
+      height: 17px;
+      background: var(--fort);
+      clip-path: v.$etoile;
+    }
+  }
+
+  h4 {
+    margin: 0;
+    font-family: v.$family-medium;
+    font-weight: 400;
+    font-size: 1.1875rem;
+    line-height: 1.25;
+    color: var(--fort);
+  }
+
+  p { margin: 0.25rem 0 0; font-size: 0.9375rem; }
+}
+
+// --- Le déroulement des séances, puis l'appel ---
+.accueil-deroulement {
+  margin: 1rem 0.75rem 0;
+  padding: 2rem 1.25rem;
+  border-radius: 32px;
+  background: var(--surface);
+  box-shadow: var(--ombre);
+
+  .title.is-2 { font-size: 2rem; line-height: 1.12; }
+  p { margin: 0; }
+  > p { margin-top: 1rem; }
+}
+
+.accueil-etapes { margin: 1.5rem 0; }
+
+// La lune croît d'une séance à l'autre.
+.accueil-etape {
+  position: relative;
+  padding-left: 2.5rem;
+
+  + .accueil-etape { margin-top: 1.25rem; }
+
+  &::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 2px;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    box-shadow: inset 5px 0 0 0 var(--fort), 0 0 0 1px var(--trait);
+  }
+
+  + .accueil-etape::before { box-shadow: inset 17px 0 0 0 var(--fort), 0 0 0 1px var(--trait); }
+
+  strong { font-size: 1.0625rem; }
+  p + p { font-size: 0.9375rem; }
+}
+
+.accueil-note,
+.accueil-source { font-size: 0.9375rem; }
+
+.accueil-note small,
+.accueil-source small { font-size: inherit; }
+
+.accueil-premier-pas {
+  margin-top: 1.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--trait);
+
+  p + p { margin-top: 0.75rem; }
+}
+
+.accueil-source { margin-top: 1.5rem !important; font-size: 0.8125rem; opacity: 0.8; }
+
+.accueil-appel {
+  text-align: center;
+
+  // L'appel : un bouton plein (le bouton du site y est « is-white »).
+  .button.is-medium,
+  .button.is-medium:hover {
+    background-color: var(--fort);
+    box-shadow: none;
+    color: var(--sur-plein);
+    font-family: v.$family-medium;
+    white-space: normal;
+  }
+}
+
+// Sur téléphone, l'appel est un dôme : le soir tombe, du violet du ciel à la nuit.
+@media screen and (max-width: #{$ordinateur - 1px}) {
+  .accueil-appel {
+    --fond: var(--nuit);
+    --surface: var(--nuit-surface);
+    --fort: #{v.$ivoire};
+    --texte: #{v.$lavande-nuit};
+    --trait: rgba(251, 239, 227, 0.22);
+    --sur-plein: #{v.$encre};
+    margin-top: 3rem;
+    padding: 3.5rem var(--marge) 3rem;
+    border-radius: 50% 50% 0 0 / #{v.$horizon-telephone} #{v.$horizon-telephone} 0 0;
+    background: linear-gradient(180deg, var(--ciel-bas) 0, var(--soir) 58%, var(--nuit) 100%);
+    color: var(--texte);
+
+    .title.is-2 { font-size: 2.25rem; line-height: 1.12; }
+    .button { width: 100%; min-height: 56px; margin-top: 1.75rem; font-size: 1.0625rem; }
+  }
+}
+
+// --- « Marcher ensemble » : dans la nuit, l'illustration fondue dans le fond ---
+.accueil-ensemble {
+  padding: 0 0 calc(3rem + #{v.$horizon-telephone});
+  background: var(--fond);
+  color: var(--texte);
+}
+
+.accueil-illustration {
+  display: block;
+
+  img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+    border-radius: 0;
+    -webkit-mask-image: linear-gradient(180deg, transparent, #000 22%, #000 70%, transparent);
+    mask-image: linear-gradient(180deg, transparent, #000 22%, #000 70%, transparent);
+  }
+}
+
+.accueil-ensemble-texte {
+  position: relative;
+  margin-top: -4.5rem;
+  padding: 0 var(--marge);
+
+  .title.is-2 { font-size: 2rem; line-height: 1.12; }
+  p { margin: 1rem 0 0; }
+  .button { margin-top: 1.5rem; }
+}
+
+// --- La clairière reprend : les témoignages ---
+.accueil-temoignages {
+  position: relative;
+  z-index: 1;
+  margin-top: -(v.$horizon-telephone);
+  padding: 3.5rem var(--marge) 1rem;
+  border-radius: 50% 50% 0 0 / #{v.$horizon-telephone} #{v.$horizon-telephone} 0 0;
+  background: var(--fond);
+  box-shadow: 0 -1px 0 var(--horizon);
+
+  .temoignages { margin-top: 0; }
+  .temoignages h3 { font-size: 2rem; }
+}
+
+// --- L'Oracle ---
+main.accueil section.oracle {
+  padding: 1rem var(--marge) 0;
+  background: transparent;
+  color: var(--texte);
+
+  .container { max-width: none; width: auto; margin: 0; }
+  .columns { display: block; margin: 0; }
+  .column { padding: 0; width: auto; text-align: left; }
+  .column + .column { margin-top: 1.5rem; }
+
+  .title.is-2 { font-size: 2rem; line-height: 1.12; }
+  .subtitle { margin: 0.5rem 0 0; font-size: 1.0625rem; color: var(--fort); }
+
+  .column.is-2 a { display: block; overflow: hidden; border-radius: 32px; box-shadow: var(--ombre); }
+  .column.is-2 img { display: block; width: 100%; aspect-ratio: 1 / 1; object-fit: cover; border-radius: 0; }
+
+  .video-responsive { border-radius: 24px; }
+}
+
+// =====================================================================
+// À partir de 769 px
+// =====================================================================
+@media screen and (min-width: $tablette) {
+  // Le ciel passe sous l'en-tête : l'astre se lève derrière lui.
+  .accueil-ciel {
+    padding: calc(176px + 4.5rem) var(--marge) calc(4.5rem + #{v.$horizon-ordinateur});
+    overflow: visible;
+    overflow-x: clip;
+
+    &::before {
+      top: 176px;
+      right: -150px;
+      width: 540px;
+      height: 540px;
+      box-shadow: inset 34px -26px 0 0 var(--fort);
+    }
+
+    &::after {
+      background:
+        radial-gradient(circle at 4% 30%, var(--fort) 0 1.6px, transparent 2.2px),
+        radial-gradient(circle at 31% 27%, var(--fort) 0 1.1px, transparent 1.7px),
+        radial-gradient(circle at 52% 25%, var(--texte) 0 1.4px, transparent 2px),
+        radial-gradient(circle at 68% 29%, var(--fort) 0 2px, transparent 2.6px),
+        radial-gradient(circle at 3% 62%, var(--texte) 0 1.3px, transparent 1.9px),
+        radial-gradient(circle at 5.5% 88%, var(--fort) 0 1px, transparent 1.6px),
+        radial-gradient(circle at 66% 56%, var(--fort) 0 1.2px, transparent 1.8px),
+        radial-gradient(circle at 70% 91%, var(--texte) 0 1.5px, transparent 2.1px);
+    }
+  }
+
+  .accueil-mantra {
+    max-width: 880px;
+    font-size: clamp(3.25rem, 6.4vw, 5.75rem);
+    line-height: 1.02;
+    letter-spacing: -0.012em;
+    text-wrap: balance;
+  }
+
+  // L'auteur à gauche, la présentation à droite.
+  .accueil-presentation {
+    display: grid;
+    grid-template-columns: 5fr 7fr;
+    gap: 3rem;
+    align-items: start;
+    margin-top: -(v.$horizon-ordinateur);
+    padding-bottom: 6.5rem;
+    border-radius: 50% 50% 0 0 / #{v.$horizon-ordinateur} #{v.$horizon-ordinateur} 0 0;
+  }
+
+  .accueil-auteur {
+    gap: 1.5rem;
+
+    .portrait { flex-basis: 112px; height: 112px; box-shadow: 0 0 0 6px var(--fond); }
+    .accueil-auteur-texte { padding-top: 52px; }
+    .title.person { font-size: 1.5rem; line-height: 1.3; }
+    .subtitle.job { font-size: 1rem; line-height: 1.45; }
+  }
+
+  .accueil-intro { margin-top: 48px; max-width: 660px; font-size: 1.25rem; line-height: 1.5; }
+
+  // La constellation se déploie sur la largeur : quatre étoiles à des hauteurs
+  // différentes, reliées par un fil pointillé.
+  .accueil-approche {
+    margin: 0 var(--marge);
+    padding: 4rem 3.75rem 4.5rem;
+    border-radius: 44px;
+
+    .title.is-2 { font-size: 3rem; line-height: 1.08; }
+  }
+
+  .accueil-constellation { position: relative; margin-top: 3.5rem; }
+
+  .accueil-fil {
+    display: block;
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 120px;
+    overflow: visible;
+
+    polyline {
+      fill: none;
+      stroke: var(--fort);
+      stroke-opacity: 0.45;
+      stroke-width: 1.5;
+      stroke-dasharray: 1 8;
+      stroke-linecap: round;
+      vector-effect: non-scaling-stroke;
+    }
+  }
+
+  .accueil-piliers {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    margin: 0;
+    padding: 0;
+    border: 0;
+
+    li { padding: calc(var(--y) + 48px) 2.5rem 0 0; }
+    li:nth-child(1) { --y: 56px; }
+    li:nth-child(2) { --y: 8px; }
+    li:nth-child(3) { --y: 84px; }
+    li:nth-child(4) { --y: 28px; }
+    li::before { left: 0; top: var(--y); width: 26px; height: 26px; }
+
+    h4 { font-size: 1.375rem; }
+    p { margin-top: 0.5rem; font-size: 1rem; }
+  }
+
+  .accueil-duo { padding: 1.5rem var(--marge) 0; }
+  .accueil-deroulement { margin: 0; padding: 3.25rem 3.25rem 2.5rem; border-radius: 44px; .title.is-2 { font-size: 2.5rem; } }
+  .accueil-appel { margin-inline: calc(-1 * var(--marge)); }
+
+  // « Marcher ensemble » : la nuit sur toute la largeur, l'illustration entière à droite.
+  .accueil-ensemble {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    align-items: center;
+    min-height: 660px;
+    margin-top: 0;
+    padding: 6rem var(--marge) calc(5rem + #{v.$horizon-ordinateur});
+    overflow: hidden;
+    border-radius: 50% 50% 0 0 / #{v.$horizon-ordinateur} #{v.$horizon-ordinateur} 0 0;
+    box-shadow: 0 -1px 0 var(--horizon);
+  }
+
+  .accueil-illustration {
+    position: absolute;
+    inset: 0 0 0 34%;
+
+    img {
+      width: 100%;
+      height: 100%;
+      aspect-ratio: auto;
+      object-position: 62% 50%;
+      -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 44%);
+      mask-image: linear-gradient(90deg, transparent 0, #000 44%);
+    }
+  }
+
+  .accueil-ensemble-texte {
+    grid-column: 1;
+    margin-top: 0;
+    padding: 0;
+    max-width: 470px;
+
+    .title.is-2 { font-size: 3rem; }
+    p { margin-top: 1.25rem; }
+    .button { margin-top: 2rem; }
+  }
+
+  .accueil-temoignages {
+    margin-top: -(v.$horizon-ordinateur);
+    padding: 6rem var(--marge) 2rem;
+    border-radius: 50% 50% 0 0 / #{v.$horizon-ordinateur} #{v.$horizon-ordinateur} 0 0;
+
+    .temoignages h3 { font-size: 3rem; }
+    .temoignages-defile { margin-inline: calc(-1 * var(--marge)); padding-inline: var(--marge); scroll-padding-inline: var(--marge); }
+    .temoignage { flex-basis: calc((100% - 3rem) / 3); }
+  }
+
+  main.accueil section.oracle {
+    padding-top: 2rem;
+
+    .columns { display: grid; grid-template-columns: 5fr 3fr 5fr; gap: 2.5rem; align-items: start; }
+    .column + .column { margin-top: 0; }
+    .column.is-12 { grid-column: 1 / -1; }
+    .column.is-2 { grid-row: 2; grid-column: 2; }
+    .column.is-5:nth-child(2) { grid-row: 2; grid-column: 1; }
+    .column.is-5.has-text-right { grid-row: 2; grid-column: 3; }
+    .title.is-2 { font-size: 3rem; }
+  }
+}
+
+// Le déroulement à gauche, l'appel à droite, à partir de 1024 px comme aujourd'hui.
+@media screen and (min-width: $ordinateur) {
+  .accueil-duo {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: 4.5rem;
+    align-items: center;
+    padding-bottom: 7rem;
+  }
+
+  .accueil-etapes { display: grid; grid-template-columns: 1fr 1.45fr; gap: 3rem; margin: 2.5rem 0 2rem; }
+
+  .accueil-etape {
+    padding: 68px 0 0;
+
+    + .accueil-etape { margin-top: 0; }
+    &::before { top: 0; width: 46px; height: 46px; box-shadow: inset 10px 0 0 0 var(--fort), 0 0 0 1px var(--trait); }
+    + .accueil-etape::before { box-shadow: inset 36px 0 0 0 var(--fort), 0 0 0 1px var(--trait); }
+
+    // Le chemin d'une lune à l'autre.
+    &:first-child::after {
+      content: "";
+      position: absolute;
+      left: 62px;
+      right: calc(-3rem + 16px);
+      top: 22px;
+      border-top: 2px dotted var(--trait);
+    }
+
+    strong { font-size: 1.25rem; }
+    p + p { font-size: 1rem; }
+  }
+
+  .accueil-premier-pas {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+
+    p + p { margin-top: 0; flex: none; }
+  }
+
+  // L'appel n'est plus logé dans un disque : un titre, un bouton, l'étoile des piliers.
+  .accueil-appel {
+    margin-inline: 0;
+    justify-self: start;
+    text-align: left;
+
+    &::before {
+      content: "";
+      display: block;
+      width: 26px;
+      height: 26px;
+      margin-bottom: 1.5rem;
+      background: var(--fort);
+      clip-path: v.$etoile;
+    }
+
+    .title.is-2 { font-size: 3rem; line-height: 1.08; }
+    .button { margin-top: 2rem; }
+  }
+}
+
+// Les téléphones étroits.
+@media screen and (max-width: 339px) {
+  .accueil-mantra { font-size: 2.125rem; }
+  .accueil-ciel::before { right: -64px; width: 150px; height: 150px; }
+}

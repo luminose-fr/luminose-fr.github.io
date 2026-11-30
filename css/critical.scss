@@ -35,7 +35,9 @@
   $radius-large: 8px,
 );
 
-// 3. Styles critiques custom (navigation, typographie de base)
+// 3. Le thème (les couleurs en propriétés CSS), puis le premier écran : la
+//    typographie, les boutons, l'en-tête, le ciel, le titre et l'horizon.
+@use "ui-theme";
 @use "ui-critical";
 @use "ui-campagne";
 @use "ui-reservation";

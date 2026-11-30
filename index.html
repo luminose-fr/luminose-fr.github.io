@@ -8,126 +8,82 @@ preload_image: /images/florent-198w.webp
 
 ---
 
-<section class="section accroche">
+{% comment %}
+  L'accueil (essai « astres », validé par Florent le 30/11/2026) : le ciel et son
+  croissant, la clairière qui monte en arc (la présentation), les quatre piliers dans
+  une fenêtre sur le ciel, le déroulement des séances (la lune croît d'une séance à
+  l'autre) et l'appel, « Marcher ensemble » dans la nuit, les témoignages, l'Oracle.
+  Les textes et l'ordre des blocs sont ceux d'avant ; seuls les enveloppes changent.
+  Règles : _sass/ui-accueil.scss.
+{% endcomment %}
+<section class="accueil-ciel zone-ciel">
   <h1 class="element-invisible">Florent Jaouali, psychopraticien transpersonnel à Villefranche-de-Lauragais</h1>
-  <div class="container has-text-centered title is-2">Je ne change personne. J'offre un espace où chacun peut se rencontrer et se transformer.</div>
-  <div class="container">
-    <div class="columns is-multiline is-vcentered article is-mobile">
-      <div class="column is-2-tablet is-4-mobile">
-        {% img_optimized "florent.png" alt="Florent Jaouali" class="florent" width=198 height=198 loading="eager" %}
-      </div>
-      <div class="column is-4-tablet is-8-mobile">
-          <h2 class="title person">Florent Jaouali</h2>
-          <h3 class="subtitle job">Psychopraticien transpersonnel<br /><span class="is-size-6">Hypnose, méditation, breathwork holotropique</span></h3>
-      </div>
-      <div class="column is-6-tablet is-12-mobile content ">
-        <p>Je vous accompagne dans une <strong>approche globale du mieux-être</strong>, intégrant les dimensions émotionnelle, physique, psychique et existentielle de votre être.</p>
-        <p><strong>Spécialisé dans la transe et les états de conscience non ordinaires</strong>, je vous proposerai au fil de notre travail thérapeutique <a href="{{ site.baseurl }}/hypnotherapie.html">l'hypnose</a>, la <a href="{{ site.baseurl }}/respiration-holotropique.html">respiration holotropique</a> ou la <a href="{{ site.baseurl }}/meditation.html">méditation</a> pour vous aider à favoriser la transformation intérieure et l'apaisement durable.</p>
-      </div>
+  <p class="accueil-mantra">Je ne change personne. J'offre un espace où chacun peut se rencontrer et se transformer.</p>
+</section>
+
+<section class="accueil-presentation">
+  <div class="accueil-auteur">
+    <span class="portrait">{% img_optimized "florent.png" alt="Florent Jaouali" class="florent" width=198 height=198 loading="eager" %}</span>
+    <div class="accueil-auteur-texte">
+      <h2 class="title person">Florent Jaouali</h2>
+      <h3 class="subtitle job">Psychopraticien transpersonnel<br /><span class="accueil-outils">Hypnose, méditation, breathwork holotropique</span></h3>
     </div>
   </div>
-</section> 
-
-<section class="section highlight hypnotherapie">
-  <div class="container has-text-centered">
-    <h2 class="title is-2">Mon approche s’appuie sur :</h2>
-    <div class="columns is-multiline">
-      <div class="column is-3">
-        <div class="highlight">
-          <i class="icon icon-sablier big-icon"></i>
-          <div class="text-content">
-            <h4>Un accompagnement dans la durée</h4>
-            <p>Le travail est progressif et s’approfondit au fil des séances.</p>
-          </div>
-        </div>
-      </div>
-      <div class="column is-3">
-        <div class="highlight">
-          <i class="icon icon-collaboration big-icon"></i>
-          <div class="text-content">
-            <h4>Une collaboration active*</h4>
-            <p>Nous avançons ensemble dans un dialogue où vous êtes pleinement acteur de votre transformation.</p>
-          </div>
-        </div>
-      </div>
-      <div class="column is-3">
-        <div class="highlight">
-          <i class="icon icon-transpersonnel big-icon"></i>
-          <div class="text-content">
-            <h4>Une approche transpersonnelle</h4>
-            <p>J’intègre les dimensions psychologique, émotionnelle, corporelle et spirituelle de l’être humain.</p>
-          </div>
-        </div>
-      </div>
-      <div class="column is-3">
-        <div class="highlight">
-          <i class="icon icon-bienveillance big-icon"></i>
-          <div class="text-content">
-            <h4>Un cadre sécurisé et bienveillant</h4>
-            <p>Respect de la confidentialité, secret professionnel et adaptation à votre rythme.</p>
-          </div>
-        </div>
-      </div>
-    </div>
-    <div class="columns is-multiline is-vcentered">
-      <div class="column is-7-desktop is-12-tablet">
-        <div class="white-bg">
-          <h2 class="title is-2">Le déroulement des séances :</h2>
-          <svg class="fill" viewBox="0 0 724 97" width="553" height="74" role="img" aria-label="Déroulement des séances : un chemin qui avance de séance en séance" xmlns="http://www.w3.org/2000/svg">
-            <!-- Chemin pointillé (couleur héritée du texte : lisible dans les deux thèmes) -->
-            <path d="M 14 72 C 140 22, 240 20, 330 46 C 400 66, 430 84, 490 78 C 560 71, 630 42, 696 16"
-                  fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="0.1 11" />
-            <!-- Épingle de départ (creuse) : l'entretien préalable -->
-            <g stroke="currentColor" stroke-width="3" fill="none">
-              <line x1="14" y1="52" x2="14" y2="66" />
-              <circle cx="14" cy="45" r="6.5" />
-            </g>
-            <!-- Épingles pleines : les séances -->
-            <g fill="currentColor" stroke="currentColor" stroke-width="3">
-              <line x1="330" y1="26" x2="330" y2="40" />
-              <circle cx="330" cy="19" r="8" />
-              <line x1="440" y1="62" x2="440" y2="76" />
-              <circle cx="440" cy="55" r="8" />
-              <line x1="628" y1="24" x2="628" y2="38" />
-              <circle cx="628" cy="17" r="8" />
-            </g>
-            <!-- Flèche d'arrivée, orientée selon la tangente du chemin en son extrémité (696,16), pente atan2(-26,66) ≈ -21,5° -->
-            <path d="M 0 0 L -17 -7.5 L -17 7.5 Z" fill="currentColor" transform="translate(712 9.7) rotate(-21.5)" />
-          </svg>
-          <div class="infos-seances content">
-            <div class="premiere-seance">
-              <p><strong>Première séance</strong></p>
-              <p>Découverte mutuelle, présentation de mon approche, définition de vos objectifs.</p>
-              <p><a class="button is-white is-purple-bordered" href="{{ site.baseurl }}/tarifs-seances-adresse.html">Tarifs et Infos pratiques</a></p>
-            </div>
-            <div class="seances-suivantes">
-              <p><strong>Séances suivantes</strong></p>
-              <p>Adaptées à vos besoins et à votre temporalité, alternant discussions, hypnose, respiration holotropique, conseils de choses à faire/lire/écouter, méditation et exercices personnalisés.</p>
-              <p><small>Note : les séances de respiration holotropique ont un tarif spécifique et ne sont pas adaptées à tout le monde.</small></p>
-            </div>
-          </div>
-          <div class="content">
-            <div class="has-text-centered light-bg"><p>Envie de comprendre comment tout commence ?</p><p><a class="button is-white is-purple-bordered" href="{{ site.baseurl }}/commencer-un-accompagnement.html">Le premier pas</a></p></div>
-          </div>
-        </div>
-        <div class="has-text-left"><small>* La relation thérapeutique est un facteur majeur, peut-être le plus important dans l’efficacité d’une psychothérapie.<br />Source : Wampold, B. E. (2013). <em>The great psychotherapy debate: Models, methods, and findings.</em> Routledge.</small></div>
-      </div>
-      <div class="column is-5-desktop is-12-tablet action-prise-rdv">
-        <hr class="is-white" />
-        <h2 class="title is-2 has-text-centered">Prêt à entreprendre ce voyage intérieur ?</h2>
-        {% bouton_rendez_vous is-white is-medium %}
-      </div>
-    </div>
-    
+  <div class="accueil-intro content">
+    <p>Je vous accompagne dans une <strong>approche globale du mieux-être</strong>, intégrant les dimensions émotionnelle, physique, psychique et existentielle de votre être.</p>
+    <p><strong>Spécialisé dans la transe et les états de conscience non ordinaires</strong>, je vous proposerai au fil de notre travail thérapeutique <a href="{{ site.baseurl }}/hypnotherapie.html">l'hypnose</a>, la <a href="{{ site.baseurl }}/respiration-holotropique.html">respiration holotropique</a> ou la <a href="{{ site.baseurl }}/meditation.html">méditation</a> pour vous aider à favoriser la transformation intérieure et l'apaisement durable.</p>
   </div>
 </section>
 
-<section class="section respiration-holotropique">
-	<div class="container">{% include bandeaux/bandeau-marcher-ensemble.html %}</div>
+<section class="accueil-approche zone-ciel">
+  <h2 class="title is-2">Mon approche s’appuie sur :</h2>
+  <div class="accueil-constellation">
+    <svg class="accueil-fil" viewBox="0 0 1200 120" preserveAspectRatio="none" aria-hidden="true" focusable="false"><polyline points="13,69 313,21 613,97 913,41" /></svg>
+    <ol class="accueil-piliers">
+      <li><h4>Un accompagnement dans la durée</h4><p>Le travail est progressif et s’approfondit au fil des séances.</p></li>
+      <li><h4>Une collaboration active*</h4><p>Nous avançons ensemble dans un dialogue où vous êtes pleinement acteur de votre transformation.</p></li>
+      <li><h4>Une approche transpersonnelle</h4><p>J’intègre les dimensions psychologique, émotionnelle, corporelle et spirituelle de l’être humain.</p></li>
+      <li><h4>Un cadre sécurisé et bienveillant</h4><p>Respect de la confidentialité, secret professionnel et adaptation à votre rythme.</p></li>
+    </ol>
+  </div>
 </section>
 
-<section class="section blog">
-	<div class="container">{% include bandeaux/bandeau-temoignages.html %}</div>
+<div class="accueil-duo">
+  <section class="accueil-deroulement">
+    <h2 class="title is-2">Le déroulement des séances :</h2>
+    <div class="accueil-etapes">
+      <div class="accueil-etape premiere-seance">
+        <p><strong>Première séance</strong></p>
+        <p>Découverte mutuelle, présentation de mon approche, définition de vos objectifs.</p>
+      </div>
+      <div class="accueil-etape seances-suivantes">
+        <p><strong>Séances suivantes</strong></p>
+        <p>Adaptées à vos besoins et à votre temporalité, alternant discussions, hypnose, respiration holotropique, conseils de choses à faire/lire/écouter, méditation et exercices personnalisés.</p>
+      </div>
+    </div>
+    <p><a class="button is-white is-purple-bordered" href="{{ site.baseurl }}/tarifs-seances-adresse.html">Tarifs et Infos pratiques</a></p>
+    <p class="accueil-note"><small>Note : les séances de respiration holotropique ont un tarif spécifique et ne sont pas adaptées à tout le monde.</small></p>
+    <div class="accueil-premier-pas"><p>Envie de comprendre comment tout commence ?</p><p><a class="button is-white is-purple-bordered" href="{{ site.baseurl }}/commencer-un-accompagnement.html">Le premier pas</a></p></div>
+    <p class="accueil-source"><small>* La relation thérapeutique est un facteur majeur, peut-être le plus important dans l’efficacité d’une psychothérapie.<br />Source : Wampold, B. E. (2013). <em>The great psychotherapy debate: Models, methods, and findings.</em> Routledge.</small></p>
+  </section>
+  <section class="accueil-appel action-prise-rdv">
+    <h2 class="title is-2">Prêt à entreprendre ce voyage intérieur ?</h2>
+    {% bouton_rendez_vous is-white is-medium %}
+  </section>
+</div>
+
+<section class="accueil-ensemble zone-nuit">
+  <span class="accueil-illustration">{% img_optimized "contenus/marcher-ensemble-cercle.jpg" alt="Marcher ensemble, ateliers et stages en groupe" class="banner" %}</span>
+  <div class="accueil-ensemble-texte">
+    <h2 class="title is-2">Marcher ensemble</h2>
+    <p>On marche seul — mais pas tout seul. En groupe, l'énergie du cercle soutient, sa présence contient, et les autres font miroir : ce qui vous touche chez eux parle presque toujours de vous.</p>
+    <p>Journées de breathwork holotropique, stages à thème, parcours en groupe fermé : les activités collectives reprendront au printemps 2027, dans un lieu que je rénove actuellement pour elles.</p>
+    <div><a class="button is-white is-purple-bordered" href="{{ site.baseurl }}/ateliers-stages.html">Découvrir les ateliers & stages</a></div>
+  </div>
+</section>
+
+<section class="accueil-temoignages">
+  {% include bandeaux/bandeau-temoignages.html %}
 </section>
 
 {% include bandeaux/bandeau-oracle.html %}

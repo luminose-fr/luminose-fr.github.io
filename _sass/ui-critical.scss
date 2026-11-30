@@ -1,348 +1,630 @@
 // ============================================
-// Styles critiques pour l'above-the-fold
+// Le premier écran, dans les deux feuilles (css/critical.scss le charge avant tout,
+// css/main.scss après Bulma) : la typographie, les boutons, l'en-tête à partir de
+// 769 px, le ciel et le titre d'une page, l'horizon, la clairière.
+//
+// L'habillage « astres » (Florent, 30/11/2026) : une clairière entre deux ciels. Les
+// couleurs sont celles du thème (_sass/ui-theme.scss) : aucune ici n'est écrite en dur.
+// L'en-tête pour téléphone a sa feuille (_sass/ui-entete-mobile.scss).
 // ============================================
-// Extrait des styles de ui-shared.scss et ui-specifics.scss
-// necessaires au premier rendu de chaque page :
-// - Typographie de base
-// - Navigation (header, navbars)
-// - Boutons (CTA dans la navbar)
-// ============================================
-
 @use "ui-variables" as v;
 
-// --- Typographie de base ---
+$tablette: 769px;
 
-body,
-body * {
-  letter-spacing: 0.02em;
+// --- Le socle ---
+// La taille de base : 17 px sur téléphone, 18 px à partir de 769 px, interligne 1,5. La
+// racine reste à 16 px : les mesures en rem sont celles de la maquette.
+html {
+  font-size: 16px;
+  background-color: var(--fond);
+  color: var(--texte);
+  -webkit-text-size-adjust: 100%;
 }
 
-strong {
-  font-family: 'Futura LT W05 Medium', 'Futura LT W05 Book', sans-serif;
-  font-weight: 600;
+body {
+  --marge: 1.5rem;
+  font-family: v.$family-sans-serif;
+  font-size: 17px;
+  line-height: 1.5;
+  letter-spacing: 0.01em;
+  background-color: var(--fond);
+  color: var(--texte);
+}
+
+@media screen and (min-width: $tablette) {
+  body {
+    --marge: max(3rem, calc((100vw - 1200px) / 2));
+    font-size: 18px;
+    line-height: 1.55;
+  }
+}
+
+.content,
+.content p,
+.content li { font-size: inherit; }
+
+strong,
+.content strong {
+  font-family: v.$family-medium;
+  font-weight: 400;
   letter-spacing: 0;
+  color: var(--fort);
 }
 
-.title.is-2,
-.article .content h2,
-.section.respiration-holotropique h2 {
-  color: v.$purple;
-  font-size: var(--bulma-size-3);
-  font-family: "Abril Display W05 Italic", serif;
-  font-weight: 300;
+small { font-size: 0.8125em; }
+
+// Les titres : Abril italique pour les titres de page et de section, Futura Medium
+// pour les intertitres.
+h1, h2, .title.is-2 {
+  font-family: v.$family-serif;
+  font-weight: 400;
+  color: var(--fort);
+}
+
+.content h1, .content h2, .content h3, .content h4,
+.title, .subtitle { color: var(--fort); }
+
+.content h2,
+.title.is-2 {
+  font-size: 1.75rem;
+  line-height: 1.14;
+  margin: 2.5rem 0 1rem;
+}
+
+.content h3,
+.title.is-3 {
+  font-family: v.$family-medium;
+  font-weight: 400;
+  font-size: 1.25rem;
+  line-height: 1.25;
+  text-transform: none;
+  margin: 1.75rem 0 0.75rem;
+}
+
+.content h4 {
+  font-family: v.$family-medium;
+  font-weight: 400;
+  font-size: 1.125rem;
+  line-height: 1.3;
+}
+
+@media screen and (min-width: $tablette) {
+  .content h2,
+  .title.is-2 { font-size: 2.125rem; line-height: 1.12; margin-top: 3rem; }
+  .content h3,
+  .title.is-3 { font-size: 1.375rem; }
+}
+
+// Un lien dans un texte : souligné, 1 px, décalé de 4 px, de l'encre forte.
+a { color: var(--fort); }
+
+.content a:not(.button):not(.tag),
+p a:not(.button):not(.tag) {
+  color: var(--fort);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+
+a:hover { color: var(--fort); }
+
+// Le focus : 2 px d'encre forte, décalé de 3 px, partout (ivoire sur le ciel : l'encre
+// forte y est ivoire).
+:focus-visible,
+a:focus-visible,
+.button:focus-visible {
+  outline: 2px solid var(--fort);
+  outline-offset: 3px;
+}
+
+.element-invisible {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(1px, 1px, 1px, 1px);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+// --- Les boutons : des pilules ---
+// Plein (is-primary) : fond d'encre forte, libellé de la couleur du sol, Futura Medium.
+// Contour (is-white, is-purple-bordered, et tout autre) : fond transparent, trait
+// léger, libellé d'encre forte. 48 px dans un contenu, 44 px dans l'en-tête, 56 px
+// pour l'action principale d'un écran (is-medium).
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  height: auto;
+  padding: 0 1.4rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--trait-bouton);
+  color: var(--fort);
+  font-family: v.$family-sans-serif;
+  font-size: 1rem;
+  line-height: 1.2;
+  white-space: nowrap;
+  text-decoration: none;
+  transition: background-color 0.2s ease, color 0.2s ease;
+
+  &:hover,
+  &:focus {
+    border: 0;
+    background-color: var(--encart);
+    box-shadow: inset 0 0 0 1px var(--trait-champ);
+    color: var(--fort);
+  }
+
+  &:active { transform: none; }
+
+  &.is-primary,
+  &.is-primary:hover,
+  &.is-primary:focus {
+    background-color: var(--fort);
+    box-shadow: none;
+    color: var(--sur-plein);
+    font-family: v.$family-medium;
+  }
+
+  &.is-primary:hover { filter: brightness(1.12); }
+
+  &.is-medium {
+    min-height: 56px;
+    padding: 0 2rem;
+    font-size: 1.0625rem;
+  }
+
+  &.is-static {
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .icon:first-child:not(:last-child) { margin-left: -0.25em; margin-right: 0.375em; }
+}
+
+// Safari ignore les mesures données à Futura (ascent-override) : le libellé y garde
+// son décalage. text-box le corrige là où il existe (Safari 18.2 et suivants).
+@supports (text-box: trim-both cap alphabetic) {
+  @supports not (ascent-override: 100%) {
+    .button { text-box: trim-both cap alphabetic; }
+  }
+}
+
+// --- L'en-tête, à partir de 769 px ---
+// Deux étages : le logo à gauche et le second groupe à droite ; dessous, une barre en
+// pilule (filet ivoire) qui porte les rubriques et « Prendre un rendez-vous ». Sous la
+// barre, le sous-menu de la rubrique. Plein du violet du haut du ciel, sauf sur
+// l'accueil, où il est posé sur le ciel.
+.section.header { padding: 0; }
+
+header.entete-ordinateur.section {
   position: relative;
-}
+  z-index: 20;
+  padding: 1.25rem var(--marge) 0;
+  background-color: var(--ciel-haut);
 
-.title.is-3,
-.article .content h3,
-.section.respiration-holotropique h3 {
-  font-family: 'Futura LT W05 Book', sans-serif;
-  font-weight: 300;
-  font-size: var(--bulma-size-6);
-  color: v.$purple;
-  text-transform: uppercase;
-}
-
-// --- Boutons (visibles dans la navbar) ---
-
-#main-navbar .navbar-start>.navbar-item.button.is-primary {
-  color: #ffffff;
-}
-
-#secondary-navbar .navbar-end>.navbar-item {
-  color: v.$purple;
-}
-
-a.button.bt-evenements {
-  margin-right: 0.75rem;
-}
-
-#secondary-navbar a.button.bt-evenements {
-  margin-right: 0.25rem;
-}
-a.button.bt-evenements.is-active {
-  border: 2px #FFFFFF solid;
-}
-
-a.button.is-primary:hover {
-  background: v.$purple-heavy;
-}
-
-a.button.is-white {
-  background: #ffffff;
-  color: v.$purple-heavy;
-  transition: background-color 0.3s ease;
-}
-
-a.button.is-white:hover,
-button.button.is-white:hover {
-  background: v.$purple-light;
-  color: v.$purple-heavy;
-}
-
-a.button.is-purple-bordered,
-button.button.is-purple-bordered {
-  color: v.$purple-heavy;
-  border: 2px v.$purple-light-border solid;
-  box-shadow: none;
-}
-
-// --- Navigation ---
-
-.section.header {
-  padding: 0;
-}
-
-.main-navbar-alt {
-  background: v.$purple-light;
-  border: 2px v.$purple-light solid;
-  border-radius: var(--bulma-radius-large);
-  padding: 0.25rem;
-}
-
-body.has-navbar-fixed-top {
-  .section.header {
-    padding-bottom: 1rem;
+  > .container {
+    max-width: none;
+    width: auto;
+    margin: 0;
+    padding: 0;
   }
-  #main-navbar .navbar-end a.button.bt-evenements.is-active {
-    background: v.$purple-light;
-    border: 2px v.$purple-light solid;
+
+  .navbar {
+    min-height: 0;
+    background: transparent;
   }
-}
 
-body.has-relative-navbar-fixed-top {
-  .section.header {
-    padding-bottom: 5.14rem;
+  .navbar-item:not(.button) {
+    color: var(--texte);
+    background: transparent;
   }
-}
 
-#secondary-navbar {
-  padding-top: 1rem;
-  padding-bottom: 0.25rem;
+  a.navbar-item:not(.button):hover,
+  a.navbar-item:not(.button):focus {
+    background: transparent;
+    color: var(--fort);
+  }
 
-  .navbar-end {
+  // Le logo : le fichier d'aujourd'hui, en ivoire.
+  .master-logo { display: block; }
+  .master-logo img,
+  .master-logo .logo {
+    display: block;
+    width: 186px;
+    height: auto;
+    filter: brightness(0) invert(0.95) sepia(0.25);
+  }
+
+  #secondary-navbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0;
+
+    .navbar-end {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-left: auto;
+    }
 
     .navbar-item {
-      border-radius: var(--bulma-radius-large);
-      margin: 1.25rem 0 1.25rem 0.25rem;
+      min-height: 44px;
+      padding: 0 0.75rem;
+      font-size: 0.9375rem;
     }
 
-    .navbar-item.is-active {
-      background-color: v.$purple-light;
-      color: v.$purple-heavy;
-    }
-  }
-}
-
-#main-navbar {
-  min-height: 0;
-  background-color: v.$purple-light;
-  border-radius: var(--bulma-radius-large);
-  padding: 0.75rem;
-
-  .container {
-    min-height: 0;
-  }
-
-  .navbar-menu {
-
-    .navbar-start a.button {
-      margin: 0;
-    }
-
-    .navbar-start>.navbar-item,
-    .navbar-start .navbar-link {
-      display: inline-block;
-      border-radius: var(--bulma-radius-large);
-      color: v.$purple-heavy;
-      margin-right: 0.75rem;
-    }
-
-    .navbar-start>a.navbar-item:hover {
-      background-color: #FFFFFF;
-    }
-
-    .navbar-start>.navbar-item.is-active {
-      border-radius: var(--bulma-radius-large);
-      background-color: #FFFFFF;
-      color: v.$purple-heavy;
-    }
-
-    .navbar-end a.button.is-primary {
-      margin-bottom: 0;
-      color: #FFFFFF;
-    }
-  }
-}
-
-#main-navbar.is-fixed-top {
-  background-color: #ffffff;
-  box-shadow: 0 2px 23px 0 v.$purple-light;
-  transition: box-shadow 0.3s ease-in-out;
-  transition: background-color 0.3s ease-in-out;
-  border-radius: 0;
-  padding-left: 1.33rem;
-  padding-right: 1.33rem;
-  z-index: 31;
-
-  .container {
-    padding-left: 0.75rem;
-    padding-right: 0.75rem;
-  }
-
-  .navbar-brand .master-logo {
-    display: none;
-  }
-
-  .navbar-start>.navbar-item.is-active {
-    background-color: v.$purple-light;
-    color: v.$purple-heavy;
-  }
-
-  .navbar-start>a.navbar-item:hover {
-    background-color: #FAFAFA;
-  }
-}
-
-#relative-navbar {
-  padding-top: 0.75rem;
-  padding-bottom: 0.75rem;
-  background: #FFFFFF;
-  height: 4rem;
-
-  .navbar-start>.navbar-item,
-  .navbar-start .navbar-link {
-    display: inline-block;
-    color: v.$green-heavy;
-    margin-right: 0;
-    border-top: 2px v.$green-light solid;
-    border-bottom: 2px v.$green-light solid;
-  }
-
-  .navbar-start>a.navbar-item:hover {
-    background-color: v.$green-light;
-  }
-
-  .navbar-start>.navbar-item.is-active,
-  .navbar-start>.navbar-item.is-active:hover {
-    background-color: v.$green-light;
-    color: v.$green-heavy;
-  }
-
-  .navbar-start>.navbar-item:first-of-type {
-    border-top-left-radius: var(--bulma-radius-large);
-    border-bottom-left-radius: var(--bulma-radius-large);
-    border-left: 2px v.$green-light solid;
-  }
-
-  .navbar-start>.navbar-item:last-of-type {
-    border-top-right-radius: var(--bulma-radius-large);
-    border-bottom-right-radius: var(--bulma-radius-large);
-    border-right: 2px v.$green-light solid;
-  }
-}
-
-#relative-navbar.is-fixed-top {
-  background-color: #ffffff;
-  border-radius: 0;
-  padding-left: 1.33rem;
-  padding-right: 1.33rem;
-  box-shadow: 0 2px 23px 0 v.$grey-light;
-  transition: box-shadow 0.3s ease-in-out;
-}
-
-// --- Media queries navigation ---
-
-@media screen and (min-width: 769px) {
-  #secondary-navbar.navbar {
-    align-items: stretch;
-    display: flex;
-  }
-
-  #main-navbar .navbar-brand {
-    align-items: stretch;
-    display: flex;
-    flex-shrink: 0;
-  }
-
-  #secondary-navbar .navbar-start,
-  #main-navbar .navbar-start {
-    justify-content: flex-start;
-    margin-right: auto;
-    align-items: stretch;
-    display: flex;
-  }
-
-  #secondary-navbar .navbar-end,
-  #main-navbar .navbar-end {
-    justify-content: flex-end;
-    margin-left: auto;
-    align-items: stretch;
-    display: flex;
-  }
-
-  #secondary-navbar .navbar-item,
-  #main-navbar .navbar-item {
-    align-items: center;
-    display: flex;
-  }
-}
-
-@media screen and (min-width: 1024px) {
-  #main-navbar.navbar {
-    flex-direction: column;
-  }
-
-  .navbar>.container .navbar-brand,
-  .container>.navbar .navbar-brand,
-  .navbar>.container .navbar-menu,
-  .container>.navbar .navbar-menu {
-    margin-left: 0;
-    margin-right: 0;
-  }
-
-  #relative-navbar.navbar,
-  #relative-navbar.navbar>.container {
-    min-height: 0;
-  }
-}
-
-@media screen and (max-width: 1023px) {
-  #secondary-navbar {
-    margin: 0 1rem;
+    .navbar-item.is-active { color: var(--fort); font-family: v.$family-medium; }
   }
 
   #main-navbar {
-    border-radius: 0;
-    padding-left: 1.33rem;
-    padding-right: 1.33rem;
+    margin-top: 1rem;
+    padding: 6px 6px 6px 1.75rem;
+    border-radius: 999px;
+    background-color: var(--ciel-surface);
+    box-shadow: inset 0 0 0 1px var(--trait);
+
+    > .container { max-width: none; width: auto; margin: 0; min-height: 0; }
 
     .navbar-menu {
-      background-color: transparent;
-      box-shadow: 0 0 0 rgba(0, 0, 0, 0);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: transparent;
+      box-shadow: none;
       padding: 0;
     }
-  }
 
-  #main-navbar.is-fixed-top {
-    .container {
-      padding-left: 0rem;
-      padding-right: 0rem;
+    .navbar-start {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-right: auto;
+    }
+
+    .navbar-start > .navbar-item {
+      min-height: 44px;
+      padding: 0 0.75rem;
+    }
+
+    // La rubrique en cours : une étoile et le Medium.
+    .navbar-start > .navbar-item.is-active {
+      color: var(--fort);
+      font-family: v.$family-medium;
+
+      &::before {
+        content: "";
+        display: inline-block;
+        width: 13px;
+        height: 13px;
+        margin-right: 0.5rem;
+        background: var(--fort);
+        clip-path: v.$etoile;
+      }
+    }
+
+    .navbar-end {
+      display: flex;
+      align-items: center;
+      margin-left: auto;
+    }
+
+    // « Prendre un rendez-vous » : un bouton plein, ivoire.
+    .navbar-end .button.navbar-item {
+      min-height: 44px;
+      padding: 0 1.5rem;
+      font-size: 1rem;
     }
   }
 
-  #relative-navbar.navbar>.container {
-    min-height: 0;
-    padding: 0;
-
-    .navbar-menu {
-      padding: 0;
-    }
-  }
-
+  // Le sous-menu de la rubrique, en ligne, sous la barre.
   #relative-navbar {
+    height: auto;
     min-height: 0;
-    padding-left: 1.33rem;
-    padding-right: 1.33rem;
+    padding: 0.5rem 0 0.75rem;
+    background: transparent;
+    box-shadow: none;
+
+    > .container { max-width: none; width: auto; margin: 0; min-height: 0; padding: 0; }
+
+    .navbar-menu {
+      display: block;
+      padding: 0;
+      background: transparent;
+      box-shadow: none;
+    }
+
+    .navbar-start {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.25rem;
+      margin-left: -1rem;
+    }
+
+    .navbar-start > .navbar-item {
+      min-height: 44px;
+      padding: 0 1rem;
+      border: 0;
+      border-radius: 999px;
+      color: var(--texte);
+    }
+
+    .navbar-start > .navbar-item.is-active,
+    .navbar-start > .navbar-item.is-active:hover {
+      background-color: rgba(251, 239, 227, 0.24);
+      color: var(--fort);
+      font-family: v.$family-medium;
+    }
   }
+
+  // Le défilement colle la barre en haut (js/luminose.js, _stickNavigation) : elle reste
+  // pleine, du violet du haut du ciel, sur toute la largeur.
+  #main-navbar.is-fixed-top {
+    position: fixed;
+    top: 0;
+    right: 0;
+    left: 0;
+    z-index: 31;
+    margin: 0;
+    padding: 0.5rem var(--marge);
+    border-radius: 0;
+    background-color: var(--ciel-haut);
+    box-shadow: 0 1px 0 var(--trait);
+  }
+
+  #relative-navbar.is-fixed-top {
+    position: fixed;
+    right: 0;
+    left: 0;
+    z-index: 30;
+    padding: 0.25rem var(--marge) 0.5rem;
+    background-color: var(--ciel-haut);
+    box-shadow: 0 1px 0 var(--trait);
+
+    .navbar-start { margin-left: -1rem; }
+  }
+}
+
+// Ce que la barre collée laisse sous elle : la place qu'elle occupait.
+body.has-navbar-fixed-top header.entete-ordinateur { padding-bottom: 76px; }
+body.has-relative-navbar-fixed-top header.entete-ordinateur { padding-bottom: calc(76px + 3.5rem); }
+body.has-navbar-fixed-top { padding-top: 0; }
+
+// Sur l'accueil, l'en-tête est posé sur le ciel, sans fond : le croissant se lève
+// derrière lui.
+body.accueil header.entete-ordinateur {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  background: transparent;
+
+  #main-navbar:not(.is-fixed-top) { background-color: rgba(92, 59, 135, 0.62); }
+}
+
+// --- Le ciel d'une page : son titre, une petite lune ---
+.ciel-page {
+  position: relative;
+  overflow: hidden;
+  padding: 1.5rem var(--marge) calc(2.25rem + #{v.$horizon-telephone});
+  background: linear-gradient(180deg, var(--ciel-haut), var(--ciel-bas));
+
+  // La lune : un disque à peine visible, une ombre intérieure ivoire.
+  &::before {
+    content: "";
+    position: absolute;
+    top: -8px;
+    right: -36px;
+    width: 108px;
+    height: 108px;
+    border-radius: 50%;
+    background: rgba(251, 239, 227, 0.03);
+    box-shadow: inset 7px -6px 0 0 var(--fort);
+  }
+
+  // Quelques étoiles, pas un ciel étoilé.
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(circle at 62% 12%, var(--fort) 0 1px, transparent 1.5px),
+      radial-gradient(circle at 78% 64%, var(--texte) 0 1.1px, transparent 1.6px),
+      radial-gradient(circle at 93% 86%, var(--fort) 0 1.2px, transparent 1.7px);
+  }
+
+  &.avec-banniere { padding-bottom: calc(4.25rem + #{v.$horizon-telephone}); }
+
+  h1 {
+    position: relative;
+    z-index: 1;
+    margin: 0;
+    font-size: 2.25rem;
+    line-height: 1.1;
+    color: var(--fort);
+    text-wrap: balance;
+
+    // Le titre contourne la lune.
+    &::before {
+      content: "";
+      float: right;
+      width: 62px;
+      height: 84px;
+    }
+  }
+
+  // Un titre accompagné d'une icône (les confirmations) : l'icône reste à sa place.
+  h1.icon-text { display: block; }
+
+  .subtitle {
+    position: relative;
+    z-index: 1;
+    margin: 0.625rem 0 0;
+    font-family: v.$family-sans-serif;
+    font-size: 1.0625rem;
+    line-height: 1.4;
+    color: var(--texte);
+  }
+}
+
+// La clairière : le sol monte en arc dans le ciel.
+.clairiere {
+  position: relative;
+  z-index: 1;
+  margin-top: -(v.$horizon-telephone);
+  padding: 2.75rem var(--marge) 3.5rem;
+  border-radius: 50% 50% 0 0 / #{v.$horizon-telephone} #{v.$horizon-telephone} 0 0;
+  background-color: var(--fond);
+  box-shadow: 0 -1px 0 var(--horizon);
+
+  // Le contenu des pages garde ses enveloppes (section.article > .container >
+  // .content) : elles ne comptent plus dans la mise en page.
+  .section.article,
+  .section.article:first-of-type {
+    padding: 0;
+  }
+
+  .section.article + .section.article { margin-top: 2.5rem; }
+
+  .section.article > .container {
+    max-width: none;
+    width: auto;
+    margin: 0;
+  }
+
+  .content > :first-child { margin-top: 0; }
+}
+
+// Une image en tête de page passe au-dessus de l'horizon, entière.
+.avec-banniere + .clairiere .section.article .content > .banner-image-container:first-child,
+.avec-banniere + .clairiere .section.article .content > p:first-child,
+.avec-banniere + .clairiere .section.article .content > figure:first-child,
+.avec-banniere + .clairiere .section.article .content > .summary-container:first-child {
+  position: relative;
+  z-index: 2;
+  margin-top: -4.75rem;
+}
+
+.right-column { display: none; }
+
+@media screen and (min-width: $tablette) {
+  .ciel-page {
+    padding: 1.75rem var(--marge) calc(3rem + #{v.$horizon-ordinateur});
+
+    &::before {
+      top: 0.25rem;
+      right: calc(var(--marge) + 2.5rem);
+      width: 150px;
+      height: 150px;
+      box-shadow: inset 10px -8px 0 0 var(--fort);
+    }
+
+    &::after {
+      background:
+        radial-gradient(circle at 46% 18%, var(--fort) 0 1.2px, transparent 1.8px),
+        radial-gradient(circle at 58% 44%, var(--texte) 0 1.4px, transparent 2px),
+        radial-gradient(circle at 71% 12%, var(--fort) 0 1.6px, transparent 2.2px),
+        radial-gradient(circle at 96% 30%, var(--texte) 0 1.3px, transparent 1.9px),
+        radial-gradient(circle at 66% 62%, var(--fort) 0 1px, transparent 1.6px);
+    }
+
+    &.avec-banniere { padding-bottom: calc(1.75rem + 7rem + #{v.$horizon-ordinateur}); }
+
+    h1 {
+      max-width: 46rem;
+      padding-right: 12rem;
+      font-size: 3.5rem;
+      line-height: 1.06;
+      letter-spacing: -0.01em;
+      &::before { display: none; }
+    }
+
+    .subtitle {
+      max-width: 46rem;
+      margin-top: 0.75rem;
+      font-size: 1.25rem;
+    }
+  }
+
+  .clairiere {
+    margin-top: -(v.$horizon-ordinateur);
+    padding: 4rem var(--marge) 6.5rem;
+    border-radius: 50% 50% 0 0 / #{v.$horizon-ordinateur} #{v.$horizon-ordinateur} 0 0;
+  }
+
+  // Deux colonnes : le contenu (46rem au plus), et à droite l'auteur puis l'Oracle.
+  .clairiere-colonnes {
+    display: grid;
+    grid-template-columns: minmax(0, 46rem) minmax(16rem, 21.5rem);
+    justify-content: space-between;
+    column-gap: 3.5rem;
+    align-items: start;
+  }
+
+  .clairiere-seule > * { max-width: 46rem; }
+
+  .right-column {
+    display: grid;
+    gap: 1.5rem;
+  }
+
+  .avec-banniere + .clairiere .section.article .content > .banner-image-container:first-child,
+  .avec-banniere + .clairiere .section.article .content > p:first-child,
+  .avec-banniere + .clairiere .section.article .content > figure:first-child,
+  .avec-banniere + .clairiere .section.article .content > .summary-container:first-child {
+    margin-top: -11rem;
+  }
+}
+
+@media screen and (min-width: $tablette) and (max-width: 1023px) {
+  .clairiere-colonnes { column-gap: 2rem; grid-template-columns: minmax(0, 1fr) 15rem; }
+  .ciel-page h1 { padding-right: 8rem; font-size: 3rem; }
+}
+
+// Le ciel compact des pages de parcours (gabarit essentiel) : un titre plus petit,
+// un arc plus plat ; une colonne centrée.
+.ciel-page.ciel-compact {
+  padding: 0.5rem var(--marge) calc(0.875rem + 32px);
+
+  h1 { font-size: 1.75rem; }
+  &::before { top: -0.5rem; right: -46px; width: 64px; height: 64px; box-shadow: inset 5px -4px 0 0 var(--fort); }
+  + .clairiere { margin-top: -32px; border-radius: 50% 50% 0 0 / 32px 32px 0 0; }
+}
+
+.clairiere-centree > * { max-width: 42rem; margin-inline: auto; }
+
+@media screen and (min-width: $tablette) {
+  .ciel-page.ciel-compact {
+    padding: 0.5rem var(--marge) calc(1.25rem + #{v.$horizon-telephone});
+
+    h1 { max-width: 42rem; margin-inline: auto; padding-right: 0; font-size: 2.6875rem; }
+    &::before { top: -2.5rem; right: calc(50% - 21rem - 7rem); width: 104px; height: 104px; }
+    + .clairiere { margin-top: -(v.$horizon-telephone); border-radius: 50% 50% 0 0 / #{v.$horizon-telephone} #{v.$horizon-telephone} 0 0; }
+  }
+}
+
+// La page d'erreur (404.html) : le socle, sans gabarit.
+.page-erreur .section.article { padding: 2.5rem var(--marge) 4rem; }
+
+// À l'impression : lisible, sans le ciel.
+@media print {
+  .ciel-page,
+  .clairiere {
+    background: none;
+    box-shadow: none;
+    padding: 0;
+    margin: 0;
+    border-radius: 0;
+    --fort: #2A1845;
+    --texte: #2A1845;
+    color: #2A1845;
+  }
+  .ciel-page::before,
+  .ciel-page::after { display: none; }
 }

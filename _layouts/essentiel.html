@@ -3,32 +3,35 @@
 
   {% include head.html %}
 
-  <body class="essentiel">
+  {% comment %}
+    Le paiement d'une séance et sa confirmation : la mise en page des parcours, sans
+    navigation. Le logo seul dans le ciel ; le titre de la page dans le ciel (pris dans
+    le contenu, _plugins/ciel_de_page.rb) ; l'horizon ; le contenu sur une colonne
+    centrée ; le pied dans la clairière. La mécanique du paiement n'est pas touchée.
+  {% endcomment %}
+  {%- assign ciel = content | ciel_de_page -%}
+  <body class="essentiel campagne">
     
     {% include noscript.html %}
 
-    <header class="section header">
-        <div class="container">
-            <nav id="secondary-navbar" class="navbar" role="navigation" aria-label="secondary navigation">
-                <div class="navbar-brand">
-                    <a href="{{ site.baseurl }}/" class="master-logo">{% img_optimized "luminose-logo-hz.png" alt="Luminose" class="logo" width=240 height=80 loading="eager" %}</a>
-                </div>
-            </nav>
-            <div class="main-navbar-alt"></div>
+    <header class="campagne-entete">
+      <div class="campagne-conteneur">
+        <a href="{{ site.baseurl }}/" class="campagne-logo">{% img_optimized "luminose-logo-hz.png" alt="Luminose" width=240 height=80 loading="eager" %}</a>
       </div>
     </header>
-    
 
-    {{ content }}
+    <main>
+      <div class="ciel-page ciel-compact zone-ciel">
+        <div class="ciel-page-contenu">{{ ciel.titre }}</div>
+      </div>
+      <div class="clairiere clairiere-seule clairiere-centree">
+        {{ ciel.corps }}
+      </div>
+    </main>
 
-
-    <hr class="light-bg" />
-
-    <footer class="footer">
-        <div class="container has-text-centered content">
-          <p>© 2019-{{ 'now' | date: "%Y" }}, Luminose.fr</p>
-        </div>
-      </footer>
+    <footer class="campagne-pied">
+      <p>© 2019-{{ 'now' | date: "%Y" }}, Luminose.fr</p>
+    </footer>
 
     {% include scripts.html %}
 

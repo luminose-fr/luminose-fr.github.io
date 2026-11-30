@@ -16,7 +16,7 @@
   Mise en place : _sass/ui-entete-mobile.scss ; comportement : js/entete-mobile.js,
   chargé avec les scripts du site (_includes/scripts.html).
 {% endcomment %}
-<header class="entete-mobile is-hidden-tablet" data-entete-mobile>
+<header class="entete-mobile zone-ciel is-hidden-tablet" data-entete-mobile>
   <div class="entete-barre">
     <a class="entete-logo" href="{{ site.baseurl }}/">{% img_optimized "luminose-logo-hz.png" alt="Luminose, accueil" width=240 height=80 loading="eager" %}</a>
     <div class="entete-actions">
@@ -41,7 +41,7 @@
   </nav>
 </header>
 {%- if rubrique %}
-<nav class="entete-sous-menu is-hidden-tablet" aria-label="Dans cette rubrique" data-entete-sous-menu>
+<nav class="entete-sous-menu zone-ciel is-hidden-tablet" aria-label="Dans cette rubrique" data-entete-sous-menu>
   {%- for l in nav.sous_menus[rubrique] %}
   {%- assign actuel = "" -%}
   {%- if page.url == l.adresse %}{% assign actuel = ' aria-current="page"' %}{% elsif page.section == l.section %}{% assign actuel = ' aria-current="true"' %}{% endif %}

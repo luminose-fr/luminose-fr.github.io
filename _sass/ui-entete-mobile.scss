@@ -7,10 +7,11 @@
 // défile sur le côté, non collé. La page en cours n'y est pas centrée : le lien
 // précédent reste coupé, pour montrer qu'il défile ; ses liens font 44 px de haut.
 //
-// Rien de neuf à l'œil : les boutons sont ceux de la navigation (.button.is-primary,
-// .button.is-white.is-purple-bordered, 44px), le menu ouvert reprend le fond pâle,
-// les liens et la page en cours sur fond blanc du menu d'origine, la pastille du
-// sous-menu reprend le vert (et l'orange du thème sombre) de son élément actif.
+// L'habillage « astres » (Florent, 30/11/2026) : la barre et le sous-menu sont du violet
+// du haut du ciel (.zone-ciel : encre ivoire et lavande) ; « Rendez-vous » est un
+// bouton plein ivoire, « Menu » un bouton contour. Le menu ouvert : le dégradé du ciel
+// continue sous la barre, deux groupes de liens en Futura, la rubrique en cours en
+// pastille. Couleurs : celles du thème (_sass/ui-theme.scss).
 //
 // Une seule des deux variantes existe à une largeur donnée. L'en-tête pour téléphone
 // et son sous-menu portent is-hidden-tablet (Bulma : « screen and (min-width: 769px),
@@ -21,20 +22,6 @@
 @use "ui-variables" as v;
 
 $barre: 3.75rem;
-
-// Les couleurs de la navigation du site, claires puis sombres (ui-critical, ui-dark).
-:root {
-  --entete-fond: #FFFFFF;
-  --entete-trait: #{v.$purple-light-border};
-  --entete-menu-fond: #{v.$purple-light};
-  --entete-menu-lien: #{v.$purple-heavy};
-  --entete-menu-actif-fond: #FFFFFF;
-  --entete-menu-actif-bord: transparent;
-  --entete-menu-actif-texte: #{v.$purple-heavy};
-  --entete-sous-menu-texte: #{v.$purple};
-  --entete-sous-menu-actif-fond: #{v.$green-light};
-  --entete-sous-menu-actif-texte: #{v.$green-heavy};
-}
 
 // Sous le seuil : tout ce qui suit, sauf le thème sombre.
 @media not screen and (min-width: 769px) {
@@ -52,8 +39,7 @@ $barre: 3.75rem;
     position: sticky;
     top: 0;
     z-index: 30;
-    background-color: var(--entete-fond);
-    border-bottom: 1px solid var(--entete-trait);
+    background-color: var(--ciel-haut);
   }
 
   .entete-barre {
@@ -71,14 +57,13 @@ $barre: 3.75rem;
     align-items: center;
     min-width: 0;
 
-    // Aussi grand que la barre le permet ; il rétrécit de lui-même si la place manque.
+    // Le logo d'aujourd'hui, teinté en ivoire : 132 px, 112 sous 375 px, 100 sous 340.
     img {
       display: block;
-      height: 2.875rem;
-      width: auto;
+      width: 132px;
+      height: auto;
       max-width: 100%;
-      object-fit: contain;
-      object-position: left center;
+      filter: brightness(0) invert(0.95) sepia(0.25);
     }
   }
 
@@ -87,24 +72,29 @@ $barre: 3.75rem;
     display: flex;
     gap: 0.5rem;
 
-    // La hauteur des boutons de la navigation actuelle sur téléphone.
-    .button { height: 2.75rem; }
+    // 44 px de haut ; un libellé ne se coupe jamais.
+    .button {
+      min-height: 44px;
+      padding: 0 1.1rem;
+      font-size: 0.9375rem;
+      white-space: nowrap;
+    }
 
     // « Menu » et « Fermer » occupent la même largeur : rien ne bouge au changement.
     [data-entete-menu] { min-width: 5.25rem; }
   }
 
-  // --- Le menu actuel, ouvert sous la barre ---
+  // --- Le menu, ouvert sous la barre : le ciel continue ---
   .entete-menu {
     position: fixed;
     top: $barre;
     right: 0;
     bottom: 0;
     left: 0;
-    padding: 1.5rem;
+    padding: 1.25rem 0.75rem 3rem;
     overflow-y: auto;
     overscroll-behavior: contain;
-    background-color: var(--entete-menu-fond);
+    background: linear-gradient(180deg, var(--ciel-haut), var(--ciel-bas));
     // Fermé : hors de l'écran, du clavier et des lecteurs d'écran.
     visibility: hidden;
     opacity: 0;
@@ -122,22 +112,30 @@ $barre: 3.75rem;
       padding: 0;
     }
 
-    // Les deux groupes du menu actuel, séparés par un blanc.
-    ul + ul { margin-top: 3rem; }
-
-    // Un lien : celui du menu actuel (.navbar-item), sa page en cours sur fond blanc.
+    // Les rubriques (56 px, 20 px), puis le second groupe (52 px, 17 px, lavande).
     a {
-      display: block;
-      padding: 0.5rem 0.75rem;
-      border: 2px solid transparent;
-      border-radius: var(--bulma-radius);
-      color: var(--entete-menu-lien);
+      display: flex;
+      align-items: center;
+      min-height: 56px;
+      padding: 0 1.125rem;
+      border-radius: 999px;
+      font-size: 1.25rem;
+      color: var(--fort);
+      text-decoration: none;
     }
 
+    ul + ul { margin-top: 1.75rem; }
+
+    ul + ul a {
+      min-height: 52px;
+      font-size: 1.0625rem;
+      color: var(--texte);
+    }
+
+    // La rubrique en cours : une pastille ivoire à 15 %.
     a[aria-current] {
-      border-color: var(--entete-menu-actif-bord);
-      background-color: var(--entete-menu-actif-fond);
-      color: var(--entete-menu-actif-texte);
+      background-color: rgba(251, 239, 227, 0.15);
+      font-family: v.$family-medium;
     }
   }
 
@@ -148,12 +146,12 @@ $barre: 3.75rem;
     // Les liens se repèrent par rapport à lui (js/entete-mobile.js).
     position: relative;
     display: flex;
-    gap: 0.25rem;
-    padding: 0.25rem 1rem;
+    gap: 0.125rem;
     overflow-x: auto;
     scrollbar-width: none;
-    background-color: var(--entete-fond);
-    border-bottom: 1px solid var(--entete-trait);
+    padding: 0 0.625rem 0.625rem;
+    background-color: var(--ciel-haut);
+    font-size: 0.9375rem;
     // Un bord ne s'estompe que s'il reste des pages à faire défiler de ce côté.
     --entete-fondu-gauche: 0rem;
     --entete-fondu-droite: 0rem;
@@ -165,20 +163,24 @@ $barre: 3.75rem;
 
     &::-webkit-scrollbar { display: none; }
 
-    // Un lien : la couleur du texte du site, et 44px de haut pour le doigt.
+    // Un lien : lavande, 44 px de haut pour le doigt.
     a {
       flex: 0 0 auto;
-      padding: 0.625rem 0.75rem;
-      border-radius: var(--bulma-radius-large);
-      line-height: 1.5rem;
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      padding: 0 0.875rem;
+      border-radius: 999px;
       white-space: nowrap;
-      color: var(--entete-sous-menu-texte);
+      color: var(--texte);
+      text-decoration: none;
     }
 
-    // La page en cours : la pastille de l'élément actif du sous-menu actuel.
+    // La page en cours : une pastille ivoire à 24 %, en Medium.
     a[aria-current] {
-      background-color: var(--entete-sous-menu-actif-fond);
-      color: var(--entete-sous-menu-actif-texte);
+      background-color: rgba(251, 239, 227, 0.24);
+      color: var(--fort);
+      font-family: v.$family-medium;
     }
 
     // Le dernier lien peut sortir de l'estompe en fin de défilement.
@@ -190,11 +192,20 @@ $barre: 3.75rem;
     .entete-menu.est-ouvert { transition: none; }
   }
 
-  // Très petits écrans : des marges plus serrées, le logo rétrécit de lui-même.
-  @media (max-width: 359px) {
-    .entete-barre { gap: 0.5rem; padding: 0 0.75rem; }
-    .entete-actions .button { padding-left: 0.625rem; padding-right: 0.625rem; }
-    .entete-actions [data-entete-menu] { min-width: 4.5rem; }
+  // Les téléphones étroits (360 px est très courant sur Android) : le logo et les
+  // marges se réduisent, les libellés restent sur une ligne.
+  @media (max-width: 374px) {
+    .entete-barre { gap: 0.375rem; padding: 0 0.75rem; }
+    .entete-logo img { width: 112px; }
+    .entete-actions { gap: 0.375rem; }
+    .entete-actions .button { padding: 0 0.875rem; }
+    .entete-actions [data-entete-menu] { min-width: 4.75rem; }
+  }
+
+  @media (max-width: 339px) {
+    .entete-logo img { width: 100px; }
+    .entete-actions .button { padding: 0 0.75rem; font-size: 0.875rem; }
+    .entete-actions [data-entete-menu] { min-width: 4.25rem; }
   }
 }
 
@@ -203,27 +214,4 @@ $barre: 3.75rem;
 // ne s'imprime pas.
 @media print {
   header.entete-ordinateur { display: block; }
-}
-
-// --- Thème sombre : les couleurs que le site donne déjà à sa navigation ---
-@mixin entete-sombre {
-  --entete-fond: #{v.$dark-purple-heaviest};
-  --entete-trait: #{v.$dark-purple-heavy};
-  --entete-menu-fond: #{v.$dark-purple-heavy};
-  --entete-menu-lien: #{v.$purple-light};
-  --entete-menu-actif-fond: #{v.$dark-purple-heaviest};
-  --entete-menu-actif-bord: #{v.$purple-logo};
-  --entete-menu-actif-texte: #{v.$purple-light};
-  --entete-sous-menu-texte: #{v.$dark-purple};
-  --entete-sous-menu-actif-fond: #{v.$dark-orange-light};
-  --entete-sous-menu-actif-texte: #{v.$dark-orange-lighter};
-}
-
-@media (prefers-color-scheme: dark) {
-  :root { @include entete-sombre; }
-}
-
-[data-theme=dark],
-.theme-dark {
-  @include entete-sombre;
 }
