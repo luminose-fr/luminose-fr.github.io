@@ -59,4 +59,15 @@ export const SANS_USAGE = [
   // Le parcours de réservation : un bandeau de contexte prévu par les maquettes, qu'aucun
   // écran n'emploie plus.
   'res-contexte',
+  // Habillage « astres » (30/11/2026). Les pictogrammes des piliers de l'accueil et du
+  // bandeau des témoignages ne sont plus affichés : leurs classes de la police du site
+  // restent, sans page qui les emploie.
+  'icon-temoignages', 'icon-bienveillance', 'icon-collaboration', 'icon-sablier', 'icon-transpersonnel',
+  // L'étoile vide d'un témoignage (Font Awesome « far ») : composée par
+  // _includes/bandeaux/bandeau-temoignages.html quand une note est sous cinq étoiles ;
+  // aucune ne l'est aujourd'hui.
+  'far',
+  // Le tableau de l'ancien questionnaire de santé (_includes/formulaires/respiration-holotropique/),
+  // qu'aucune page n'inclut plus, comme 'no-wrap'.
+  'grille-sante',
 ];

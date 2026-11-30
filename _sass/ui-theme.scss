@@ -147,8 +147,6 @@
   @include encre-du-ciel;
 }
 
-.zone-clairiere { @include encre-de-la-clairiere; }
-
 .zone-nuit {
   --fond: var(--nuit);
   --surface: var(--nuit-surface);

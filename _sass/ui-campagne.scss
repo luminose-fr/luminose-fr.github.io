@@ -359,19 +359,9 @@ ol.campagne-chemin {
 
   .content > h1,
   .content > p,
-  #introduction-questionnaire-sante,
-  .campagne-encart { max-width: 46rem; }
+  #introduction-questionnaire-sante { max-width: 46rem; }
 
   form { max-width: 56rem; }
-}
-
-.campagne-encart {
-  padding: 1.5rem;
-  border-radius: 24px;
-  background-color: var(--encart);
-  color: var(--texte);
-
-  p + p { margin-top: 1rem; }
 }
 
 // =====================================================================
