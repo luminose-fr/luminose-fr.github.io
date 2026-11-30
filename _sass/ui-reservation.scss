@@ -1034,6 +1034,7 @@ $ciel-plein: linear-gradient(var(--ciel-haut), var(--ciel-haut)) fill 0 / 0 / 0 
     clip: auto !important;
     clip-path: none !important;
     white-space: normal !important;
+    border-image: $ciel-plein !important;
     font-size: 0.8125rem;
 
     &:empty { display: none; }

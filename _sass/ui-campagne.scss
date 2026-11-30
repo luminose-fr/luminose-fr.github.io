@@ -81,6 +81,7 @@ body.campagne { background-color: var(--fond); }
 
 .campagne-lien-secondaire {
   display: inline-flex;
+  white-space: nowrap;
   align-items: center;
   justify-content: center;
   min-height: 48px;
@@ -273,10 +274,10 @@ ol.campagne-chemin {
 
   .campagne-vecu-texte { padding: 1.5rem 1.25rem 1.75rem; }
 
-  dl { margin: 0; }
-  dt { margin-top: 0.875rem; font-family: v.$family-medium; color: var(--fort); }
-  dt:first-child { margin-top: 0; }
-  dd { margin: 0.125rem 0 0; color: var(--texte); }
+  // Le nom à gauche, sa description à droite, comme sur les captures.
+  dl { display: grid; grid-template-columns: max-content 1fr; gap: 0.9rem 1.25rem; margin: 0; }
+  dt { font-size: 1.0625rem; line-height: 1.4; color: var(--fort); }
+  dd { margin: 0; color: var(--texte); }
   .campagne-vecu-texte > p { margin: 1.25rem 0 0; color: var(--texte); }
 }
 
@@ -302,7 +303,7 @@ ol.campagne-chemin {
     color: var(--texte);
   }
 
-  figcaption { margin-top: 1rem; font-family: v.$family-medium; color: var(--fort); }
+  figcaption { margin-top: 1rem; font-family: v.$family-medium; color: var(--fort); text-align: center; }
 }
 
 // --- La fin : un dôme, du violet du ciel à la nuit ; le portrait et le nom ---
@@ -313,34 +314,45 @@ ol.campagne-chemin {
   border-radius: 50% 50% 0 0 / #{v.$horizon-telephone} #{v.$horizon-telephone} 0 0;
   background: linear-gradient(180deg, var(--ciel-bas) 0, var(--soir) 55%, var(--nuit) 100%);
   text-align: center;
-  @include t.encre-du-ciel(v.$lavande-nuit);
+  @include t.encre-du-ciel;
 
   .campagne-conteneur { max-width: 34rem; }
 
   h2 { margin: 1.75rem 0 0.75rem; font-size: 2rem; line-height: 1.1; color: var(--fort); }
   p { color: var(--texte); }
   .campagne-actions { justify-content: center; }
-  .button { min-height: 56px; font-size: 1.0625rem; }
+
+  // L'action : un bouton plein ivoire (le bouton de la page y est « is-white »).
+  .button,
+  .button:hover {
+    min-height: 56px;
+    background-color: var(--fort);
+    box-shadow: none;
+    color: var(--sur-plein);
+    font-family: v.$family-medium;
+    font-size: 1.0625rem;
+  }
   .campagne-note { margin: 1.5rem auto 0; font-size: 0.8125rem; }
 }
 
 .campagne-final-florent {
-  display: flex;
-  flex-direction: column;
+  display: inline-flex;
   align-items: center;
-  gap: 0.75rem;
-  text-align: center;
+  gap: 1rem;
+  padding-top: 3rem;
+  text-align: left;
 
   img {
-    width: 96px;
-    height: 96px;
-    margin-top: -48px;
+    flex: none;
+    width: 64px;
+    height: 64px;
     border-radius: 50%;
     background-color: #FFFFFF;
     object-fit: cover;
-    box-shadow: 0 0 0 5px var(--ciel-bas);
+    box-shadow: 0 0 0 3px var(--ciel-bas);
   }
 
+  p { margin: 0; }
   strong { color: var(--fort); }
 }
 
@@ -377,43 +389,7 @@ ol.campagne-chemin {
 
   .campagne h2 { font-size: 2.5rem; margin-bottom: 2.25rem; }
 
-  // Le texte à gauche, l'image à droite, à cheval sur l'horizon ; la lune dans le coin.
-  .campagne-hero {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    column-gap: 4rem;
-    align-items: center;
-    padding: 1.75rem var(--marge) calc(2.5rem + #{v.$horizon-ordinateur});
-
-    .campagne-hero-contenu {
-      position: static;
-      grid-column: 1;
-      grid-row: 1;
-      padding: 0;
-
-      &::before {
-        top: 1rem;
-        right: calc(var(--marge) + 1.5rem);
-        width: 136px;
-        height: 136px;
-        box-shadow: inset 9px -7px 0 0 var(--fort);
-        clip-path: none;
-      }
-    }
-
-    h1 { padding-right: 0; font-size: 4rem; line-height: 1.05; }
-    .campagne-hero-chapo { max-width: 31rem; margin-top: 1.25rem; font-size: 1.25rem; }
-
-    .campagne-hero-image {
-      grid-column: 2;
-      grid-row: 1;
-      align-self: end;
-      margin: 8.5rem 0 -8.5rem;
-      border-radius: 32px;
-
-      img { aspect-ratio: 4 / 3; }
-    }
-  }
+  .campagne-hero { padding-bottom: v.$horizon-ordinateur; }
 
   .campagne-faits { margin-top: 1.5rem; }
 
@@ -472,8 +448,6 @@ ol.campagne-chemin {
     .campagne-vecu-texte { padding: 3rem 3.25rem; }
     .campagne-vecu-texte h2 { margin-bottom: 1.5rem; }
     dl { display: grid; grid-template-columns: auto 1fr; gap: 0.875rem 1.5rem; }
-    dt, dt:first-child { margin-top: 0; }
-    dd { margin: 0; }
   }
 
   .campagne-section figure.campagne-temoignage {
@@ -494,5 +468,46 @@ ol.campagne-chemin {
     .campagne-actions { justify-content: center; }
   }
 
-  .campagne-final-florent img { margin-top: -6rem; }
+}
+
+// La page de campagne passe en deux colonnes à partir de 1024 px, comme aujourd'hui.
+@media screen and (min-width: $ordinateur) {
+  // Le texte à gauche, l'image à droite, à cheval sur l'horizon ; la lune dans le coin.
+  .campagne-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 4rem;
+    align-items: center;
+    padding: 1.75rem var(--marge) calc(2.5rem + #{v.$horizon-ordinateur});
+
+    .campagne-hero-contenu {
+      position: static;
+      grid-column: 1;
+      grid-row: 1;
+      padding: 0;
+
+      &::before {
+        top: 1rem;
+        right: calc(var(--marge) + 1.5rem);
+        width: 136px;
+        height: 136px;
+        box-shadow: inset 9px -7px 0 0 var(--fort);
+        clip-path: none;
+      }
+    }
+
+    h1 { padding-right: 0; font-size: 4rem; line-height: 1.05; }
+    .campagne-hero-chapo { max-width: 31rem; margin-top: 1.25rem; font-size: 1.25rem; }
+
+    .campagne-hero-image {
+      grid-column: 2;
+      grid-row: 1;
+      align-self: end;
+      margin: 8.5rem 0 -8.5rem;
+      border-radius: 32px;
+
+      img { aspect-ratio: 4 / 3; }
+    }
+  }
+
 }

@@ -1,0 +1,499 @@
+// ============================================
+// Le contenu des pages, dans les deux feuilles (css/critical.scss le charge avant
+// tout, css/main.scss après Bulma) : il est déjà au premier écran — le texte courant,
+// les encarts, les étiquettes, la première image d'une page et le résumé d'un article.
+// Habillage « astres » (Florent, 30/11/2026) ; couleurs du thème (_sass/ui-theme.scss).
+// ============================================
+@use "ui-variables" as v;
+
+$tablette: 769px;
+
+@mixin chevron($cote: droite) {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-top: -0.25rem;
+  border: solid var(--fort);
+  border-width: 1.5px 1.5px 0 0;
+  transform: rotate(45deg);
+  @if $cote == droite { right: 1.25rem; }
+}
+
+@mixin carte($rayon: 28px) {
+  border: 0;
+  border-radius: $rayon;
+  background-color: var(--surface);
+  box-shadow: var(--ombre);
+}
+
+// ============================================
+// Le texte courant
+// ============================================
+.content {
+  color: var(--texte);
+
+  p, ul, ol, dl, blockquote, table { margin: 1rem 0 0; }
+  > :first-child,
+  .column > :first-child { margin-top: 0; }
+  p:not(:last-child), ul:not(:last-child), ol:not(:last-child) { margin-bottom: 0; }
+
+  // Les intertitres : leurs marges sont écrites ici, sans celles de Bulma, pour que le
+  // premier écran ne bouge pas quand la feuille complète arrive.
+  h1, h2, h3, h4, h5, h6,
+  h2:not(:first-child), h3:not(:first-child), h4:not(:first-child) { margin-bottom: 1rem; }
+  h2:not(:first-child) { margin-top: 2.5rem; }
+  h3:not(:first-child) { margin-top: 1.75rem; }
+  h4:not(:first-child) { margin-top: 1.5rem; }
+  h3, h3:not(:first-child) { margin-bottom: 0.75rem; }
+  h4, h4:not(:first-child) { margin-bottom: 0.5rem; }
+
+  h2 + p, h3 + p, h2 + ul, h3 + ul, h4 + p { margin-top: 0; }
+
+  // Une puce : l'étoile à quatre branches.
+  ul {
+    list-style: none;
+    margin-left: 0;
+    margin-inline-start: 0;
+    padding-left: 0;
+
+    > li {
+      position: relative;
+      padding-left: 1.5rem;
+
+      &::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 0.42em;
+        width: 11px;
+        height: 11px;
+        background: var(--fort);
+        clip-path: v.$etoile;
+      }
+
+      + li { margin-top: 0.625rem; }
+    }
+  }
+
+  ol { margin-left: 1.25rem; margin-inline-start: 1.25rem; }
+  ol > li + li { margin-top: 0.5rem; }
+
+  img { border-radius: 24px; }
+
+  figure {
+    margin: 1.5rem 0 0;
+    text-align: left;
+
+    figcaption {
+      margin-top: 0.5rem;
+      font-size: 0.875em;
+      text-align: center;
+    }
+  }
+
+  blockquote {
+    padding: 1.25rem 1.5rem;
+    border: 0;
+    border-left: 2px solid var(--trait-champ);
+    border-radius: 0;
+    background: transparent;
+    color: var(--texte);
+    font-style: italic;
+  }
+
+  code {
+    padding: 0.125em 0.375em;
+    border-radius: 6px;
+    background-color: var(--etiquette);
+    color: var(--fort);
+  }
+
+  table {
+    width: 100%;
+    background: transparent;
+    color: var(--texte);
+
+    th, td {
+      padding: 0.625rem 0.75rem;
+      border: 0;
+      border-bottom: 1px solid var(--trait);
+      color: var(--texte);
+      vertical-align: top;
+    }
+
+    th, thead td { background: transparent; color: var(--fort); font-family: v.$family-medium; font-weight: 400; }
+  }
+}
+
+
+// Dans un texte, un bouton peut passer sur deux lignes plutôt que de déborder.
+.content .button,
+.clairiere .button {
+  max-width: 100%;
+  white-space: normal;
+  text-align: center;
+}
+
+// ============================================
+// Les encarts du site
+// ============================================
+// .light-bg, .notification : un panneau teinté. .white-bg, .purple-border : une carte.
+// .highlight : une fenêtre sur le ciel.
+.light-bg,
+.content .light-bg,
+.notification {
+  padding: 1.75rem 1.25rem;
+  border-radius: 28px;
+  background-color: var(--encart);
+  color: var(--texte);
+
+  > h2:first-child, > h3:first-child { margin-top: 0; }
+}
+
+.content .light-bg:not(:last-child),
+.content .notification:not(:last-child) { margin-bottom: 0; }
+
+.content .light-bg,
+.content .notification { margin-top: 2rem; }
+
+.content p.light-bg { padding: 1.25rem; }
+
+.notification {
+  --bulma-notification-background-color: var(--encart);
+  --bulma-notification-color: var(--texte);
+  padding: 1.25rem;
+  border-radius: 24px;
+
+  &.is-warning.is-light,
+  &.is-info.is-light,
+  &.is-danger.is-light { background-color: var(--encart); color: var(--texte); }
+  &.is-danger { box-shadow: inset 0 0 0 2px var(--alerte); }
+  strong { color: var(--fort); }
+}
+
+// Les encarts de couleur des anciens articles : un panneau teinté, l'alerte cerclée.
+.light-green-bg,
+.light-red-bg,
+.light-grey-bg {
+  padding: 1.25rem;
+  border-radius: 24px;
+  background-color: var(--encart);
+  color: var(--texte);
+
+  .title, h3 { color: var(--fort); }
+}
+
+.light-red-bg { box-shadow: inset 0 0 0 2px var(--alerte); }
+
+.white-bg,
+.purple-border {
+  padding: 1.25rem;
+  @include carte(24px);
+  color: var(--texte);
+}
+
+.content .purple-border { margin-top: 1.5rem; padding: 1.5rem 1.25rem; border-radius: 28px; }
+
+// Une étape numérotée (« Le premier pas ») : le numéro dans un disque, puis le texte.
+.content .white-bg {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+
+  p { margin: 0; }
+}
+
+// La fenêtre sur le ciel : le dégradé du ciel, l'encre ivoire et lavande.
+.content .highlight:not(.cell),
+section.article div.highlight:not(.cell) {
+  --fond: var(--ciel-haut);
+  --surface: var(--ciel-surface);
+  --fort: #{v.$ivoire};
+  --texte: #{v.$lavande};
+  --trait: rgba(251, 239, 227, 0.28);
+  --trait-champ: rgba(251, 239, 227, 0.5);
+  --trait-bouton: rgba(251, 239, 227, 0.4);
+  --encart: rgba(251, 239, 227, 0.08);
+  --etiquette: rgba(251, 239, 227, 0.14);
+  --sur-plein: #{v.$encre};
+  margin-top: 2.5rem;
+  padding: 2rem 1.25rem;
+  border-radius: 32px;
+  background: linear-gradient(180deg, var(--ciel-haut), var(--ciel-bas));
+  color: var(--texte);
+
+  > h2:first-child, > h3:first-child { margin-top: 0; }
+  h2 { font-size: 1.75rem; }
+  .button.is-primary { margin-top: 0.5rem; }
+  ul { margin-top: 0.75rem; }
+
+  // Le rendez-vous, dans une fenêtre sur le ciel : un bouton plein, ivoire.
+  .button.bt-prise-rdv {
+    background-color: var(--fort);
+    box-shadow: none;
+    color: var(--sur-plein);
+    font-family: v.$family-medium;
+  }
+}
+
+.border-top-white { border-top: 1px solid var(--trait); }
+
+// ============================================
+// Les étiquettes : un petit rectangle teinté, sans contour (Florent, 30/11)
+// ============================================
+.is-styled-tag,
+.content .is-styled-tag,
+.category,
+.tag:not(body) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 26px;
+  height: auto;
+  margin: 0 0.25rem 0.25rem 0;
+  padding: 0.125rem 0.5rem;
+  border: 0;
+  border-radius: 8px;
+  background-color: var(--etiquette);
+  color: var(--fort);
+  font-family: v.$family-sans-serif;
+  font-size: 0.875rem;
+  line-height: 1.3;
+  white-space: normal;
+  vertical-align: baseline;
+  text-transform: none;
+}
+
+.is-styled-tag.is-white { background-color: var(--etiquette); }
+.category { background-color: var(--categorie); }
+
+// À signaler sans y toucher (brief du 30/11/2026) : les étiquettes d'alerte gardent
+// leurs teintes.
+.tag.is-warning.is-light {
+  background-color: v.$warning-tag-background;
+  color: v.$warning-tag-color;
+}
+
+.tag.is-medium { font-size: 0.9375rem; }
+
+// Un numéro d'étape : un disque plein d'encre forte.
+.content .white-bg .is-styled-tag {
+  flex: none;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border-radius: 50%;
+  background-color: var(--fort);
+  color: var(--sur-fort);
+  font-family: v.$family-medium;
+  font-size: 0.9375rem;
+}
+
+
+// ============================================
+// L'article : l'image et le résumé en tête, le résumé dans une carte
+// ============================================
+.content .summary-container {
+  display: block;
+  margin: 0;
+
+  > .column { padding: 0; }
+
+  .banner-image-container {
+    display: block;
+    overflow: hidden;
+    border-radius: 28px;
+    box-shadow: var(--ombre);
+  }
+
+  img.banner,
+  img {
+    display: block;
+    width: 100%;
+    border-radius: 0;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+  }
+
+  .purple-border {
+    margin-top: 1rem;
+    padding: 1.5rem 1.25rem;
+    border-radius: 28px;
+  }
+
+  h3 { margin-top: 0; }
+}
+
+// La première image d'une page : une carte entière, coins et ombre compris.
+.content > .banner-image-container:first-child,
+.content > p:first-child > picture,
+.content > .banner-image-container {
+  display: block;
+  overflow: hidden;
+  border-radius: 28px;
+  box-shadow: var(--ombre);
+  background: var(--surface);
+
+  img { display: block; width: 100%; border-radius: 0; aspect-ratio: 16 / 10; object-fit: cover; }
+}
+
+// Sur ordinateur, l'image d'en-tête d'une page est au format 2,3:1.
+@media screen and (min-width: $tablette) {
+  .clairiere .section.article:first-child .content > .banner-image-container:first-child img,
+  .clairiere .section.article:first-child .content > p:first-child > picture img { aspect-ratio: 2.3 / 1; }
+}
+
+// Les liens de partage : des boutons contour, au plus simple.
+.liens-partager {
+  margin: 1.5rem 0;
+
+  .field.has-addons {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .field.has-addons .control .button,
+  .field.has-addons .control:not(:first-child):not(:last-child) .button,
+  .field.has-addons .control:last-child:not(:only-child) .button,
+  .field.has-addons .control:first-child:not(:only-child) .button {
+    min-height: 44px;
+    border-radius: 999px;
+  }
+
+  .button.is-static {
+    padding-left: 0;
+    box-shadow: none;
+    color: var(--texte);
+  }
+}
+
+// ============================================
+// Les colonnes du contenu
+// ============================================
+// Sur téléphone, l'une sous l'autre ; à partir de 769 px, côte à côte (Bulma).
+.content .columns,
+.content .columns:not(:last-child) { margin-top: 1rem; margin-bottom: 0; }
+.content .column.is-3 > img { display: block; max-width: 168px; margin: 0 auto; border-radius: 0; }
+
+@media screen and (min-width: $tablette) {
+  .content .column.is-3 > img { max-width: none; }
+  // Dans une rangée, une étape numérotée met son numéro au-dessus de son texte.
+  .content .columns .white-bg { flex-direction: column; align-items: flex-start; gap: 0.625rem; height: 100%; }
+}
+
+// ============================================
+// La colonne de droite (à partir de 769 px) : l'auteur, puis l'Oracle
+// ============================================
+.right-column {
+  section.florent,
+  section.oracle {
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    @include carte(32px);
+    background-image: none;
+    color: var(--texte);
+  }
+
+  section.florent {
+    padding: 2rem 1.5rem 1.75rem;
+    text-align: center;
+
+    .container { max-width: none; width: auto; margin: 0; padding: 0; border: 0; background: transparent; }
+    .main { padding: 0; }
+
+    img.florent {
+      display: block;
+      width: 104px;
+      height: 104px;
+      margin: 0 auto;
+      border-radius: 50%;
+      background: #FFFFFF;
+      box-shadow: 0 0 0 1px var(--trait);
+    }
+
+    .title.person {
+      margin: 1rem 0 0;
+      font-family: v.$family-medium;
+      font-size: 1.375rem;
+      line-height: 1.3;
+      color: var(--fort);
+    }
+
+    .subtitle.job {
+      margin: 0.125rem 0 0;
+      font-family: v.$family-sans-serif;
+      font-size: 1rem;
+      color: var(--texte);
+    }
+
+    .contact { margin-top: 0.875rem; line-height: 1.65; }
+    .contact a { color: var(--fort); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+
+    .button { width: 100%; min-height: 52px; margin-top: 1.25rem; }
+
+    .content { margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid var(--trait); font-size: 0.9375rem; }
+    .ligne span { display: block; }
+    .nom { font-size: 0.8125rem; }
+  }
+
+  section.oracle {
+    a:first-child { display: block; }
+
+    img {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 4 / 3;
+      object-fit: cover;
+      border-radius: 0;
+    }
+
+    .container { max-width: none; width: auto; margin: 0; padding: 1.25rem 1.5rem 1.5rem; }
+    .title { margin: 0; font-family: v.$family-serif; font-size: 1.5rem; line-height: 1.15; color: var(--fort); }
+    .subtitle { margin: 0.25rem 0 0; font-size: 0.9375rem; line-height: 1.3; color: var(--texte); }
+    .button { min-height: 44px; margin-top: 1rem; }
+  }
+}
+
+// Sur téléphone, la colonne de droite ne garde que l'Oracle, en carte après le
+// contenu ; l'auteur est dans le bas de page.
+@media screen and (max-width: 768px) {
+  .gabarit-colonne .right-column {
+    display: block;
+    margin: 0 -0.75rem;
+    padding-top: 3rem;
+
+    section.florent { display: none; }
+
+    section.oracle {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 1rem;
+      border-radius: 28px;
+
+      > a:first-child { flex: none; }
+
+      img {
+        width: 104px;
+        height: 104px;
+        aspect-ratio: auto;
+        border-radius: 20px;
+      }
+
+      .container { padding: 0; }
+      .content { margin: 0; }
+      .title { font-size: 1.25rem; }
+      .subtitle { font-size: 0.875rem; }
+      .button { min-height: 44px; margin-top: 0.75rem; padding: 0 1rem; font-size: 0.9375rem; }
+    }
+  }
+}
+

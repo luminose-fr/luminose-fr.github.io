@@ -62,7 +62,7 @@ h1, h2, .title.is-2 {
 }
 
 .content h1, .content h2, .content h3, .content h4,
-.title, .subtitle { color: var(--fort); }
+.title, .subtitle { color: var(--fort); font-weight: 400; }
 
 .content h2,
 .title.is-2 {
@@ -90,7 +90,8 @@ h1, h2, .title.is-2 {
 
 @media screen and (min-width: $tablette) {
   .content h2,
-  .title.is-2 { font-size: 2.125rem; line-height: 1.12; margin-top: 3rem; }
+  .title.is-2 { font-size: 2.125rem; line-height: 1.12; }
+  .content h2:not(:first-child) { margin-top: 3rem; }
   .content h3,
   .title.is-3 { font-size: 1.375rem; }
 }
@@ -461,6 +462,7 @@ body.accueil header.entete-ordinateur {
 
   // Un titre accompagné d'une icône (les confirmations) : l'icône reste à sa place.
   h1.icon-text { display: block; }
+  h1.icon-text i.icon { width: auto; height: auto; margin-right: 0.625rem; font-size: 0.85em; vertical-align: -0.05em; color: var(--fort); }
 
   .subtitle {
     position: relative;
@@ -583,8 +585,48 @@ body.accueil header.entete-ordinateur {
 }
 
 @media screen and (min-width: $tablette) and (max-width: 1023px) {
+  body { --marge: 1.5rem; }
   .clairiere-colonnes { column-gap: 2rem; grid-template-columns: minmax(0, 1fr) 15rem; }
   .ciel-page h1 { padding-right: 8rem; font-size: 3rem; }
+}
+
+// Entre 769 et 1100 px, la barre de l'en-tête se resserre pour tenir sur une ligne.
+@media screen and (min-width: $tablette) and (max-width: 1099px) {
+  header.entete-ordinateur #main-navbar {
+    padding-left: 0.75rem;
+
+    .navbar-start { gap: 0; }
+    .navbar-start > .navbar-item { padding: 0 0.5rem; font-size: 0.875rem; }
+    .navbar-start > .navbar-item.is-active::before { width: 10px; height: 10px; margin-right: 0.375rem; }
+    .navbar-end .button.navbar-item { padding: 0 1rem; font-size: 0.875rem; }
+  }
+
+  header.entete-ordinateur #secondary-navbar .navbar-item { padding: 0 0.5rem; font-size: 0.875rem; }
+  header.entete-ordinateur .master-logo img { width: 150px; }
+}
+
+@media screen and (min-width: $tablette) and (max-width: 899px) {
+  header.entete-ordinateur #main-navbar {
+    padding-left: 0.5rem;
+
+    .navbar-start > .navbar-item { padding: 0 0.375rem; font-size: 0.8125rem; letter-spacing: 0; }
+    .navbar-end .button.navbar-item { padding: 0 0.875rem; font-size: 0.8125rem; letter-spacing: 0; }
+  }
+}
+
+@media screen and (min-width: $tablette) and (max-width: 829px) {
+  header.entete-ordinateur #main-navbar {
+    padding: 4px 4px 4px 0.375rem;
+
+    .navbar-start > .navbar-item { padding: 0 0.3125rem; font-size: 0.75rem; }
+    .navbar-start > .navbar-item.is-active::before { width: 8px; height: 8px; margin-right: 0.25rem; }
+    .navbar-end .button.navbar-item { padding: 0 0.75rem; font-size: 0.75rem; }
+  }
+}
+
+@media screen and (min-width: $tablette) and (max-width: 799px) {
+  body { --marge: 1rem; }
+  header.entete-ordinateur #main-navbar .navbar-start > .navbar-item { padding: 0 0.25rem; }
 }
 
 // Le ciel compact des pages de parcours (gabarit essentiel) : un titre plus petit,

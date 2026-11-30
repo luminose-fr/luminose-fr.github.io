@@ -347,11 +347,11 @@ main.accueil section.oracle {
     overflow-x: clip;
 
     &::before {
-      top: 176px;
-      right: -150px;
-      width: 540px;
-      height: 540px;
-      box-shadow: inset 34px -26px 0 0 var(--fort);
+      top: 150px;
+      right: -110px;
+      width: 320px;
+      height: 320px;
+      box-shadow: inset 22px -17px 0 0 var(--fort);
     }
 
     &::after {
@@ -368,18 +368,18 @@ main.accueil section.oracle {
   }
 
   .accueil-mantra {
-    max-width: 880px;
+    max-width: min(880px, 62%);
     font-size: clamp(3.25rem, 6.4vw, 5.75rem);
     line-height: 1.02;
     letter-spacing: -0.012em;
     text-wrap: balance;
   }
 
-  // L'auteur à gauche, la présentation à droite.
+  // L'auteur à gauche, la présentation à droite (à partir de 1024 px, plus bas).
   .accueil-presentation {
     display: grid;
-    grid-template-columns: 5fr 7fr;
-    gap: 3rem;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0 3rem;
     align-items: start;
     margin-top: -(v.$horizon-ordinateur);
     padding-bottom: 6.5rem;
@@ -410,7 +410,7 @@ main.accueil section.oracle {
   .accueil-constellation { position: relative; margin-top: 3.5rem; }
 
   .accueil-fil {
-    display: block;
+    display: none;
     position: absolute;
     left: 0;
     top: 0;
@@ -431,16 +431,13 @@ main.accueil section.oracle {
 
   .accueil-piliers {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 2rem;
     margin: 0;
     padding: 0;
     border: 0;
 
-    li { padding: calc(var(--y) + 48px) 2.5rem 0 0; }
-    li:nth-child(1) { --y: 56px; }
-    li:nth-child(2) { --y: 8px; }
-    li:nth-child(3) { --y: 84px; }
-    li:nth-child(4) { --y: 28px; }
+    li { --y: 0px; padding: calc(var(--y) + 48px) 2.5rem 0 0; }
     li::before { left: 0; top: var(--y); width: 26px; height: 26px; }
 
     h4 { font-size: 1.375rem; }
@@ -506,8 +503,9 @@ main.accueil section.oracle {
     .columns { display: grid; grid-template-columns: 5fr 3fr 5fr; gap: 2.5rem; align-items: start; }
     .column + .column { margin-top: 0; }
     .column.is-12 { grid-column: 1 / -1; }
-    .column.is-2 { grid-row: 2; grid-column: 2; }
-    .column.is-5:nth-child(2) { grid-row: 2; grid-column: 1; }
+    // L'ordre des captures : la boîte, le texte, la vidéo.
+    .column.is-2 { grid-row: 2; grid-column: 1; }
+    .column.is-5:nth-child(2) { grid-row: 2; grid-column: 2; }
     .column.is-5.has-text-right { grid-row: 2; grid-column: 3; }
     .title.is-2 { font-size: 3rem; }
   }
@@ -515,6 +513,20 @@ main.accueil section.oracle {
 
 // Le déroulement à gauche, l'appel à droite, à partir de 1024 px comme aujourd'hui.
 @media screen and (min-width: $ordinateur) {
+  .accueil-presentation { grid-template-columns: 5fr 7fr; }
+
+  // Les quatre piliers sur une ligne brisée, reliés par le fil de la constellation.
+  .accueil-piliers {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    row-gap: 0;
+
+    li:nth-child(1) { --y: 56px; }
+    li:nth-child(2) { --y: 8px; }
+    li:nth-child(3) { --y: 84px; }
+    li:nth-child(4) { --y: 28px; }
+  }
+  .accueil-fil { display: block; }
+
   .accueil-duo {
     display: grid;
     grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
@@ -574,6 +586,12 @@ main.accueil section.oracle {
     .title.is-2 { font-size: 3rem; line-height: 1.08; }
     .button { margin-top: 2rem; }
   }
+}
+
+// Le grand croissant, à partir de 1200 px.
+@media screen and (min-width: 1200px) {
+  .accueil-ciel::before { top: 176px; right: -150px; width: 540px; height: 540px; box-shadow: inset 34px -26px 0 0 var(--fort); }
+  .accueil-mantra { max-width: 880px; }
 }
 
 // Les téléphones étroits.
