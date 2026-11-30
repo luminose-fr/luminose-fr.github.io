@@ -15,7 +15,7 @@ Un chantier de refonte progressive est en cours. Chaque étape fait l'objet d'un
 
 - L'identité de Florent est **« psychopraticien transpersonnel »**. Ne jamais le désigner comme « hypnothérapeute » dans les contenus rédigés (H1, corps de texte, signatures). L'hypnose est un outil et un mot-clé de recherche, pas une identité.
 - Le mot « hypnose » reste légitime et souhaitable dans les `title`, `meta description` et URL des pages concernées (référencement).
-- Le modèle est le **parcours** : premier échange offert de 20 minutes (« entretien préalable »), puis accompagnement dans la durée. Aucun contenu ne doit présenter les séances comme un produit à l'unité.
+- Le modèle est le **parcours** : premier échange offert de 20 minutes, puis accompagnement dans la durée. Aucun contenu ne doit présenter les séances comme un produit à l'unité.
 - **Une exception, décidée par Florent le 06/10/2026** : une séance de découverte du breathwork holotropique, sans suite, est possible — toujours après le questionnaire de santé et l'échange de 20 minutes. Elle a sa landing de campagne, `respiration-holotropique/decouverte.html` (layout `campagne`, sans navigation), puis trois étapes : `decouverte-rendez-vous.html` (le rendez-vous, pris sur le site, type `rencontre_breathwork`), `decouverte-questionnaire.html` (le questionnaire de santé), `decouverte-confirmation.html`.
 
 ## Règles terminologiques
@@ -26,7 +26,12 @@ Un chantier de refonte progressive est en cours. Chaque étape fait l'objet d'un
 - Ne jamais renommer une URL existante contenant « respiration-holotropique ».
 
 ### Vocabulaire de la pratique
-Termes en usage : *entretien préalable*, *accompagnement*, *parcours*, *respirant / accompagnant* (rôles en breathwork de groupe), *intégration*, *séance d'intégration*. Utiliser « les personnes que j'accompagne », « consultant » ou « client » — jamais « patient ».
+Termes en usage : *échange*, *entretien préalable*, *accompagnement*, *parcours*, *respirant / accompagnant* (rôles en breathwork de groupe), *intégration*, *séance d'intégration*. Utiliser « les personnes que j'accompagne », « consultant » ou « client » — jamais « patient ».
+
+### « Échange » et « entretien préalable » (règle de Florent du 30/11/2026)
+- **L'échange** (20 minutes, offert) est la première étape de tout travail **individuel** : accompagnement, breathwork individuel, séance de découverte. Un seul nom pour cette étape. Son bouton : « Réserver mon échange offert », partout.
+- **L'entretien préalable** est réservé aux **inscriptions à un stage ou à une journée de groupe avec breathwork**, où il est obligatoire.
+- Les trois libellés d'entrée du rendez-vous (« Rendez-vous » dans l'en-tête pour téléphone, « Prendre un rendez-vous » sur les boutons, « Prendre rendez-vous » en titre de l'aiguillage) ne sont pas tranchés : ne pas les changer.
 
 ### Règle du sujet grammatical (vocabulaire médical)
 Florent est psychopraticien, pas professionnel de santé. Par rigueur et conformité, le site ne doit jamais le présenter comme accomplissant un acte médical. Les termes comme *diagnostic*, *cabinet*, *clinique* ne sont pas interdits, mais leur sujet grammatical doit toujours être un professionnel de santé ou rester générique.
@@ -56,6 +61,12 @@ Florent est psychopraticien, pas professionnel de santé. Par rigueur et conform
 - Une classe qu'un script compose sans l'écrire en clair, ou qu'un outil extérieur pose dans la page (Calendly, reCAPTCHA…), s'ajoute à la liste de sauvegarde, `scripts/alleger/sauvegarde.mjs`, avec sa raison. Une classe stylée dans `_sass/ui-*.scss` qu'aucune page n'emploie plus s'y déclare sans usage.
 - Sinon, le contrôle de la construction échoue, et la publication avec : son message nomme la classe et dit quoi faire.
 - `./run.sh` sert les feuilles complètes, sans retrait. Pour voir le site tel qu'il sera publié : `./scripts/construire.sh` (outils : `npm ci --prefix scripts/alleger`). Pour comparer deux constructions page par page : `_ai_helpers/comparer-pages/`.
+
+- **Les couleurs sont des propriétés CSS**, définies une fois par thème dans `_sass/ui-theme.scss` (`--fond`, `--surface`, `--fort`, `--texte`, les traits, le ciel, le soir, la nuit…). Les règles ne connaissent que ces propriétés : **un seul jeu de règles**, le thème sombre ne surcharge rien, il change des valeurs. Il suit `prefers-color-scheme` ; `[data-theme=dark]` et `.theme-dark` en restent des entrées. Deux zones changent l'encre de ce qu'elles portent : `.zone-ciel` et `.zone-nuit` (ivoire et lavande). Pas de `color-mix()`, pas d'imbrication CSS, pas de `:has()` sans repli : les teintes s'écrivent en dur.
+- **Les formes** : boutons et champs en pilule (48 px dans un contenu, 44 dans l'en-tête, 56 pour l'action principale) ; étiquettes (`.is-styled-tag`, `.tag`, `.category`) en petits rectangles teintés à 8 px, sans contour ; cartes à 24, 28 ou 32 px, détachées par l'ombre (clair) ou un filet (sombre) ; une carte cliquable porte un chevron ; liens de retour : un chevron fin et le libellé, sans pastille ; focus de 2 px, décalé de 3 px ; toute cible fait 44 px au moins ; un lien dans un texte est souligné.
+- **Les motifs**, tirés du logo et dessinés en CSS : le croissant (jamais de soleil), l'étoile à quatre branches (puces, piliers, notes), la lune qui croît, l'horizon (`border-radius: 50% 50% 0 0 / 56px…` sur téléphone, 84 px sur ordinateur). Le titre d'une page est dans le ciel : les gabarits `colonne`, `default` et `essentiel` le prennent dans le contenu (`_plugins/ciel_de_page.rb`) ; la première image passe au-dessus de l'horizon.
+- **Les feuilles** : `_sass/ui-critical.scss` (le premier écran : typographie, boutons, en-tête, ciel, horizon) et `_sass/ui-contenu.scss` (le contenu du premier écran) sont dans les deux feuilles ; `ui-shared.scss` porte le reste, `ui-accueil.scss` l'accueil, `ui-campagne.scss` et `ui-reservation.scss` les pages sans navigation. Sans `main.css`, chaque gabarit affiche déjà son en-tête, son ciel, son titre et son horizon.
+- **Le rendez-vous** : `{% bouton_rendez_vous %}` rend un lien vers l'aiguillage, `/rendez-vous.html` ; `{% bouton_echange_offert %}`, vers la réservation de l'échange, `/rendez-vous/rencontre.html`. L'aiguillage a quatre écrans, un par ancre (`#choix`, `#nouveau-client`, `#deja-client`, `#seance-adulte`), affichés **sans script** par `:target`. L'ancre `#prise-rdv`, sur n'importe quelle page, reste une entrée : `_includes/head.html` renvoie vers l'aiguillage, paramètres de l'adresse nettoyée compris.
 
 ## Workflow Git
 
@@ -125,13 +136,21 @@ Le détail : `_recette/RELEVE.md` (ce qui sort du site), et les essais de
 
 Deux palettes, deux usages : ne pas les mélanger.
 
-**Interface** (bandeaux, fonds, boutons, liens) — celle de `_sass/ui-variables.scss`, qui fait foi :
+**Interface** (fonds, cartes, boutons, liens) — habillage « astres » du 30/11/2026, celle de `_sass/ui-theme.scss`, qui fait foi (`_sass/ui-variables.scss` en garde les valeurs) :
 
-- Violet principal : `#613F7F`
-- Violet-bleu : `#6163A5`
-- Violet alternatif : `#60407F`
-- Fond clair : `#F9F5FF`
-- Bordure claire : `#E8DEF6`
+| Rôle | Clair | Sombre |
+| :--- | :--- | :--- |
+| Sol de la clairière | `#F6F1FD` | `#1A0F29` |
+| Carte | `#FFFFFF` | `#261640` |
+| Encre forte (titres, boutons pleins, liens) | `#2A1845` | `#FBEFE3` |
+| Texte | `#54407A` | `#C3ABE0` |
+| Ciel, du haut vers le bas | `#4D2F75` → `#6A4696` | `#3B2462` → `#54357F` |
+| Soir ; bas du soir | `#3A2360` ; `#2B1A47` | `#2E1C4E` ; `#22143A` |
+| Nuit | `#1A0F29` | `#120A1D` |
+| Encart teinté · étiquette · jour libre · catégorie | `#E8E2F0` · `#ECEAEE` · `#EEEDF0` · `#DED7E7` | `#2A1F36` · `#392A4F` · `#37274D` · `#352A3F` |
+| Alerte | `#CC0029` | `#FF8A9B` |
+
+Sur le ciel et la nuit, l'encre est la même dans les deux thèmes : ivoire `#FBEFE3`, lavande `#E4D6F4` (ciel) et `#C3ABE0` (nuit). Traits : champ, case, bouton radio à 50 % de l'encre (3:1 au moins) ; bouton « contour », heure, jour libre à 32 % (ivoire à 40 % en sombre). Plus d'orange ni de vert menthe.
 
 **Illustrations des pages** (hors blog) — gamme chaude et voilée, de l'ivoire au violet nuit :
 `#FDEEE1` · `#FBE2D5` · `#E9B9BB` · `#C98FA5` · `#9A688E` · `#634575` · `#3C3061`.
