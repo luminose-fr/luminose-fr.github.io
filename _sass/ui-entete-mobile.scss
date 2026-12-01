@@ -153,37 +153,8 @@ $barre: 3.75rem;
     padding: 0 0.625rem 0.625rem;
     background-color: var(--ciel-haut);
     font-size: 0.9375rem;
-    // Un bord s'estompe vers le violet du ciel, sur 24 px, et seulement s'il reste des
-    // pages à faire défiler de ce côté (classes posées par js/entete-mobile.js) : du
-    // texte qui s'efface, pas une lueur. Deux voiles collés aux bords de la ligne
-    // (position: sticky), sans largeur dans la ligne (marge négative de leur largeur).
-    &::before,
-    &::after {
-      content: "";
-      position: sticky;
-      z-index: 1;
-      flex: 0 0 24px;
-      align-self: stretch;
-      pointer-events: none;
-      opacity: 0;
-      transition: opacity 0.15s ease;
-    }
-
-    &::before {
-      left: 0;
-      margin-right: calc(-24px - 0.125rem); // sa largeur et l'écart entre les liens
-      background: linear-gradient(to right, var(--ciel-haut), var(--ciel-haut-transparent));
-    }
-
-    &::after {
-      right: 0;
-      margin-left: calc(-24px - 0.125rem);
-      background: linear-gradient(to left, var(--ciel-haut), var(--ciel-haut-transparent));
-    }
-
-    &.a-defiler-a-gauche::before,
-    &.a-defiler-a-droite::after { opacity: 1; }
-
+    // Aucun fondu aux bouts (Florent, 01/12/2026) : les liens sont coupés net par le
+    // bord de l'écran, et c'est ce qui signale le défilement.
     &::-webkit-scrollbar { display: none; }
 
     // Un lien : lavande, 44 px de haut pour le doigt.

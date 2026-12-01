@@ -98,15 +98,9 @@
   else if (auDessusDuSeuil.addListener) auDessusDuSeuil.addListener(auPassageDuSeuil);
 
   // Le sous-menu défile sur le côté. La page en cours est amenée à l'écran sans être
-  // centrée : le lien qui la précède reste coupé à mi-mot, ce qui dit mieux qu'un fondu
-  // qu'il y a d'autres pages de ce côté. Le fondu ne se pose que là où il reste à défiler.
+  // centrée : le lien qui la précède reste coupé net par le bord de l'écran, ce qui dit
+  // qu'il y a d'autres pages de ce côté.
   var sousMenu = document.querySelector('[data-entete-sous-menu]');
-
-  function fondus() {
-    var reste = sousMenu.scrollWidth - sousMenu.clientWidth - sousMenu.scrollLeft;
-    sousMenu.classList.toggle('a-defiler-a-gauche', sousMenu.scrollLeft > 2);
-    sousMenu.classList.toggle('a-defiler-a-droite', reste > 2);
-  }
 
   // Calculé à l'entrée sous le seuil et quand la largeur change : masqué (au-dessus du
   // seuil), le sous-menu n'a pas de largeur, et le calcul n'a pas de sens.
@@ -132,12 +126,10 @@
       }
     }
     sousMenu.scrollLeft = voulu;
-    fondus();
   }
 
   if (!sousMenu) return;
   var largeur = window.innerWidth;
-  sousMenu.addEventListener('scroll', fondus, { passive: true });
   window.addEventListener('resize', function () {
     // Le défilement vertical d'un téléphone change la hauteur, pas la largeur.
     if (window.innerWidth === largeur) return;
