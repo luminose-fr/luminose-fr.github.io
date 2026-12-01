@@ -247,9 +247,12 @@ header.entete-ordinateur.section {
     justify-content: space-between;
     padding: 0;
 
+    // Les libellés alignés sur leur ligne de base, pas sur le milieu de leur boîte : le
+    // Medium de la page en cours n'a pas les mêmes hauteurs de police que le Book, et
+    // Safari le centrait un pixel plus haut.
     .navbar-end {
       display: flex;
-      align-items: center;
+      align-items: baseline;
       gap: 0.5rem;
       margin-left: auto;
     }
@@ -267,6 +270,8 @@ header.entete-ordinateur.section {
   // aussi celui du sous-menu, pour que leurs premiers textes s'alignent.
   --barre-gauche: 1.75rem;
   --barre-lien: 0.75rem;
+  --etoile: 13px;
+  --etoile-marge: 0.5rem;
 
   #main-navbar {
     margin-top: 1rem;
@@ -288,29 +293,35 @@ header.entete-ordinateur.section {
       padding: 0;
     }
 
+    // Libellés alignés sur leur ligne de base (voir #secondary-navbar).
     .navbar-start {
       display: flex;
-      align-items: center;
+      align-items: baseline;
       gap: 0.5rem;
       margin-right: auto;
     }
 
     .navbar-start > .navbar-item {
+      position: relative;
       min-height: 44px;
       padding: 0 var(--barre-lien);
     }
 
-    // La rubrique en cours : une étoile et le Medium.
+    // La rubrique en cours : une étoile et le Medium. L'étoile est hors du flux, pour
+    // que la ligne de base du lien reste celle de son texte.
     .navbar-start > .navbar-item.is-active {
+      padding-left: calc(var(--barre-lien) + var(--etoile) + var(--etoile-marge));
       color: var(--fort);
       font-family: v.$family-medium;
 
       &::before {
         content: "";
-        display: inline-block;
-        width: 13px;
-        height: 13px;
-        margin-right: 0.5rem;
+        position: absolute;
+        top: 50%;
+        left: var(--barre-lien);
+        width: var(--etoile);
+        height: var(--etoile);
+        margin-top: calc(var(--etoile) / -2);
         background: var(--fort);
         clip-path: v.$etoile;
       }
@@ -355,7 +366,7 @@ header.entete-ordinateur.section {
     .navbar-start {
       display: flex;
       flex-wrap: wrap;
-      align-items: center;
+      align-items: baseline;
       gap: 0.25rem;
       margin-left: 0;
     }
@@ -414,13 +425,6 @@ header.entete-ordinateur.section {
     .navbar-start { margin-left: 0; }
   }
 }
-
-// Futura Medium (la rubrique et la page en cours) : ses capitales sortent d'un
-// demi-pixel à un pixel plus haut que celles du Book dans WebKit et Chrome pour Mac,
-// qui n'appliquent pas tous les réglages de la police. Un décalage d'un demi-pixel vers
-// le bas les met à un demi-pixel au plus des autres libellés, dans tous les moteurs.
-header.entete-ordinateur #main-navbar .navbar-start > .navbar-item.is-active,
-header.entete-ordinateur #relative-navbar .navbar-start > .navbar-item.is-active { transform: translateY(0.5px); }
 
 // Ce que la barre collée laisse sous elle : la place qu'elle occupait.
 body.has-navbar-fixed-top header.entete-ordinateur { padding-bottom: 76px; }
@@ -623,12 +627,11 @@ body.accueil header.entete-ordinateur {
 
 // Entre 769 et 1100 px, la barre de l'en-tête se resserre pour tenir sur une ligne.
 @media screen and (min-width: $tablette) and (max-width: 1099px) {
-  header.entete-ordinateur { --barre-gauche: 0.75rem; --barre-lien: 0.5rem; }
+  header.entete-ordinateur { --barre-gauche: 0.75rem; --barre-lien: 0.5rem; --etoile: 10px; --etoile-marge: 0.375rem; }
 
   header.entete-ordinateur #main-navbar {
     .navbar-start { gap: 0; }
     .navbar-start > .navbar-item { font-size: 0.875rem; }
-    .navbar-start > .navbar-item.is-active::before { width: 10px; height: 10px; margin-right: 0.375rem; }
     .navbar-end .button.navbar-item { padding: 0 1rem; font-size: 0.875rem; }
   }
 
@@ -646,7 +649,7 @@ body.accueil header.entete-ordinateur {
 }
 
 @media screen and (min-width: $tablette) and (max-width: 829px) {
-  header.entete-ordinateur { --barre-gauche: 0.375rem; --barre-lien: 0.3125rem; }
+  header.entete-ordinateur { --barre-gauche: 0.375rem; --barre-lien: 0.3125rem; --etoile: 8px; --etoile-marge: 0.25rem; }
 
   header.entete-ordinateur #main-navbar {
     padding-top: 4px;
@@ -654,7 +657,6 @@ body.accueil header.entete-ordinateur {
     padding-bottom: 4px;
 
     .navbar-start > .navbar-item { font-size: 0.75rem; }
-    .navbar-start > .navbar-item.is-active::before { width: 8px; height: 8px; margin-right: 0.25rem; }
     .navbar-end .button.navbar-item { padding: 0 0.75rem; font-size: 0.75rem; }
   }
 }
