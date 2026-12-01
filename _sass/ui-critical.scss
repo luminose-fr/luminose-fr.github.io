@@ -258,6 +258,8 @@ header.entete-ordinateur.section {
     }
 
     .navbar-item {
+      display: flex;
+      align-items: center;
       min-height: 44px;
       padding: 0 0.75rem;
       font-size: 0.9375rem;
@@ -301,8 +303,12 @@ header.entete-ordinateur.section {
       margin-right: auto;
     }
 
+    // En flex à toutes les largeurs : sous 1024 px, Bulma les passe en bloc, et le
+    // texte montait en haut de sa boîte de 44 px.
     .navbar-start > .navbar-item {
       position: relative;
+      display: flex;
+      align-items: center;
       min-height: 44px;
       padding: 0 var(--barre-lien);
     }
@@ -625,30 +631,39 @@ body.accueil header.entete-ordinateur {
   .ciel-page h1 { padding-right: 8rem; font-size: 3rem; }
 }
 
-// Entre 769 et 1100 px, la barre de l'en-tête se resserre pour tenir sur une ligne.
+// Entre 769 et 1100 px, la barre de l'en-tête se resserre pour tenir sur une ligne :
+// les écarts d'abord. La taille des libellés ne change qu'en dessous de 990 px, là où
+// ils ne tiennent plus (mesuré, page la plus longue).
 @media screen and (min-width: $tablette) and (max-width: 1099px) {
   header.entete-ordinateur { --barre-gauche: 0.75rem; --barre-lien: 0.5rem; --etoile: 10px; --etoile-marge: 0.375rem; }
 
   header.entete-ordinateur #main-navbar {
     .navbar-start { gap: 0; }
-    .navbar-start > .navbar-item { font-size: 0.875rem; }
-    .navbar-end .button.navbar-item { padding: 0 1rem; font-size: 0.875rem; }
+    .navbar-end .button.navbar-item { padding: 0 1rem; }
   }
 
-  header.entete-ordinateur #secondary-navbar .navbar-item { padding: 0 0.5rem; font-size: 0.875rem; }
+  header.entete-ordinateur #secondary-navbar .navbar-item { padding: 0 0.5rem; }
   header.entete-ordinateur .master-logo img { width: 150px; }
+}
+
+@media screen and (min-width: $tablette) and (max-width: 989px) {
+  header.entete-ordinateur #main-navbar {
+    .navbar-start > .navbar-item,
+    .navbar-end .button.navbar-item { font-size: 0.9375rem; }
+  }
 }
 
 @media screen and (min-width: $tablette) and (max-width: 899px) {
   header.entete-ordinateur { --barre-gauche: 0.5rem; --barre-lien: 0.375rem; }
 
   header.entete-ordinateur #main-navbar {
-    .navbar-start > .navbar-item { font-size: 0.8125rem; letter-spacing: 0; }
-    .navbar-end .button.navbar-item { padding: 0 0.875rem; font-size: 0.8125rem; letter-spacing: 0; }
+    .navbar-start > .navbar-item,
+    .navbar-end .button.navbar-item { font-size: 0.875rem; letter-spacing: 0; }
+    .navbar-end .button.navbar-item { padding: 0 0.875rem; }
   }
 }
 
-@media screen and (min-width: $tablette) and (max-width: 829px) {
+@media screen and (min-width: $tablette) and (max-width: 849px) {
   header.entete-ordinateur { --barre-gauche: 0.375rem; --barre-lien: 0.3125rem; --etoile: 8px; --etoile-marge: 0.25rem; }
 
   header.entete-ordinateur #main-navbar {
@@ -656,8 +671,9 @@ body.accueil header.entete-ordinateur {
     padding-right: 4px;
     padding-bottom: 4px;
 
-    .navbar-start > .navbar-item { font-size: 0.75rem; }
-    .navbar-end .button.navbar-item { padding: 0 0.75rem; font-size: 0.75rem; }
+    .navbar-start > .navbar-item,
+    .navbar-end .button.navbar-item { font-size: 0.75rem; }
+    .navbar-end .button.navbar-item { padding: 0 0.75rem; }
   }
 }
 
