@@ -828,6 +828,36 @@ section.article div.highlight.hypnotherapie,
   }
 }
 
+// La lettre d'information posée dans le contenu d'une page (ateliers-stages.html,
+// newsletter_in_content) : un panneau teinté, le pictogramme n'est plus affiché.
+.clairiere section.newsletter {
+  margin-top: 2.5rem;
+  padding: 2rem 1.25rem;
+  border: 0;
+  border-radius: 28px;
+  background-color: var(--encart);
+
+  .container { max-width: none; width: auto; margin: 0; }
+  .main { padding: 0; }
+  .columns { display: block; margin: 0; }
+  .column,
+  .column.has-text-right { padding: 0; width: auto; text-align: left !important; } // contre l'aide de Bulma, !important
+  .column:last-child { display: none; }
+  .title.is-2 { margin: 0; text-align: left; }
+  .block { margin: 0.75rem 0 0; }
+  .field.has-addons { display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 1.25rem 0 0; }
+  .field.has-addons .control.is-expanded { flex: 1 1 14rem; }
+  .field.has-addons .control:first-child:not(:only-child) .input,
+  .input { width: 100%; border-radius: 999px; }
+  .field.has-addons .control .button,
+  .field.has-addons .control:last-child:not(:only-child) .button { border-radius: 999px; }
+  small { font-size: 0.8125rem; }
+}
+
+// Une section du site en tête de la clairière (la page des outils) : sans marge en plus.
+.clairiere > .section:first-child { padding-top: 0; }
+.clairiere-seule > .section:not(.article) { padding-left: 0; padding-right: 0; }
+
 // La clairière laisse la place à l'arc du bas de page.
 .clairiere,
 main.accueil { padding-bottom: calc(3.5rem + #{v.$horizon-telephone}); }
