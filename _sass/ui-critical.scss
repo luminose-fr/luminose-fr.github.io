@@ -348,13 +348,16 @@ header.entete-ordinateur.section {
       box-shadow: none;
     }
 
-    // Le texte du premier lien s'aligne sur celui de « Accueil », dans la barre.
+    // Les formes s'alignent sur la marge de la page (Florent, 01/12/2026) : le bord de
+    // la barre, la pastille du premier lien, le titre, l'image d'en-tête, les cartes. Le
+    // texte se met en retrait dans sa forme ; ceux de la barre et du sous-menu ne sont
+    // donc pas alignés entre eux, et c'est voulu.
     .navbar-start {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       gap: 0.25rem;
-      margin-left: calc(var(--barre-gauche) + var(--barre-lien) - 1rem);
+      margin-left: 0;
     }
 
     // Tous les liens à 44 px, texte centré ; la pastille de la page en cours aussi.
@@ -389,7 +392,9 @@ header.entete-ordinateur.section {
     left: 0;
     z-index: 31;
     margin: 0;
-    padding: 0.5rem var(--marge);
+    // La version compacte (barre sans bord, entre deux filets) : le texte d'« Accueil »
+    // est en retrait de la marge d'autant que celui de la pastille du sous-menu (1rem).
+    padding: 0.5rem var(--marge) 0.5rem calc(var(--marge) + 1rem - var(--barre-lien));
     border-radius: 0;
     background-color: var(--ciel-haut);
     box-shadow: 0 1px 0 var(--trait);
@@ -406,9 +411,16 @@ header.entete-ordinateur.section {
     background-color: var(--ciel-haut);
     box-shadow: 0 1px 0 var(--trait);
 
-    .navbar-start { margin-left: calc(var(--barre-lien) - 1rem); }
+    .navbar-start { margin-left: 0; }
   }
 }
+
+// Futura Medium (la rubrique et la page en cours) : ses capitales sortent d'un
+// demi-pixel à un pixel plus haut que celles du Book dans WebKit et Chrome pour Mac,
+// qui n'appliquent pas tous les réglages de la police. Un décalage d'un demi-pixel vers
+// le bas les met à un demi-pixel au plus des autres libellés, dans tous les moteurs.
+header.entete-ordinateur #main-navbar .navbar-start > .navbar-item.is-active,
+header.entete-ordinateur #relative-navbar .navbar-start > .navbar-item.is-active { transform: translateY(0.5px); }
 
 // Ce que la barre collée laisse sous elle : la place qu'elle occupait.
 body.has-navbar-fixed-top header.entete-ordinateur { padding-bottom: 76px; }
