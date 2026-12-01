@@ -1297,6 +1297,38 @@ $ciel-plein: linear-gradient(var(--ciel-haut), var(--ciel-haut)) fill 0 / 0 / 0 
 // =====================================================================
 // À partir de 769 px : une colonne centrée ; le ciel et l'horizon sur toute la largeur
 // =====================================================================
+// --- Les coordonnées sur deux colonnes, à partir de 769 px (Florent, 01/12/2026) ---
+// Prénom et Nom, puis E-mail et Téléphone, deux colonnes égales, 16 px entre elles.
+// Chaque champ prend quatre rangées de la grille (sous-grille) : le libellé, le champ,
+// l'aide (passée sous le champ), l'erreur. Les deux champs d'une ligne partagent ces
+// rangées : l'aide du téléphone ne décale pas son champ, et une erreur agrandit la
+// rangée des deux sans déplacer le champ voisin. L'ordre de lecture et de tabulation
+// est celui du balisage.
+@include mixins.tablet {
+  .res-section .res-page .res-coordonnees {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 16px;
+
+    > .res-champ {
+      display: grid;
+      grid-row: span 4;
+      grid-template-rows: subgrid;
+      row-gap: 0;
+
+      > label { grid-row: 1; align-self: end; }
+      > .input,
+      > .select { grid-row: 2; }
+      > .help:not(.res-erreur) { grid-row: 3; margin: 0.375rem 0 0; }
+      > .res-erreur { grid-row: 4; }
+    }
+
+    // Le champ court (l'âge de l'enfant) garde sa largeur dans sa colonne.
+    > .res-champ-court { max-width: none; }
+    > .res-champ-court > .input { max-width: 10rem; }
+  }
+}
+
 @include mixins.tablet {
   .res-section > .campagne-conteneur { padding-bottom: 5rem; }
 

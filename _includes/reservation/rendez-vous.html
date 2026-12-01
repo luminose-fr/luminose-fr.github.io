@@ -131,7 +131,7 @@
   {% comment %} ——— Les coordonnées ——— {% endcomment %}
   <section class="res-ecran" data-ecran="identite">
     <h1 tabindex="-1">{% if pour_qui == "enfant" %}L'enfant et son parent{% else %}Vos coordonnées{% endif %}</h1>
-    <div class="res-panneau">
+    <div class="res-panneau res-coordonnees">
       <div class="res-champ" data-requis>
         <label for="rdv-prenom">{% if pour_qui == "enfant" %}Prénom de l'enfant{% else %}Prénom{% endif %}</label>
         <input class="input is-purple-bordered" id="rdv-prenom" type="text" name="identite[prenom]"{% unless pour_qui == "enfant" %} autocomplete="given-name"{% endunless %}>
