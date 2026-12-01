@@ -1788,6 +1788,16 @@ var App = {
 
     var colle = false;
 
+    // La hauteur de la barre collée, une fois le fondu fini : l'animation part d'une
+    // barre plus basse (_sass/ui-critical.scss), on la suspend le temps de mesurer.
+    var hauteurCollee = function() {
+      var barre = that.sticky.mainNavigation;
+      barre.style.animation = 'none';
+      var h = barre.offsetHeight;
+      barre.style.animation = '';
+      return h;
+    };
+
     // La hauteur où la barre se colle : quand les liens du haut ont quitté l'écran (le
     // bas de #secondary-navbar dans la page), mesurée tant que la barre n'est pas
     // collée (collée, elle garde la dernière mesure).
@@ -1816,7 +1826,7 @@ var App = {
       that.sticky.documentBody.classList.add("has-navbar-fixed-top");
       if (that.sticky.relativeNavigation) {
         that.sticky.relativeNavigation.classList.add("is-fixed-top");
-        that.sticky.relativeNavigation.style.top = (that.sticky.mainNavigation.offsetHeight - 1) + "px";
+        that.sticky.relativeNavigation.style.top = (hauteurCollee() - 1) + "px";
         that.sticky.documentBody.classList.add("has-relative-navbar-fixed-top");
       }
     };
