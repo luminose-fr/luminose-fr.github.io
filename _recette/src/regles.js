@@ -29,7 +29,7 @@ export const API_RECETTE = 'https://api-recette.luminose.fr';
  * - la vidéo intégrée (`www.youtube-nocookie.com`), en cadre ; sur iPhone, le
  *   lecteur passe par l'API de YouTube (`www.youtube.com`, script et cadre).
  * Tout le reste est un service, et bloqué : Make, Calendly, Stripe, Stancer,
- * Brevo (formulaires et reCAPTCHA), Tag Manager, Google Ads, Mixpanel, et le
+ * Brevo, Tag Manager, Google Ads, Mixpanel, et le
  * comptage de licence de Fonts.com (les polices sont servies par le site).
  */
 export const POLITIQUE = [

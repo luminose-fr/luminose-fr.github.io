@@ -37,8 +37,6 @@ $tablette: 769px;
   box-shadow: var(--ombre);
 }
 
-.grecaptcha-badge { visibility: hidden; }
-
 // Les tableaux bordés du site (page des cookies, conditions générales).
 table.is-purple-bordered.is-bordered {
   overflow: hidden;
@@ -830,12 +828,9 @@ section.article div.highlight.hypnotherapie,
       color: var(--fort);
     }
 
-    .entry__error { display: block; color: var(--alerte); font-size: 0.9375rem; }
-
     small { font-size: 0.8125rem; }
-    small a { color: var(--fort); text-decoration: underline; text-underline-offset: 3px; }
 
-    .sib-form-message-panel { margin: 0 0 1rem; padding: 0.875rem 1rem; border-radius: 16px; background: rgba(251, 239, 227, 0.1); color: var(--fort); }
+    .newsletter-message { margin: 0 0 1rem; padding: 0.875rem 1rem; border-radius: 16px; background: rgba(251, 239, 227, 0.1); color: var(--fort); }
   }
 
   // Le pied.
