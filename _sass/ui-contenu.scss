@@ -501,3 +501,11 @@ section.article div.highlight:not(.cell) {
   }
 }
 
+// « Qui suis-je ? » : chaque section sur toute la largeur du contenu (1200 px au plus),
+// l'image à gauche (5/12), le texte à droite (7/12) (recette du 01/12/2026).
+body.qui .clairiere-seule > * { max-width: 1200px; }
+body.qui .content .colonne-logo img { display: block; max-width: 240px; margin: 0 auto; }
+
+@media screen and (min-width: $tablette) {
+  body.qui .content .colonne-logo img { margin: 0; }
+}
