@@ -187,8 +187,16 @@ textarea.is-purple-bordered { padding: 0.875rem 1.25rem; border-radius: 24px; }
 .label,
 label.label { color: var(--fort); font-family: v.$family-medium; font-weight: 400; }
 
-.help { font-size: 0.875rem; color: var(--texte); }
-.help.is-danger { font-size: 0.9375rem; color: var(--alerte); }
+// Une seule règle pour les formulaires (Florent, 01/12/2026) : une aide ou une
+// explication en texte, à 15 px ; le libellé d'un choix en encre forte, à la taille du
+// texte. Les questions et étiquettes : voir ui-reservation.scss (.res-page).
+.help,
+.content .help { font-size: 0.9375rem; color: var(--texte); }
+.help.is-danger,
+.content .help.is-danger { font-size: 0.9375rem; color: var(--alerte); }
+
+.is-checkradio + label,
+.content .is-checkradio + label { color: var(--fort); font-size: 1.125rem; }
 
 // Cases et boutons radio (bulma-checkradio) : le trait de champ ; cochés, l'encre forte.
 .is-checkradio[type=checkbox] + label::before,

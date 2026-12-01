@@ -1117,6 +1117,23 @@ $ciel-plein: linear-gradient(var(--ciel-haut), var(--ciel-haut)) fill 0 / 0 / 0 
   dt,
   legend { color: var(--fort); }
 
+  // Une seule règle (Florent, 01/12/2026) : toute question ou étiquette — le libellé
+  // d'un champ, la légende d'un groupe, la question qui chapeaute des choix, celle
+  // d'une ligne du questionnaire — en encre forte, à la même taille ; le libellé d'un
+  // choix en encre forte, à la taille du texte ; toute aide ou explication en texte,
+  // à 15 px.
+  .res-champ > label,
+  legend,
+  label.help,
+  .res-panneau > .res-intro,
+  .res-ligne-question { color: var(--fort); font-size: 1.125rem; }
+
+  .is-checkradio + label { color: var(--fort); font-size: 1.125rem; }
+
+  .help:not(label):not(.is-danger):not(.res-erreur),
+  .res-choix-detail,
+  .res-recap-detail { color: var(--texte); font-size: 0.9375rem; }
+
   // Le récapitulatif et les choix n'ont pas de fond à eux dans leur carte.
   .res-recap,
   .res-declaration,
