@@ -7,8 +7,9 @@ sitemap: false
 {% comment %}
   L'inscription à une journée de breathwork holotropique organisée sur le site : la date
   (déjà retenue quand on arrive de la page de l'évènement, ?notion_page_id=…), le
-  questionnaire de santé, puis le paiement. Le questionnaire part vers gestion ;
-  l'inscription et le paiement, que gestion ne reçoit pas encore, restent simulés.
+  questionnaire de santé, puis le paiement (inscription-etape-2.html). Le questionnaire
+  part vers gestion ; la journée choisie et l'identité restent dans l'onglet
+  (sessionStorage), le temps de passer au paiement — jamais dans l'adresse.
 {% endcomment %}
 {% assign journees = site.evenements | where_exp: "e", "e.date > site.time" | where_exp: "e", "e.category == 'respiration-holotropique'" | where_exp: "e", "e.nombre_places_libres > 0" | sort: "date" %}
 {% assign journees_site = "" | split: "" %}
@@ -19,7 +20,7 @@ sitemap: false
     <div class="res-page">
       {% if journees_site.size > 0 %}
       {% include reservation/parcours.html etape=1 libelles="Inscription|Paiement|Confirmation" %}
-      {% include reservation/questionnaire.html contexte="groupe" intitule="Journée de breathwork holotropique, en groupe." evenements=journees_site suite="/maquettes/reservation/paiement.html" reel="oui" %}
+      {% include reservation/questionnaire.html contexte="groupe" intitule="Journée de breathwork holotropique, en groupe." evenements=journees_site suite="/respiration-holotropique/inscription-etape-2.html" reel="oui" %}
       {% else %}
       <h1>Inscription à une journée de breathwork holotropique</h1>
       <p>L'inscription est impossible pour l'instant&nbsp;: aucune journée n'est planifiée.</p>
@@ -30,4 +31,18 @@ sitemap: false
     </div>
   </div>
 </section>
-{% if journees_site.size > 0 %}<script defer src="{{ site.baseurl }}/js/reservation.js"></script>{% endif %}
+{% if journees_site.size > 0 %}<script defer src="{{ site.baseurl }}/js/reservation.js"></script>
+<script>
+  // Le questionnaire envoyé, le paiement (js/paiement.js) reprend la journée et l'identité.
+  var formulaire = document.querySelector('[data-questionnaire]');
+  if (formulaire) formulaire.addEventListener('res:envoye', function () {
+    var f = formulaire, v = function (n) { return f.elements[n] ? String(f.elements[n].value || '').trim() : ''; };
+    try {
+      sessionStorage.setItem('luminose_inscription', JSON.stringify({
+        evenement: v('notion_page_id'),
+        identite: { prenom: v('coordonnees_participant[prenom]'), nom: v('coordonnees_participant[nom]'),
+          email: v('coordonnees_participant[email]'), telephone: v('coordonnees_participant[telephone]') },
+      }));
+    } catch (erreur) { /* sans stockage, la page de paiement demande de reprendre l'inscription */ }
+  });
+</script>{% endif %}
