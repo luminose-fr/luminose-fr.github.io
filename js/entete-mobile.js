@@ -128,6 +128,19 @@
     sousMenu.scrollLeft = voulu;
   }
 
+  // Dès que la page a défilé, un filet sous la barre (_sass/ui-entete-mobile.scss) : un
+  // repère en haut de page, surveillé par un IntersectionObserver.
+  if ('IntersectionObserver' in window) {
+    var repere = document.createElement('div');
+    repere.className = 'repere-defilement';
+    repere.setAttribute('aria-hidden', 'true');
+    document.body.insertBefore(repere, document.body.firstChild);
+    new IntersectionObserver(function (entrees) {
+      var e = entrees[entrees.length - 1];
+      entete.classList.toggle('a-defile', !e.isIntersecting && e.boundingClientRect.top < 0);
+    }).observe(repere);
+  }
+
   if (!sousMenu) return;
   var largeur = window.innerWidth;
   window.addEventListener('resize', function () {

@@ -432,10 +432,53 @@ header.entete-ordinateur.section {
   }
 }
 
-// Ce que la barre collée laisse sous elle : la place qu'elle occupait.
-body.has-navbar-fixed-top header.entete-ordinateur { padding-bottom: 76px; }
-body.has-relative-navbar-fixed-top header.entete-ordinateur { padding-bottom: calc(76px + 3.5rem); }
+// Ce que la barre collée laisse sous elle : la place qu'elle occupait, réservée par
+// js/luminose.js (la hauteur exacte de l'en-tête, posée au moment de coller).
 body.has-navbar-fixed-top { padding-top: 0; }
+
+// Le repère que l'IntersectionObserver de js/luminose.js surveille : sous les liens du
+// haut (top posé par le script). Et celui de js/entete-mobile.js : la page a-t-elle défilé ?
+.repere-entete,
+.repere-defilement {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+// Le passage à la version compacte (Florent, 01/12/2026) : le fond et le filet
+// apparaissent en fondu, la barre se resserre (elle monte de sa place à sa place
+// collée, son texte glisse de la pastille à sa place compacte), en 200 ms, ease-out. Rien sous « réduire les animations ».
+@keyframes entete-colle {
+  from {
+    padding-top: 6px;
+    padding-right: calc(var(--marge) + 6px);
+    padding-bottom: 6px;
+    padding-left: calc(var(--marge) + var(--barre-gauche));
+    background-color: transparent;
+    box-shadow: 0 1px 0 transparent;
+    transform: translateY(var(--descente, 0px));
+  }
+}
+
+@keyframes sous-menu-colle {
+  from {
+    background-color: transparent;
+    box-shadow: 0 1px 0 transparent;
+    transform: translateY(var(--descente, 0px));
+  }
+}
+
+header.entete-ordinateur #main-navbar.is-fixed-top { animation: entete-colle 200ms ease-out; }
+header.entete-ordinateur #relative-navbar.is-fixed-top { animation: sous-menu-colle 200ms ease-out; }
+
+@media (prefers-reduced-motion: reduce) {
+  header.entete-ordinateur #main-navbar.is-fixed-top,
+  header.entete-ordinateur #relative-navbar.is-fixed-top { animation: none; }
+}
 
 // Sur l'accueil, l'en-tête est posé sur le ciel, sans fond : le croissant se lève
 // derrière lui.

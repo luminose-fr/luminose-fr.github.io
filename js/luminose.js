@@ -1754,83 +1754,102 @@ var App = {
     return "";
   },
   
+  // L'en-tête d'ordinateur passe à sa version compacte, collée en haut, quand les liens
+  // du haut ont quitté l'écran. Un repère posé à cette hauteur et un IntersectionObserver
+  // le disent (pas d'écouteur de défilement). La place de l'en-tête est réservée à sa
+  // hauteur exacte : le contenu ne saute pas. Le fondu : _sass/ui-critical.scss.
   _stickNavigation: function() {
     var that = this;
+    var entete = document.querySelector('header.entete-ordinateur');
     that.sticky = {
       mainNavigation: that.navbars.main,
       relativeNavigation: that.navbars.relative,
       documentBody: document.body,
-      whenToStick: that._findWhenToStickNavigation()
+      whenToStick: 0
     };
-  
-    window.addEventListener('resize', function() {
-      that.sticky.whenToStick = that._findWhenToStickNavigation();
-      if (that.sticky.documentBody.classList.contains("has-relative-navbar-fixed-top")) {
-        that.sticky.relativeNavigation.style.top = (that.sticky.mainNavigation.offsetHeight - 1) + "px";
+    if (!('IntersectionObserver' in window)) return;
+
+    var colle = false;
+
+    // La hauteur où la barre se colle : quand les liens du haut ont quitté l'écran (le
+    // bas de #secondary-navbar dans la page), mesurée tant que la barre n'est pas
+    // collée (collée, elle garde la dernière mesure).
+    var mesurer = function() {
+      if (!colle) {
+        that.sticky.whenToStick = Math.max(0, Math.round(that.navbars.secondary.getBoundingClientRect().bottom + window.pageYOffset));
       }
-    });
-  
-    // Sous 769 px, l'en-tête d'origine est masqué : rien ne se colle, et ce qui l'était
-    // au-dessus du seuil se décolle (le remplissage de body.has-navbar-fixed-top
-    // décalerait la page sous la barre de l'en-tête pour téléphone).
-    var auDessusDuSeuil = window.matchMedia('(min-width: 769px)');
+      repere.style.top = that.sticky.whenToStick + 'px';
+    };
+
+    var repere = document.createElement('div');
+    repere.className = 'repere-entete';
+    repere.setAttribute('aria-hidden', 'true');
+    document.body.insertBefore(repere, document.body.firstChild);
+
+    var coller = function() {
+      if (colle) return;
+      colle = true;
+      if (entete) {
+        // La barre est encore un peu plus bas que sa place collée : elle y monte pendant
+        // le fondu (--descente, lue par l'animation de _sass/ui-critical.scss).
+        entete.style.setProperty('--descente', Math.max(0, Math.round(that.sticky.mainNavigation.getBoundingClientRect().top)) + 'px');
+        entete.style.height = entete.getBoundingClientRect().height + 'px';
+      }
+      that.sticky.mainNavigation.classList.add("is-fixed-top");
+      that.sticky.documentBody.classList.add("has-navbar-fixed-top");
+      if (that.sticky.relativeNavigation) {
+        that.sticky.relativeNavigation.classList.add("is-fixed-top");
+        that.sticky.relativeNavigation.style.top = (that.sticky.mainNavigation.offsetHeight - 1) + "px";
+        that.sticky.documentBody.classList.add("has-relative-navbar-fixed-top");
+      }
+    };
+
     var decoller = function() {
+      if (!colle) return;
+      colle = false;
+      if (entete) entete.style.height = '';
       that.sticky.mainNavigation.classList.remove("is-fixed-top");
       that.sticky.documentBody.classList.remove("has-navbar-fixed-top");
-      if (that.sticky.relativeNavigation != undefined) {
+      if (that.sticky.relativeNavigation) {
         that.sticky.relativeNavigation.classList.remove("is-fixed-top");
         that.sticky.relativeNavigation.style.top = 0;
         that.sticky.documentBody.classList.remove("has-relative-navbar-fixed-top");
       }
     };
-    var auPassageDuSeuil = function() { if (!auDessusDuSeuil.matches) decoller(); };
+
+    // Sous 769 px, l'en-tête d'origine est masqué : rien ne se colle.
+    var auDessusDuSeuil = window.matchMedia('(min-width: 769px)');
+    var juger = function(sorti) {
+      if (auDessusDuSeuil.matches && sorti) coller(); else decoller();
+    };
+    var estSorti = function() { return repere.getBoundingClientRect().top < 0; };
+
+    var observateur = new IntersectionObserver(function(entrees) {
+      var e = entrees[entrees.length - 1];
+      juger(!e.isIntersecting && e.boundingClientRect.top < 0);
+    });
+
+    mesurer();
+    observateur.observe(repere);
+
+    var auPassageDuSeuil = function() { mesurer(); juger(estSorti()); };
     if (auDessusDuSeuil.addEventListener) auDessusDuSeuil.addEventListener('change', auPassageDuSeuil);
     else if (auDessusDuSeuil.addListener) auDessusDuSeuil.addListener(auPassageDuSeuil);
 
-    window.addEventListener('scroll', function() {
-      if (auDessusDuSeuil.matches) {
-        if (that.sticky.documentBody.scrollTop > (that.sticky.whenToStick) || document.documentElement.scrollTop > (that.sticky.whenToStick)) {
-          that.sticky.mainNavigation.classList.add("is-fixed-top");
-          that.sticky.documentBody.classList.add("has-navbar-fixed-top");
-  
-          if (that.sticky.relativeNavigation != undefined && window.innerWidth > 768) { // Ne pas sticker sur mobile
-            that.sticky.relativeNavigation.classList.add("is-fixed-top");
-            that.sticky.relativeNavigation.style.top = (that.sticky.mainNavigation.offsetHeight - 1) + "px";
-            that.sticky.documentBody.classList.add("has-relative-navbar-fixed-top");
-          }
-  
-        } else {
-          that.sticky.mainNavigation.classList.remove("is-fixed-top");
-          that.sticky.documentBody.classList.remove("has-navbar-fixed-top");
-  
-          if (that.sticky.relativeNavigation != undefined && window.innerWidth > 768) { // Ne pas sticker sur mobile
-            that.sticky.relativeNavigation.classList.remove("is-fixed-top");
-            that.sticky.relativeNavigation.style.top = 0;
-            that.sticky.documentBody.classList.remove("has-relative-navbar-fixed-top");
-          }
-        }
+    window.addEventListener('resize', function() {
+      mesurer();
+      if (colle && that.sticky.relativeNavigation) {
+        that.sticky.relativeNavigation.style.top = (that.sticky.mainNavigation.offsetHeight - 1) + "px";
       }
+      juger(estSorti());
     });
   },
-  
+
   _loadNavbarsHeights: function() {
     this.navbarsHeights.secondary = this.navbars.secondary.offsetHeight;
     this.navbarsHeights.mainNavigation = this.navbars.main.querySelector('#main-navigation').offsetHeight;
     this.navbarsHeights.main = this.navbars.main.offsetHeight;
   },
-  
-  _findWhenToStickNavigation: function() {
-    var that = this;
-    that._loadNavbarsHeights();
-    var whenToStick = 0;
-    if (that.navbarsHeights.secondary == 0) { // Vue mobile car la nav est masquée et sa hauteur = 0
-      whenToStick = that.navbarsHeights.mainNavigation;
-    } else {
-      whenToStick = that.navbarsHeights.secondary;
-    }
-    return whenToStick;
-  },
-  
   
   respiration: {
 

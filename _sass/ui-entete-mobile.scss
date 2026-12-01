@@ -35,11 +35,17 @@ $barre: 3.75rem;
   body > :not([data-entete-mobile]) * { scroll-margin-top: calc(#{$barre} + 0.5rem); }
 
   // --- La barre : logo à gauche, rendez-vous et menu à droite ---
+  // Collée en permanence. Dès que la page a défilé (js/entete-mobile.js, par un
+  // IntersectionObserver), un filet discret apparaît sous elle, en fondu de 200 ms.
   .entete-mobile {
     position: sticky;
     top: 0;
     z-index: 30;
     background-color: var(--ciel-haut);
+    box-shadow: 0 1px 0 transparent;
+    transition: box-shadow 200ms ease-out;
+
+    &.a-defile { box-shadow: 0 1px 0 var(--trait); }
   }
 
   .entete-barre {
@@ -177,13 +183,14 @@ $barre: 3.75rem;
       font-family: v.$family-medium;
     }
 
-    // Le dernier lien peut sortir du voile en fin de défilement.
+    // Le dernier lien garde une marge en fin de défilement.
     a:last-child { margin-right: 1rem; }
   }
 
   @media (prefers-reduced-motion: reduce) {
     .entete-menu,
-    .entete-menu.est-ouvert { transition: none; }
+    .entete-menu.est-ouvert,
+    .entete-mobile { transition: none; }
   }
 
   // Les téléphones étroits (360 px est très courant sur Android) : le logo et les
