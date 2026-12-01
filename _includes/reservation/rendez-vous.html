@@ -37,12 +37,12 @@
   {% when "rencontre_breathwork" %}
     {% assign payant = false %}
     {% assign duree = "20 minutes" %}
-    {% assign lieu = "En visio, avec Google Meet. Le lien est dans l'e-mail de confirmation." %}
+    {% assign lieu = "En visio, avec Google Meet. Le lien sera dans l'e-mail de confirmation." %}
     {% assign tarif = "Offert" %}
   {% when "seance_distance" %}
     {% assign liste_attente = true %}
     {% assign duree = "1 h 30" %}
-    {% assign lieu = "En visio, avec Google Meet. Le lien est dans l'e-mail de confirmation." %}
+    {% assign lieu = "En visio, avec Google Meet. Le lien sera dans l'e-mail de confirmation." %}
     {% assign tarif = "80 €" %}
   {% when "seance_enfant" %}
     {% assign pour_qui = "enfant" %}
@@ -161,7 +161,7 @@
       </div>
       <div class="res-champ" data-requis>
         <label for="rdv-telephone">{% if pour_qui == "enfant" %}Téléphone portable du parent{% else %}Téléphone portable{% endif %}</label>
-        <p class="help" id="rdv-telephone-aide">Pour le rappel par SMS, deux jours avant.</p>
+        <p class="help" id="rdv-telephone-aide">Pour le rappel par SMS.</p>
         <input class="input is-purple-bordered" id="rdv-telephone" type="tel" name="identite[telephone]" autocomplete="tel" data-format="telephone" aria-describedby="rdv-telephone-aide">
         <p class="help is-danger res-erreur">Indiquez un numéro de téléphone valide.</p>
       </div>
@@ -172,11 +172,11 @@
       <div class="res-choix" data-requis role="radiogroup" aria-labelledby="t-mode">
         <div class="res-choix-option">
           <input class="is-checkradio" id="rdv-mode-visio" type="radio" name="mode" value="visio">
-          <label for="rdv-mode-visio">En visio<span class="res-choix-detail">Avec Google Meet. Le lien est dans l'e-mail de confirmation.</span></label>
+          <label for="rdv-mode-visio">En visio<span class="res-choix-detail">Avec Google Meet. Le lien sera dans l'e-mail de confirmation.</span></label>
         </div>
         <div class="res-choix-option">
           <input class="is-checkradio" id="rdv-mode-appel" type="radio" name="mode" value="appel">
-          <label for="rdv-mode-appel">Par téléphone<span class="res-choix-detail">Je vous appelle au numéro indiqué.</span></label>
+          <label for="rdv-mode-appel">Par téléphone<span class="res-choix-detail">Je vous appellerai au numéro indiqué.</span></label>
         </div>
         <p class="help is-danger res-erreur">Choisissez la visio ou le téléphone.</p>
       </div>
