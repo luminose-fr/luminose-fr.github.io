@@ -153,14 +153,36 @@ $barre: 3.75rem;
     padding: 0 0.625rem 0.625rem;
     background-color: var(--ciel-haut);
     font-size: 0.9375rem;
-    // Un bord ne s'estompe que s'il reste des pages à faire défiler de ce côté.
-    --entete-fondu-gauche: 0rem;
-    --entete-fondu-droite: 0rem;
-    -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--entete-fondu-gauche), #000 calc(100% - var(--entete-fondu-droite)), transparent);
-    mask-image: linear-gradient(to right, transparent, #000 var(--entete-fondu-gauche), #000 calc(100% - var(--entete-fondu-droite)), transparent);
+    // Un bord s'estompe vers le violet du ciel, sur 24 px, et seulement s'il reste des
+    // pages à faire défiler de ce côté (classes posées par js/entete-mobile.js) : du
+    // texte qui s'efface, pas une lueur. Deux voiles collés aux bords de la ligne
+    // (position: sticky), sans largeur dans la ligne (marge négative de leur largeur).
+    &::before,
+    &::after {
+      content: "";
+      position: sticky;
+      z-index: 1;
+      flex: 0 0 24px;
+      align-self: stretch;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.15s ease;
+    }
 
-    &.a-defiler-a-gauche { --entete-fondu-gauche: 2rem; }
-    &.a-defiler-a-droite { --entete-fondu-droite: 2rem; }
+    &::before {
+      left: 0;
+      margin-right: calc(-24px - 0.125rem); // sa largeur et l'écart entre les liens
+      background: linear-gradient(to right, var(--ciel-haut), var(--ciel-haut-transparent));
+    }
+
+    &::after {
+      right: 0;
+      margin-left: calc(-24px - 0.125rem);
+      background: linear-gradient(to left, var(--ciel-haut), var(--ciel-haut-transparent));
+    }
+
+    &.a-defiler-a-gauche::before,
+    &.a-defiler-a-droite::after { opacity: 1; }
 
     &::-webkit-scrollbar { display: none; }
 
@@ -184,7 +206,7 @@ $barre: 3.75rem;
       font-family: v.$family-medium;
     }
 
-    // Le dernier lien peut sortir de l'estompe en fin de défilement.
+    // Le dernier lien peut sortir du voile en fin de défilement.
     a:last-child { margin-right: 1rem; }
   }
 

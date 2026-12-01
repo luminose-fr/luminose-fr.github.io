@@ -145,4 +145,10 @@
     positionner();
   });
   positionner();
+  // Safari peut rendre au sous-menu, après coup, le défilement d'une visite précédente,
+  // et la largeur des liens change quand les polices arrivent : la page en cours est
+  // remise en place une fois la page chargée, et à chaque retour par l'historique.
+  window.addEventListener('load', positionner);
+  window.addEventListener('pageshow', positionner);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(positionner);
 })();

@@ -26,6 +26,7 @@
   --trait-champ: rgba(42, 24, 69, 0.5);
   --trait-bouton: rgba(42, 24, 69, 0.32);
   --ciel-haut: #{v.$clair-ciel-haut};
+  --ciel-haut-transparent: rgba(77, 47, 117, 0); // pour un fondu vers le ciel
   --ciel-bas: #{v.$clair-ciel-bas};
   --ciel-surface: #{v.$clair-ciel-surface};
   --soir: #{v.$clair-soir};
@@ -70,6 +71,7 @@
   --trait-champ: rgba(251, 239, 227, 0.5);
   --trait-bouton: rgba(251, 239, 227, 0.4);
   --ciel-haut: #{v.$sombre-ciel-haut};
+  --ciel-haut-transparent: rgba(59, 36, 98, 0);
   --ciel-bas: #{v.$sombre-ciel-bas};
   --ciel-surface: #{v.$sombre-ciel-surface};
   --soir: #{v.$sombre-soir};
