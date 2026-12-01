@@ -1,0 +1,18 @@
+# Le nom affiché du thème d'un article (sa `category`, qui fait aussi son adresse) :
+# la liste compacte du blog (blog.html) l'écrit à côté du titre. Un thème absent d'ici
+# s'affiche tel quel, ses tirets remplacés par des espaces.
+actualite: "Actualité"
+alimentation: "Alimentation"
+anxiete: "Anxiété"
+atypique: "Atypique"
+couple: "Couple"
+dependance: "Dépendance"
+depression: "Dépression"
+developpement-personnel: "Développement personnel"
+meditation: "Méditation"
+sommeil: "Sommeil"
+stress: "Stress"
+therapie-en-visio: "Thérapie en visio"
+therapie-transpersonnelle: "Thérapie transpersonnelle"
+traumatisme: "Traumatisme"
+video: "Vidéo"

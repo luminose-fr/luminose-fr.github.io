@@ -318,8 +318,7 @@ label.label { color: var(--fort); font-family: v.$family-medium; font-weight: 40
 // ============================================
 // Le blog : une carte par article, l'image en tête
 // ============================================
-.content .blog-card-container,
-.content .blog-row-container {
+.content .blog-card-container {
   position: relative;
   margin-top: 1.25rem;
   padding: 0;
@@ -365,20 +364,46 @@ body.blog .content > .columns.is-multiline {
   > .blog-card-container { width: auto; margin: 0; }
 }
 
+// Après les trois cartes, tous les autres articles en liste compacte : une ligne par
+// article, le titre (un lien) et son thème (recette du 01/12/2026).
+.content ul.blog-liste {
+  margin: 2rem 0 0;
+  border-top: 1px solid var(--trait);
+
+  > li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.75rem;
+    margin: 0;
+    padding: 0.625rem 0;
+    border-bottom: 1px solid var(--trait);
+
+    &::before { content: none; }
+    + li { margin-top: 0; }
+  }
+
+  a:not(.button) {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--fort);
+    text-decoration: none;
+
+    &:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+  }
+
+  .category { margin: 0; }
+}
+
 @media screen and (min-width: $tablette) {
   body.blog .content > .columns.is-multiline { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; }
+  // Le plus récent sur toute la largeur, les deux suivants côte à côte.
+  body.blog .content > .columns.is-multiline > .blog-card-container:first-child { grid-column: 1 / -1; }
 
-  // Les articles « en ligne » : l'image à gauche, le texte à droite.
-  .content .blog-row-container {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  .content ul.blog-liste > li { flex-wrap: nowrap; justify-content: space-between; }
+  .content ul.blog-liste .category { flex: none; }
 
-    .column { width: auto; }
-    .illustration,
-    .illustration a,
-    .banner-image-container { height: 100%; }
-    img, img.banner { height: 100%; aspect-ratio: auto; }
-  }
 }
 
 // ============================================
