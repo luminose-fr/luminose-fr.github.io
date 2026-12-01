@@ -400,7 +400,9 @@ header.entete-ordinateur.section {
     right: 0;
     left: 0;
     z-index: 30;
-    padding: 0.25rem var(--marge) 0.5rem;
+    // Collé sous la barre (qu'il chevauche d'1 px) : le même écart, 6 px, au-dessus et
+    // au-dessous des liens.
+    padding: 7px var(--marge) 6px;
     background-color: var(--ciel-haut);
     box-shadow: 0 1px 0 var(--trait);
 
