@@ -46,6 +46,9 @@ export const SANS_USAGE = [
   'annee', 'mois-annee', 'bt-evenements',
   // Les formulaires d'inscription et de paiement d'avant la refonte.
   'amount-input', 'inscription-rapide', 'with-push-confirmation',
+  // Le panneau des évènements à venir des anciennes confirmations (_includes/push-confirmation.html),
+  // remplacé par _includes/confirmation-evenements.html ; seul un bandeau inemployé l'inclut encore.
+  'push-confirmation',
   // Le tableau de l'ancien questionnaire de santé (_includes/formulaires/respiration-holotropique/),
   // remplacé par celui du parcours de réservation.
   'no-wrap',

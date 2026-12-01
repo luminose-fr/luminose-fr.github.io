@@ -1,0 +1,37 @@
+{% assign evenements_meditation_ou_hypnose = evenements_futurs | where_exp: "evenement", "evenement.category == 'meditation' or evenement.category == 'hypnose'" %}
+{% assign evenements_respiration_holotropique = evenements_futurs | where: "category", "respiration-holotropique" %}
+{% if evenements_respiration_holotropique.size >= 1 %}
+    {% if evenements_meditation_ou_hypnose.size >= 1 %}
+        {% assign evenements_affiches = "" | split: ',' %}
+        {% assign evenements_affiches = evenements_affiches | push: evenements_meditation_ou_hypnose.first | push: evenements_respiration_holotropique.first %}
+        {% assign evenements_affiches = evenements_affiches | sort: date %}
+    {% else %}
+        {% assign evenements_affiches = evenements_respiration_holotropique %}
+    {% endif %}
+{% else %}
+    {% assign evenements_affiches = evenements_meditation_ou_hypnose %}
+{% endif %}
+
+{% comment %}
+  Les évènements à venir, sous la carte d'une confirmation (gabarit des parcours) :
+  des cartes de la largeur de la colonne, comme dans l'agenda. Même choix
+  d'évènements que push-confirmation.html, qui sert encore ailleurs.
+{% endcomment %}
+<div class="confirmation-evenements">
+  <h2>Évènements à venir</h2>
+  <h3>Participez aux évènements en groupe</h3>
+  <div class="liste-evenements">
+    {% for evenement in evenements_affiches limit:2 %}
+    <a class="evenement evenement-{{ evenement.category}}" href="{{ evenement.url }}">
+      <span class="date">
+        {{ evenement.date | dateEvenement }}
+      </span>
+      <span class="description">
+        <span class="nom">{{ evenement.category | nomCategorieEvenement }} - {{ evenement.title }}</span>
+        <span class="is-styled-tag">de {{ evenement.date | heure }} à {{ evenement.date_fin | heure }}</span>
+        <span class="is-styled-tag">{{ evenement.ville | lieuEvenement }}</span>
+      </span>
+    </a>
+    {% endfor %}
+  </div>
+</div>

@@ -14,23 +14,19 @@ sitemap: false
 {% else %} 
   {% assign columns_extra_css_class = "is-centered" %}
 {% endif %}  
-<section class="section article confirmation">
+<section class="section article confirmation confirmation-parcours">
   <div class="container">
-	<div class="content">
-		<div class="columns is-multiline {{ columns_extra_css_class }}">
-			<div class="column is-12-mobile is-12-tablet is-7-desktop is-7-widescreen is-7-fullhd ">
-				<div class="purple-border {{ purple_border_extra_css_class }}">
-					<div class="block">
-						<h1 class="icon-text"><i class="icon icon-confirmation"></i> Vous êtes inscrit !</h1>
-						<p>Votre inscription à la newsletter a bien été prise en compte.</p>
-                        <p>Merci :)</p>
-					</div>
-				</div>
-			</div>
-			{% if contient_evenements_futurs %}
-				{% include push-confirmation.html %}
-			{% endif %}
-		</div>
-	</div>
+    <div class="content">
+      <div class="confirmation-colonne">
+        <h1 class="confirmation-titre"><i class="icon icon-confirmation" aria-hidden="true"></i> Vous êtes inscrit !</h1>
+        <div class="confirmation-carte">
+          <p>Votre inscription à la newsletter a bien été prise en compte.</p>
+          <p>Merci :)</p>
+        </div>
+      </div>
+      {% if contient_evenements_futurs %}
+        {% include confirmation-evenements.html %}
+      {% endif %}
+    </div>
   </div>
 </section>

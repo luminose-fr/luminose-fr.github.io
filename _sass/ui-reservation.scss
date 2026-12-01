@@ -179,19 +179,20 @@ body:has(.res-parcours-traits) { overflow-x: clip; }
 // --- Un titre qui annonce une réussite : la coche à sa gauche, sur sa première ligne ---
 // Elle qualifie le titre, donc elle se lit avec lui — comme sur les pages de
 // confirmation du site (h1.icon-text), dont elle reprend l'icône et le vert.
+// Au-dessus du titre (Florent, 01/12/2026) : le titre garde toute la largeur.
 .res-page h1.res-titre-coche {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.625rem;
+  display: block;
 
   i.icon {
-    flex: 0 0 auto;
-    // La hauteur d'une ligne du titre : la coche s'aligne sur la première.
+    display: block;
     width: 1.15em;
     height: 1.15em;
+    margin-bottom: 0.375rem;
     font-size: 1.15em;
     color: var(--fort);
   }
+
+  > span { display: block; }
 }
 
 // --- Les radios et la case du site (bulma-checkradio), inchangés à l'œil ---
