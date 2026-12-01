@@ -625,7 +625,13 @@
       envoye = true;
       clearTimeout(enregistrementPrevu);
       oublier();
-      location.href = depart.suite;
+      // Un vrai rendez-vous pris : le signal pour Tag Manager, puis la suite — au plus une
+      // seconde plus tard, qu'il ait répondu ou non (App.signalerReservation).
+      if (rendezVous && reel && !maquette && window.App && typeof window.App.signalerReservation === 'function') {
+        window.App.signalerReservation(form.dataset.type, function () { location.href = depart.suite; });
+      } else {
+        location.href = depart.suite;
+      }
     }
 
     if (!reel) {
@@ -743,6 +749,9 @@
       reponses: reponses.map(function (r, i) { return { rang: i + 1, question: r.question, reponse: r.reponse }; }),
     };
     if (mode) envoi.mode = mode.value;
+    // Le clic d'annonce, avec l'accord du visiteur seulement (js/luminose.js).
+    var provenance = window.App && typeof window.App.provenanceReservation === 'function' ? window.App.provenanceReservation() : null;
+    if (provenance) envoi.provenance = provenance;
     if (form.elements.conditions && form.elements.conditions.checked) envoi.conditions = { acceptees: true, version: 1 };
     if (form.elements.liste_attente) envoi.liste_attente = !!form.elements.liste_attente.checked;
     return envoi;

@@ -605,7 +605,8 @@ var App = {
   // --- Le clic d'annonce (Google Ads) ---
   // Avec l'accord du visiteur seulement, l'identifiant du clic (gclid, ou wbraid et gbraid
   // sur iPhone) est rangé dans le stockage local, 90 jours au plus, avec les utm_* de la
-  // même adresse. Sans Calendly, il ne part plus nulle part pour l'instant. Sans accord, rien n'est rangé, et le script de tête
+  // même adresse. Il part avec la réservation (provenanceReservation), et gestion le remet à
+  // Make, qui le transmet à Google. Sans accord, rien n'est rangé, et le script de tête
   // efface ce qui l'était (luminoseEffacerTraceursPublicitaires, _includes/head.html).
   _CLE_CLIC_ANNONCE: 'luminose_clic_annonce',
   _DUREE_CLIC_ANNONCE: 90, // jours
@@ -642,7 +643,7 @@ var App = {
     } catch (e) { /* sans stockage, le clic n'est simplement pas retenu */ }
   },
 
-  // Le clic retenu, { type, id, utm_* }, ou null.
+  // Le clic retenu, { type, id, date, utm_* }, ou null. date : l'instant du clic, en millisecondes.
   _clicAnnonce: function() {
     try {
       if (this._getCookie(this._COOKIE_CONSENTEMENT) !== 'accepte') return null;
@@ -653,7 +654,7 @@ var App = {
         var lisible = clic !== null && typeof clic === 'object' && this._TYPES_CLIC_ANNONCE.indexOf(clic.type) >= 0 &&
           this._identifiantClicValable(clic.id) && typeof clic.date === 'number';
         if (lisible && Date.now() - clic.date <= this._DUREE_CLIC_ANNONCE * 24 * 60 * 60 * 1000) {
-          return { type: clic.type, id: clic.id, utm_source: clic.utm_source || '', utm_medium: clic.utm_medium || '',
+          return { type: clic.type, id: clic.id, date: clic.date, utm_source: clic.utm_source || '', utm_medium: clic.utm_medium || '',
                    utm_campaign: clic.utm_campaign || '', utm_term: clic.utm_term || '' };
         }
         localStorage.removeItem(this._CLE_CLIC_ANNONCE); // plus de 90 jours, ou illisible
@@ -662,9 +663,63 @@ var App = {
       // Repli, surtout pour les visiteurs qui ont accepté avant ce module : le cookie _gcl_aw
       // de la balise Google, « GCL.<horodatage>.<gclid> ». Pas de repli sur _gcl_gb : on ne
       // sait pas s'il porte un gbraid ou un wbraid, et Google refuserait le mauvais type.
-      var id = this._getCookie('_gcl_aw').split('.').slice(2).join('.');
-      return this._identifiantClicValable(id) ? { type: 'gclid', id: id } : null;
+      var morceaux = this._getCookie('_gcl_aw').split('.');
+      var id = morceaux.slice(2).join('.');
+      var secondes = Number(morceaux[1]);
+      return this._identifiantClicValable(id) ? { type: 'gclid', id: id, date: secondes > 0 ? secondes * 1000 : Date.now() } : null;
     } catch (e) { return null; }
+  },
+
+  // Ce que la réservation transmet à gestion du clic d'annonce (contrat /v1, provenance) :
+  // { clic: { type, id, date }, utm: { utm_source… } }, ou null. Avec l'accord du visiteur
+  // seulement (_clicAnnonce) ; sans clic retenu, rien — pas même les utm_*. La date est
+  // celle du clic, à Paris (aaaa-mm-jj). Gestion seule décide d'en faire une conversion.
+  provenanceReservation: function() {
+    try {
+      var clic = this._clicAnnonce();
+      if (clic === null) return null;
+      var jour = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris', year: 'numeric', month: '2-digit', day: '2-digit' })
+        .format(new Date(clic.date));
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(jour)) return null;
+      var provenance = { clic: { type: clic.type, id: clic.id, date: jour } };
+      var utm = {};
+      ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term'].forEach(function(cle) {
+        if (clic[cle]) utm[cle] = String(clic[cle]).slice(0, 200);
+      });
+      if (Object.keys(utm).length) provenance.utm = utm;
+      return provenance;
+    } catch (e) { return null; }
+  },
+
+  // --- Le signal de réservation pour Tag Manager ---
+  // À la réservation réussie, la page pousse { event: 'rendez_vous_reserve', type_rdv } —
+  // rien d'autre : ni référence, ni date, ni identité. Avec l'accord du visiteur seulement :
+  // sans lui, aucune balise publicitaire n'a à le lire. Puis « partir » : dès que Tag Manager
+  // a traité l'évènement (eventCallback), ou au bout d'une seconde au plus. Tag Manager
+  // absent de la page (développement, recette, page à « balises: false », script bloqué
+  // avant d'être demandé) : on part tout de suite. Jamais la suite ne dépend de lui.
+  _ATTENTE_BALISES: 1000, // ms
+
+  signalerReservation: function(typeRdv, partir) {
+    var parti = false;
+    var une = function() {
+      if (parti) return;
+      parti = true;
+      partir();
+    };
+    try {
+      if (this._getCookie(this._COOKIE_CONSENTEMENT) !== 'accepte') return une();
+      var balises = document.querySelector('script[src*="googletagmanager.com/gtm.js"]');
+      window.dataLayer = window.dataLayer || [];
+      if (balises === null) {
+        window.dataLayer.push({ event: 'rendez_vous_reserve', type_rdv: typeRdv });
+        return une();
+      }
+      setTimeout(une, this._ATTENTE_BALISES);
+      window.dataLayer.push({ event: 'rendez_vous_reserve', type_rdv: typeRdv, eventCallback: function() { une(); } });
+    } catch (e) {
+      une();
+    }
   },
 
   getParamFromCurrentPage: function(param_name) {
