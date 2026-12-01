@@ -469,17 +469,21 @@ body.accueil header.entete-ordinateur {
     box-shadow: inset 7px -6px 0 0 var(--fort);
   }
 
-  // Quelques étoiles, pas un ciel étoilé.
+  // Quelques étoiles, pas un ciel étoilé. Celles qui scintillent sont des éléments à
+  // part (.scintille, plus bas) ; le fond garde les autres.
   &::after {
     content: "";
     position: absolute;
     inset: 0;
     pointer-events: none;
     background:
-      radial-gradient(circle at 62% 12%, var(--fort) 0 1px, transparent 1.5px),
-      radial-gradient(circle at 78% 64%, var(--texte) 0 1.1px, transparent 1.6px),
       radial-gradient(circle at 93% 86%, var(--fort) 0 1.2px, transparent 1.7px);
   }
+
+  .scintille-1 { --x: 62%; --y: 12%; --d: 2.5px; }
+  .scintille-2 { --x: 78%; --y: 64%; --d: 2.7px; --c: var(--texte); --duree: 7s; --delai: -2.5s; }
+  .scintille-3,
+  .scintille-4 { display: none; }
 
   &.avec-banniere { padding-bottom: calc(4.25rem + #{v.$horizon-telephone}); }
 
@@ -514,6 +518,36 @@ body.accueil header.entete-ordinateur {
     line-height: 1.4;
     color: var(--texte);
   }
+}
+
+// --- Les étoiles qui scintillent (Florent, 01/12/2026) : trois ou quatre par ciel, pas
+// toutes. Seule l'opacité bouge, de 100 % à 40 %, en 4 à 8 s, décalées entre elles ;
+// la lune ne bouge pas. Sous « réduire les animations », rien ne bouge. Chaque ciel
+// place les siennes (--x, --y : le centre ; --d : le diamètre ; --c : la couleur).
+.scintille {
+  position: absolute;
+  top: var(--y);
+  left: var(--x);
+  width: var(--d, 3px);
+  height: var(--d, 3px);
+  margin: calc(var(--d, 3px) / -2) 0 0 calc(var(--d, 3px) / -2);
+  border-radius: 50%;
+  background-color: var(--c, var(--fort));
+  pointer-events: none;
+  animation: scintille var(--duree, 6s) ease-in-out var(--delai, 0s) infinite;
+}
+
+.scintille-2 { --duree: 7s; --delai: -2.5s; }
+.scintille-3 { --duree: 5s; --delai: -4s; }
+.scintille-4 { --duree: 8s; --delai: -1s; }
+
+@keyframes scintille {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scintille { animation: none; }
 }
 
 // La clairière : le sol monte en arc dans le ciel.
@@ -570,12 +604,13 @@ body.accueil header.entete-ordinateur {
 
     &::after {
       background:
-        radial-gradient(circle at 46% 18%, var(--fort) 0 1.2px, transparent 1.8px),
-        radial-gradient(circle at 58% 44%, var(--texte) 0 1.4px, transparent 2px),
-        radial-gradient(circle at 71% 12%, var(--fort) 0 1.6px, transparent 2.2px),
         radial-gradient(circle at 96% 30%, var(--texte) 0 1.3px, transparent 1.9px),
         radial-gradient(circle at 66% 62%, var(--fort) 0 1px, transparent 1.6px);
     }
+
+    .scintille-1 { --x: 46%; --y: 18%; --d: 3px; }
+    .scintille-2 { --x: 71%; --y: 12%; --d: 3.8px; --c: var(--fort); }
+    .scintille-3 { --x: 58%; --y: 44%; --d: 3.4px; --c: var(--texte); --duree: 5s; --delai: -4s; display: block; }
 
     &.avec-banniere { padding-bottom: calc(1.75rem + 7rem + #{v.$horizon-ordinateur}); }
 

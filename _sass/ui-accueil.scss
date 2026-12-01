@@ -49,11 +49,14 @@ main.accueil {
     inset: 0;
     pointer-events: none;
     background:
-      radial-gradient(circle at 14% 14%, var(--fort) 0 1.2px, transparent 1.7px),
-      radial-gradient(circle at 40% 11%, var(--fort) 0 0.9px, transparent 1.4px),
-      radial-gradient(circle at 56% 22%, var(--fort) 0 1.5px, transparent 2px),
-      radial-gradient(circle at 7% 31%, var(--texte) 0 1px, transparent 1.5px);
+      radial-gradient(circle at 40% 11%, var(--fort) 0 0.9px, transparent 1.4px);
   }
+
+  // Celles qui scintillent (.scintille, _sass/ui-critical.scss).
+  .scintille-1 { --x: 14%; --y: 14%; --d: 2.9px; }
+  .scintille-2 { --x: 56%; --y: 22%; --d: 3.5px; }
+  .scintille-3 { --x: 7%; --y: 31%; --d: 2.5px; --c: var(--texte); }
+  .scintille-4 { display: none; }
 }
 
 .accueil-mantra {
@@ -357,14 +360,15 @@ main.accueil section.oracle {
     &::after {
       background:
         radial-gradient(circle at 4% 30%, var(--fort) 0 1.6px, transparent 2.2px),
-        radial-gradient(circle at 31% 27%, var(--fort) 0 1.1px, transparent 1.7px),
         radial-gradient(circle at 52% 25%, var(--texte) 0 1.4px, transparent 2px),
-        radial-gradient(circle at 68% 29%, var(--fort) 0 2px, transparent 2.6px),
-        radial-gradient(circle at 3% 62%, var(--texte) 0 1.3px, transparent 1.9px),
         radial-gradient(circle at 5.5% 88%, var(--fort) 0 1px, transparent 1.6px),
-        radial-gradient(circle at 66% 56%, var(--fort) 0 1.2px, transparent 1.8px),
         radial-gradient(circle at 70% 91%, var(--texte) 0 1.5px, transparent 2.1px);
     }
+
+    .scintille-1 { --x: 31%; --y: 27%; --d: 2.7px; }
+    .scintille-2 { --x: 68%; --y: 29%; --d: 4.5px; }
+    .scintille-3 { --x: 3%; --y: 62%; --d: 3.1px; --c: var(--texte); }
+    .scintille-4 { --x: 66%; --y: 56%; --d: 2.9px; display: block; }
   }
 
   .accueil-mantra {
