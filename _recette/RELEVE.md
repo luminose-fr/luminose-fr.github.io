@@ -33,8 +33,7 @@ locale interceptée avant de partir et notée, dès le premier chargement.
 | `assets.calendly.com`, `calendly.com` | script, feuille, cadre | sur presque toutes les pages ; la fenêtre de rendez-vous | **service** — bloqué |
 | `payment.stancer.com` | navigation | `payer-seance` : l'adresse vient de la réponse de Make | **service** — bloqué (Make l'est) |
 | `js.stripe.com` | script | cité par le code de paiement | **service** — bloqué |
-| `sibforms.com`, `*.sibforms.com` (Brevo) | script ; envoi de formulaire | la lettre d'information (68 pages) | **service** — bloqué |
-| `www.google.com` | script | reCAPTCHA du formulaire Brevo | **service** — bloqué |
+| `api-recette.luminose.fr` | fetch | la lettre d'information (`POST /v1/newsletter`), depuis le 01/12/2026 : plus de formulaire Brevo ni de reCAPTCHA | **interne** — `connect-src`, l'API de gestion de recette |
 | `www.googletagmanager.com` | script | 80 pages | **service** — bloqué |
 | `api-eu.mixpanel.com`, `cdn.mxpnl.com` | xhr, script | 71 pages | **service** — bloqué |
 | `fast.fonts.net` | feuille | le comptage de licence de Fonts.com (les polices sont servies par le site) | **service** — bloqué |

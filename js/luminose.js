@@ -83,7 +83,6 @@ var App = {
         rh: {
           stripe_public: "pk_test_jaaVMCX9nPpVoDs4KdUHKOZH00zzHDOBPo", // TEST
         },
-        recaptcha: "6LdU--4tAAAAAHDEXbOhexyFtjzmP0XXI0UxYZya", // clé de site, publique
         mixpanel: "fa35e86c7f3557240400dea308a4d821", // jeton du projet (UE), public par nature
       },
       urls: {
@@ -151,7 +150,7 @@ var App = {
     this.setupPayerSeance();
     this.setupPaiementConfirme();
     this.setupParcoursDecouverte();
-    this.setupRecaptcha();
+    this.setupNewsletter();
     this.respiration.run();
   },
 
@@ -1713,24 +1712,42 @@ var App = {
     });
   },
 
-  // reCAPTCHA protège le formulaire de la lettre d'information (Brevo). Il se charge une
-  // seule fois, au premier geste dans ce formulaire, plutôt que sur chaque page. Le script
-  // de Brevo s'en sert à l'envoi (grecaptcha.ready puis execute).
-  setupRecaptcha: function() {
-    var formulaire = document.getElementById('sib-form');
-    if (formulaire === null || this._config.environment !== 'production') return;
+  // La lettre d'information : l'adresse part à l'API de gestion (POST /v1/newsletter),
+  // qui la remet à Brevo. Réponses : { ok: true }, un refus { ok: false, motif } en 200,
+  // ou une panne (5xx) — tout ce qui n'est pas { ok: true } se dit par le même message.
+  setupNewsletter: function() {
+    var formulaire = document.getElementById('newsletter-form');
+    if (formulaire === null) return;
+    var champ = formulaire.querySelector('input[name=email]');
+    var piege = formulaire.querySelector('input[name=site_web]');
+    var bouton = formulaire.querySelector('button[type=submit]');
+    var succes = document.getElementById('newsletter-succes');
+    var erreur = document.getElementById('newsletter-erreur');
 
-    var cle = this._config.keys.recaptcha;
-    var charger = function() {
-      formulaire.removeEventListener('focusin', charger);
-      formulaire.removeEventListener('pointerdown', charger);
-      var script = document.createElement('script');
-      script.src = 'https://www.google.com/recaptcha/api.js?render=' + encodeURIComponent(cle) + '&hl=fr';
-      script.async = true;
-      document.head.appendChild(script);
-    };
-    formulaire.addEventListener('focusin', charger);
-    formulaire.addEventListener('pointerdown', charger);
+    formulaire.addEventListener('submit', function(e) {
+      e.preventDefault();
+      erreur.classList.add('is-hidden');
+      if (!champ.checkValidity()) { champ.reportValidity(); return; }
+      bouton.disabled = true;
+      bouton.classList.add('is-loading');
+      fetch(formulaire.dataset.api + '/v1/newsletter', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: champ.value.trim(), site_web: piege.value })
+      })
+        .then(function(r) { return r.ok ? r.json() : { ok: false }; })
+        .catch(function() { return { ok: false }; })
+        .then(function(reponse) {
+          bouton.disabled = false;
+          bouton.classList.remove('is-loading');
+          if (reponse && reponse.ok === true) {
+            formulaire.classList.add('is-hidden');
+            succes.classList.remove('is-hidden');
+          } else {
+            erreur.classList.remove('is-hidden');
+          }
+        });
+    });
   },
 
   _setCookie: function(cname, cvalue, exdays) {

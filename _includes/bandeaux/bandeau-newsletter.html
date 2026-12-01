@@ -8,48 +8,37 @@
             <p>Recevez les actualités de Luminose par e-mail (publication d'un article, d'informations sur des stages ou des formations).</p>
           </div>
 
-  <div id="sib-form-container" class="sib-form-container">
-    <div id="error-message" class="sib-form-message-panel is-hidden">
-      <div class="sib-form-message-panel__text sib-form-message-panel__text--center">
-        <svg class="sib-icon sib-notification__icon"></svg>
-        <span class="sib-form-message-panel__inner-text">Nous n'avons pas pu confirmer votre inscription.</span>
-      </div>
+  {% comment %}
+    L'inscription passe par l'API de gestion (POST /v1/newsletter), qui la remet à
+    Brevo : plus de formulaire Brevo ni de reCAPTCHA. La limite de fréquence de
+    l'API et le champ piège (site_web) en tiennent lieu. Voir setupNewsletter dans
+    js/luminose.js.
+  {% endcomment %}
+  <div class="newsletter-formulaire">
+    <div id="newsletter-erreur" class="newsletter-message is-hidden" role="alert">
+      <span>Nous n'avons pas pu enregistrer votre inscription. Réessayez dans un instant.</span>
     </div>
-    <div></div>
-    <div id="success-message" class="sib-form-message-panel is-hidden" >
-      <div class="sib-form-message-panel__text sib-form-message-panel__text--center">
-        <svg class="sib-icon sib-notification__icon"></svg>
-        <span class="sib-form-message-panel__inner-text">Votre inscription est confirmée.</span>
-      </div>
+    <div id="newsletter-succes" class="newsletter-message is-hidden" role="status">
+      <span>Votre inscription est confirmée.</span>
     </div>
 
-    <div id="sib-container" class="sib-container--large sib-container--vertical">
-      <form id="sib-form" method="POST" action="https://5bb7bc3f.sibforms.com/serve/MUIFAMsutaT-NhgcPgkbKH8Llx_FbukGFCYYyXDBG2x-DnJ4stzKMRiwTRLP54gAzs_GDxQOPwDa0hJCfgFp8wCwCghL2bFS4rckRA_Of3JXT03Uh2zkxsAEKt02t16cKSTuIhvd63ns3Xmhd112pxhz3KhCYtlc4l8e95vEVTIjcx1_XwFKMc3RTcm-PBkXkJWlxZgrmChbDCzG" data-type="subscription">
-        
-        <input type="hidden" id="ABONNE_VIA_SITE_WEB" name="ABONNE_VIA_SITE_WEB" value="1" />
-        <input type="hidden" id="OPT_IN" name="OPT_IN" value="1" />
-        <div class="g-recaptcha-v3" data-sitekey="6LdU--4tAAAAAHDEXbOhexyFtjzmP0XXI0UxYZya" style="display: none"></div>
-
-        <div class="field has-addons">
-          <div class="control is-expanded">
-            <input class="input is-purple-bordered" type="email" id="EMAIL" name="EMAIL" autocomplete="off" placeholder="Adresse e-mail" data-required="true" required />
-          </div>
-          <div class="control">
-            <button type="submit" data-track="bt_inscription_newsletter" class="button is-white is-purple-bordered sib-form-block__button sib-form-block__button-with-loader" form="sib-form"><svg class="is-hidden icon clickable__icon progress-indicator__icon sib-hide-loader-icon"></svg>S’inscrire à la newsletter</button>
-          </div>
+    <form id="newsletter-form" method="post" action="" data-api="{{ site.api_origine | default: "https://api.luminose.fr" }}" novalidate>
+      <div class="field has-addons">
+        <div class="control is-expanded">
+          <input class="input is-purple-bordered" type="email" id="EMAIL" name="email" autocomplete="email" placeholder="Adresse e-mail" required />
         </div>
+        <div class="control">
+          <button type="submit" data-track="bt_inscription_newsletter" class="button is-white is-purple-bordered">S’inscrire à la newsletter</button>
+        </div>
+      </div>
 
-        <label class="entry__error entry__error--primary" ></label>
-
-        <input type="text" name="email_address_check" value="" class="is-hidden">
-        <input type="hidden" name="locale" value="fr">
-      </form>
-    </div>
+      {% comment %} Le champ piège : invisible, une personne ne le remplit pas. {% endcomment %}
+      <input type="text" name="site_web" value="" class="is-hidden" tabindex="-1" autocomplete="off" aria-hidden="true">
+    </form>
   </div>
 
           <div class="block">
             <p><small>Quelques envois dans l'année et vous pouvez vous désinscrire à tout moment.</small></p>
-            <p><small>Ce site est protégé par reCAPTCHA : les <a href="https://policies.google.com/privacy?hl=fr" target="_blank">règles de confidentialité</a> et les <a href="https://policies.google.com/terms?hl=fr" target="_blank">conditions d'utilisation</a> de Google s'appliquent.</small></p>
           </div>
         </div>
         <div class="column">
