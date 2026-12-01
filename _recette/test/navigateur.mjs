@@ -116,13 +116,22 @@ for (const chemin of pages) {
   // ou droit vers la réservation de l'échange. Chaque pas quitte la page : l'adresse et
   // l'écran affiché se vérifient, puis la page est rechargée avant le geste suivant.
   geste = 'rendez-vous';
+  // La fenêtre des cookies couvre la page : « Refuser » d'abord, sans quoi aucun clic
+  // n'arrive au bouton (et rien n'était vérifié).
+  await p.locator('#md-cookies.is-active #bt-cookies-reject').click({ timeout: 1500 }).catch(() => {});
   const revenir = async () => {
     if (p.url() !== origine + chemin) await p.goto(origine + chemin, { waitUntil: 'load' }).catch(() => {});
+    await p.locator('#md-cookies.is-active #bt-cookies-reject').click({ timeout: 1500 }).catch(() => {});
   };
   const suivre = async (lien, attendus) => {
     const href = await lien.getAttribute('href').catch(() => null);
-    await Promise.all([p.waitForLoadState('load').catch(() => {}), lien.click({ timeout: 1500 }).catch(() => {})]);
-    await p.waitForTimeout(200);
+    const avant = p.url();
+    // Au milieu de l'écran : la barre de navigation collée en haut ne le couvre pas.
+    await lien.evaluate((e) => e.scrollIntoView({ block: 'center' })).catch(() => {});
+    await lien.click({ timeout: 1500 }).catch(() => {});
+    // L'adresse change (une autre page, ou un autre écran de l'aiguillage), puis la page est là.
+    await p.waitForURL((u) => u.href !== avant, { timeout: 5000 }).catch(() => {});
+    await p.waitForLoadState('load').catch(() => {});
     const arrivee = new URL(p.url());
     if (!attendus.includes(arrivee.pathname + arrivee.hash)) echecs.push(`${chemin} (${geste}) : ${href} mène à ${arrivee.pathname}${arrivee.hash}`);
     return arrivee;
@@ -139,7 +148,7 @@ for (const chemin of pages) {
       await suivre(p.locator(`a[href="${porte}"]:visible`).first(), [`/rendez-vous.html${porte}`]);
       const visibles = await p.evaluate(() => [...document.querySelectorAll('.res-aiguillage > section')].filter((s) => s.offsetParent).map((s) => s.previousElementSibling?.id));
       if (visibles.length !== 1 || visibles[0] !== ancre) echecs.push(`${chemin} (${geste}) : ${porte} montre ${visibles.join(', ') || 'aucun écran'}`);
-      const voies = await p.locator('.res-aiguillage > section:visible a[href$=".html"]').evaluateAll((l) => l.map((a) => a.getAttribute('href')));
+      const voies = await p.locator('.res-aiguillage > section:visible a[href$=".html"]').evaluateAll((l) => l.filter((a) => a.offsetParent && !a.closest('details:not([open])')).map((a) => a.getAttribute('href')));
       for (const href of voies) {
         await suivre(p.locator(`.res-aiguillage > section:visible a[href="${href}"]`).first(), [new URL(href, origine).pathname]);
         await p.goBack({ waitUntil: 'load' }).catch(() => {});

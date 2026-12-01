@@ -504,10 +504,10 @@ body.accueil header.entete-ordinateur {
 }
 
 // Une image en tête de page passe au-dessus de l'horizon, entière.
-.avec-banniere + .clairiere .section.article .content > .banner-image-container:first-child,
-.avec-banniere + .clairiere .section.article .content > p:first-child,
-.avec-banniere + .clairiere .section.article .content > figure:first-child,
-.avec-banniere + .clairiere .section.article .content > .summary-container:first-child {
+.avec-banniere + .clairiere .section.article > .container > .content > .banner-image-container:first-child,
+.avec-banniere + .clairiere .section.article > .container > .content > p:first-child,
+.avec-banniere + .clairiere .section.article > .container > .content > figure:first-child,
+.avec-banniere + .clairiere .section.article > .container > .content > .summary-container:first-child {
   position: relative;
   z-index: 2;
   margin-top: -4.75rem;
@@ -576,10 +576,10 @@ body.accueil header.entete-ordinateur {
     gap: 1.5rem;
   }
 
-  .avec-banniere + .clairiere .section.article .content > .banner-image-container:first-child,
-  .avec-banniere + .clairiere .section.article .content > p:first-child,
-  .avec-banniere + .clairiere .section.article .content > figure:first-child,
-  .avec-banniere + .clairiere .section.article .content > .summary-container:first-child {
+  .avec-banniere + .clairiere .section.article > .container > .content > .banner-image-container:first-child,
+  .avec-banniere + .clairiere .section.article > .container > .content > p:first-child,
+  .avec-banniere + .clairiere .section.article > .container > .content > figure:first-child,
+  .avec-banniere + .clairiere .section.article > .container > .content > .summary-container:first-child {
     margin-top: -11rem;
   }
 }

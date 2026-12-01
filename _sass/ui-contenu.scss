@@ -343,8 +343,8 @@ section.article div.highlight:not(.cell) {
 
 // Sur ordinateur, l'image d'en-tête d'une page est au format 2,3:1.
 @media screen and (min-width: $tablette) {
-  .clairiere .section.article:first-child .content > .banner-image-container:first-child img,
-  .clairiere .section.article:first-child .content > p:first-child > picture img { aspect-ratio: 2.3 / 1; }
+  .clairiere .section.article:first-child > .container > .content > .banner-image-container:first-child img,
+  .clairiere .section.article:first-child > .container > .content > p:first-child > picture img { aspect-ratio: 2.3 / 1; }
 }
 
 // Les liens de partage : des boutons contour, au plus simple.
@@ -461,6 +461,10 @@ section.article div.highlight:not(.cell) {
     .button { min-height: 44px; margin-top: 1rem; }
   }
 }
+
+// Une image dans un lien ou une colonne : son cadre <picture> prend la largeur, pas plus.
+.right-column picture,
+.bas picture { display: block; }
 
 // Sur téléphone, la colonne de droite ne garde que l'Oracle, en carte après le
 // contenu ; l'auteur est dans le bas de page.

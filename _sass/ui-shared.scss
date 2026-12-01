@@ -209,6 +209,18 @@ label.label { color: var(--fort); font-family: v.$family-medium; font-weight: 40
 .is-checkradio.is-danger[type=checkbox] + label::before,
 .is-checkradio.is-danger[type=radio] + label::before { border: 2px solid var(--alerte); }
 
+// L'auteur d'un article (bandeau-auteur) : une carte.
+.box {
+  margin-top: 2rem;
+  padding: 1.25rem;
+  @include carte(24px);
+  color: var(--texte);
+
+  .image.is-64x64 img { border-radius: 50%; background: #FFFFFF; }
+  .content p { margin-top: 0.5rem; }
+  .content p:first-child { margin-top: 0; }
+}
+
 // ============================================
 // Les cartes cliquables : un chevron à droite
 // ============================================

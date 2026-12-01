@@ -393,7 +393,7 @@ body:has(.res-parcours-traits) { overflow-x: clip; }
 
   &::before {
     @include fleche-du-site;
-    rotate: 180deg;
+    transform: rotate(180deg);
     position: absolute;
     display: flex;
     align-items: center;
@@ -450,7 +450,7 @@ body:has(.res-parcours-traits) { overflow-x: clip; }
   padding: 0;
 
   &::before { @include fleche-du-site; }
-  &.res-cal-fleche-avant::before { rotate: 180deg; }
+  &.res-cal-fleche-avant::before { transform: rotate(180deg); }
 }
 
 // Sept colonnes, du lundi au dimanche.
@@ -687,15 +687,16 @@ button.res-cal-jour {
     height: 0.4375rem;
     border: solid currentColor;
     border-width: 0 0 1.5px 1.5px;
-    rotate: 45deg;
-    transition: translate 0.16s var(--aig-courbe);
+    // transform plutôt que les propriétés rotate et translate : Chrome 102 ne les a pas.
+    transform: rotate(45deg);
+    transition: transform 0.16s var(--aig-courbe);
   }
 
   &:hover,
   &:active { color: var(--res-titre); }
 
   &:hover::before,
-  &:active::before { translate: -3px 0; }
+  &:active::before { transform: translateX(-3px) rotate(45deg); }
 }
 
 // Le chevron d'un choix : un trait fin, sans pastille.
@@ -706,7 +707,7 @@ button.res-cal-jour {
   width: 1.5rem;
   height: 1.5rem;
   color: var(--res-accent);
-  transition: translate 0.16s var(--aig-courbe);
+  transition: transform 0.16s var(--aig-courbe);
 
   &::before {
     content: "";
@@ -714,14 +715,10 @@ button.res-cal-jour {
     height: 0.5rem;
     border: solid currentColor;
     border-width: 1.5px 1.5px 0 0;
-    rotate: 45deg;
-    translate: -2px 0;
+    transform: translateX(-2px) rotate(45deg);
   }
 
-  &.vers-le-bas::before {
-    rotate: 135deg;
-    translate: 0 -2px;
-  }
+  &.vers-le-bas::before { transform: translateY(-2px) rotate(135deg); }
 }
 
 // --- Les deux portes du premier écran : des cartes, le nom en Abril, un chevron ---
@@ -743,11 +740,11 @@ button.res-cal-jour {
   background-color: var(--surface);
   box-shadow: var(--ombre);
   text-decoration: none;
-  transition: box-shadow 0.2s, translate 0.08s var(--aig-courbe);
+  transition: box-shadow 0.2s, transform 0.08s var(--aig-courbe);
 
   &:hover { box-shadow: var(--ombre), inset 0 0 0 1px var(--trait-bouton); }
-  &:hover .res-chevron { translate: 3px 0; }
-  &:active { translate: 0 1px; }
+  &:hover .res-chevron { transform: translateX(3px); }
+  &:active { transform: translateY(1px); }
 }
 
 .res-porte {
@@ -890,10 +887,10 @@ button.res-cal-jour {
 
     &::-webkit-details-marker { display: none; }
 
-    .res-chevron { transition: rotate 0.16s var(--aig-courbe); }
+    .res-chevron { transition: transform 0.16s var(--aig-courbe); }
   }
 
-  &[open] > summary .res-chevron { rotate: 180deg; }
+  &[open] > summary .res-chevron { transform: rotate(180deg); }
 
   > p { padding-bottom: 0.75rem; }
 
@@ -918,7 +915,7 @@ button.res-cal-jour {
   .res-parent::before { transition: none; }
 
   .res-porte:active,
-  .res-voie:active { translate: none; }
+  .res-voie:active { transform: none; }
 }
 
 @include mixins.tablet {
@@ -1192,7 +1189,6 @@ $ciel-plein: linear-gradient(var(--ciel-haut), var(--ciel-haut)) fill 0 / 0 / 0 
       background: none;
       font-size: 0;
       transform: rotate(45deg);
-      rotate: none;
     }
   }
 
