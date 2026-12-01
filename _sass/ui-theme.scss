@@ -38,6 +38,10 @@
   --encart: #{v.$clair-encart};
   --etiquette: #{v.$clair-etiquette};
   --jour-libre: #{v.$clair-jour-libre};
+  // Le calendrier (recette du 01/12/2026) : le cercle d'un jour libre et le chiffre d'un
+  // jour sans créneau, chacun à 3:1 au moins sur la carte.
+  --jour-libre-trait: rgba(42, 24, 69, 0.5);
+  --jour-pris: rgba(84, 64, 122, 0.6);
   --categorie: #{v.$clair-categorie};
   --alerte: #{v.$clair-alerte};
   --sur-fort: #FFFFFF;
@@ -83,6 +87,8 @@
   --encart: #{v.$sombre-encart};
   --etiquette: #{v.$sombre-etiquette};
   --jour-libre: #{v.$sombre-jour-libre};
+  --jour-libre-trait: rgba(251, 239, 227, 0.4);
+  --jour-pris: rgba(195, 171, 224, 0.55);
   --categorie: #{v.$sombre-categorie};
   --alerte: #{v.$sombre-alerte};
   --sur-fort: #{v.$sombre-fond};

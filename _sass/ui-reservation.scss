@@ -1221,15 +1221,28 @@ $ciel-plein: linear-gradient(var(--ciel-haut), var(--ciel-haut)) fill 0 / 0 / 0 
 
   .button.res-cal-fleche { width: 44px; min-height: 44px; padding: 0; }
 
+  // La flèche désactivée (le mois en cours, au plus tôt) : ni fond ni cercle, le
+  // chevron à 30 % — elle ne doit pas attirer l'œil plus que la flèche active.
+  .button.res-cal-fleche[disabled],
+  .button.res-cal-fleche:disabled {
+    background: transparent;
+    box-shadow: none;
+    opacity: 1;
+
+    &::before { opacity: 0.3; }
+  }
+
   .res-cal-semaine { color: var(--texte); }
 
   .res-cal-jour { color: var(--fort); }
 
-  span.res-cal-jour { color: var(--texte); opacity: 0.5; }
+  // Un jour sans créneau : le chiffre seul, atténué mais lisible (3:1 sur la carte).
+  span.res-cal-jour { color: var(--jour-pris); opacity: 1; }
 
+  // Un jour libre : un fond teinté, un cercle (3:1 sur la carte), le chiffre en Medium.
   button.res-cal-jour {
     background-color: var(--jour-libre);
-    box-shadow: inset 0 0 0 1px var(--trait-bouton);
+    box-shadow: inset 0 0 0 1px var(--jour-libre-trait);
     font-family: v.$family-medium;
     font-weight: 400;
 
