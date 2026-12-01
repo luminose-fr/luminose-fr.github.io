@@ -971,12 +971,9 @@ body:has(.confirmation-parcours) {
     padding-right: 0;
 
     i.icon {
-      display: block;
-      width: 1.15em;
-      height: 1.15em;
-      margin-bottom: 0.375rem;
-      font-size: 1.15em;
-      color: var(--fort);
+      @include v.coche-disque(40px);
+
+      @media screen and (min-width: 769px) { @include v.coche-disque(48px); }
     }
   }
 

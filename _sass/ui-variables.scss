@@ -1,3 +1,4 @@
+@use "sass:math";
 // Les constantes de l'interface (Sass). Les couleurs que les règles emploient sont des
 // propriétés CSS, définies une fois par thème dans _sass/ui-theme.scss : les règles ne
 // connaissent que ces propriétés. Ces constantes ne servent qu'à les écrire, et à régler
@@ -70,3 +71,29 @@ $family-serif: 'Abril Display W05 Italic', serif;
 $horizon-telephone: 56px;
 $horizon-ordinateur: 84px;
 $etoile: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
+
+// La coche des confirmations (Florent, 01/12/2026) : un disque ivoire, la coche
+// dessinée dedans, du violet du ciel ; posée au-dessus du titre, comme les disques
+// numérotés de « La suite ». Remplace le pictogramme de la police (un cercle au trait).
+@mixin coche-disque($taille: 48px) {
+  position: relative;
+  display: block;
+  width: $taille;
+  height: $taille;
+  margin-bottom: 1.25rem;
+  border-radius: 50%;
+  background-color: $ivoire;
+  font-size: 0;
+
+  &::before {
+    content: "";
+    position: absolute;
+    top: 46%;
+    left: 50%;
+    width: math.round($taille * 0.22);
+    height: math.round($taille * 0.42);
+    border: solid var(--ciel-haut);
+    border-width: 0 3px 3px 0;
+    transform: translate(-50%, -50%) rotate(45deg);
+  }
+}

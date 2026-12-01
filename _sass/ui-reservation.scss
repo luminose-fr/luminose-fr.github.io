@@ -183,14 +183,7 @@ body:has(.res-parcours-traits) { overflow-x: clip; }
 .res-page h1.res-titre-coche {
   display: block;
 
-  i.icon {
-    display: block;
-    width: 1.15em;
-    height: 1.15em;
-    margin-bottom: 0.375rem;
-    font-size: 1.15em;
-    color: var(--fort);
-  }
+  i.icon { @include v.coche-disque(40px); }
 
   > span { display: block; }
 }
@@ -1086,7 +1079,6 @@ $ciel-plein: linear-gradient(var(--ciel-haut), var(--ciel-haut)) fill 0 / 0 / 0 
   }
 
   // Un titre qui annonce une réussite : la coche, sur le ciel.
-  h1.res-titre-coche i.icon { color: #{v.$ivoire}; }
 
   .res-intro { color: var(--texte); }
 
