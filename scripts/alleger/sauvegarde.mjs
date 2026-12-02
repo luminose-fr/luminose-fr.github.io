@@ -73,4 +73,8 @@ export const SANS_USAGE = [
   // Le tableau de l'ancien questionnaire de santé (_includes/formulaires/respiration-holotropique/),
   // qu'aucune page n'inclut plus, comme 'no-wrap'.
   'grille-sante',
+  // Les anciennes pages de paiement (Stripe, et la fenêtre d'erreur de payer-seance.html),
+  // remplacées le 02/12/2026 par le paiement Stancer de js/paiement.js.
+  'payer-seance-form', 'coupon-container', 'titre', 'ps-seance-email', 'field-body', 'is-horizontal',
+  'modal-card', 'modal-card-head', 'modal-card-title', 'modal-card-body', 'modal-close', 'is-info',
 ];
