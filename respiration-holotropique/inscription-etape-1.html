@@ -32,7 +32,7 @@ balises: false
     </div>
   </div>
 </section>
-{% if journees_site.size > 0 %}<script defer src="{{ site.baseurl }}/js/reservation.js"></script>
+{% if journees_site.size > 0 %}{% include reservation/scripts.html %}
 <script>
   // Le questionnaire envoyé, le paiement (js/paiement.js) reprend la journée et l'identité.
   var formulaire = document.querySelector('[data-questionnaire]');

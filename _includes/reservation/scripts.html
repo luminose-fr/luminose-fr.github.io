@@ -1,0 +1,13 @@
+{% comment %}
+  Les scripts des parcours : écrits ici seulement, chaque page l'appelle.
+  js/reservation.js est le moteur d'écrans (rendez-vous, questionnaire, inscription) ;
+  js/reservation-rdv.js y ajoute le calendrier et se charge avant lui.
+
+  Paramètre :
+  - calendrier : « oui » sur une page qui prend un rendez-vous (_includes/reservation/rendez-vous.html).
+
+  Le suffixe ?v= change à chaque build, comme pour luminose.js (_includes/scripts.html) :
+  une correction publiée atteint tout de suite un visiteur qui a déjà ouvert la page.
+{% endcomment %}
+{% if include.calendrier == "oui" %}<script defer src="{{ site.baseurl }}/js/reservation-rdv.js?v={{ site.time | date: "%s" }}"></script>
+{% endif %}<script defer src="{{ site.baseurl }}/js/reservation.js?v={{ site.time | date: "%s" }}"></script>
