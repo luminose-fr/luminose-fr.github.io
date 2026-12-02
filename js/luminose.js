@@ -80,14 +80,6 @@ var App = {
         mixpanel: "fa35e86c7f3557240400dea308a4d821", // jeton du projet (UE), public par nature
       },
       urls: {
-        calendly: {
-          rencontre:      'https://calendly.com/luminose/rencontre?hide_gdpr_banner=1&hide_event_type_details=1&primary_color=6163a5',
-          adulte:         'https://calendly.com/luminose/seance-adulte?hide_gdpr_banner=1&hide_event_type_details=1&primary_color=6163a5',
-          adultevisio:    'https://calendly.com/luminose/seance-adulte-distance?hide_gdpr_banner=1&hide_event_type_details=1&primary_color=6163a5',
-          enfant:         'https://calendly.com/luminose/seance-enfant?hide_gdpr_banner=1&hide_event_type_details=1&primary_color=6163a5',
-          respiration:    'https://calendly.com/luminose/seance-respiration-holotropique?hide_gdpr_banner=1&hide_event_type_details=1&primary_color=6163a5',
-          rencontre_breathwork: 'https://calendly.com/luminose/rencontre-breathwork?hide_gdpr_banner=1&hide_event_type_details=1&primary_color=6163a5',
-        },
         rh: {
           formulaire_paiment: window.location.origin + "/respiration-holotropique/inscription-etape-2.html",
           confirmation_paiment: window.location.origin + "/respiration-holotropique/inscription-etape-3.html",
@@ -125,7 +117,6 @@ var App = {
     this.setupFormPrefill();
     this.setupFormValidation();
     this.setupPaiementConfirme();
-    this.setupParcoursDecouverte();
     this.setupNewsletter();
     this.respiration.run();
   },
@@ -274,14 +265,8 @@ var App = {
     try { this._mesure.bibliotheque.register(proprietes); } catch (e) { /* idem */ }
   },
 
-  // Les événements mesurés en plus des pages vues.
-  _typeRdv: null, // la clé de urls.calendly du calendrier ouvert (rencontre, adulte…)
-  _EVENEMENTS_CALENDLY: {
-    'calendly.event_type_viewed': 'Calendly - calendrier affiché',
-    'calendly.date_and_time_selected': 'Calendly - créneau choisi',
-    'calendly.event_scheduled': 'Calendly - rendez-vous pris'
-  },
-
+  // Les événements mesurés en plus des pages vues. Les étapes des parcours de réservation
+  // (js/reservation.js, js/reservation-rdv.js) passent aussi par _mesurer.
   setupEvenementsMesure: function() {
     // « Clic CTA » : un seul écouteur, en phase de capture, pour tous les boutons data-track,
     // y compris ceux des plugins Jekyll et ceux ajoutés par le JavaScript.
@@ -293,24 +278,6 @@ var App = {
       if (cta === 'bt_prise_rdv_deja_client') this._retenirMesure({ deja_client: true });
       this._mesurer('Clic CTA', { cta: cta });
     }, true);
-
-    // Les étapes du calendrier Calendly. Jamais e.data.payload : il contient les adresses
-    // de l'invité et du rendez-vous. Après la prise de rendez-vous, la page change :
-    // l'événement attend dans la file de Mixpanel et part de la page suivante.
-    // Calendly envoie calendly.event_type_viewed deux fois au même instant : un même
-    // message reçu deux fois en moins d'une seconde ne compte qu'une fois.
-    var derniers = {};
-    window.addEventListener('message', (e) => {
-      if (e.origin !== 'https://calendly.com' || !e.data || typeof e.data.event !== 'string') return;
-      if (!Object.prototype.hasOwnProperty.call(this._EVENEMENTS_CALENDLY, e.data.event)) return;
-      var maintenant = Date.now();
-      if (derniers[e.data.event] && maintenant - derniers[e.data.event] < 1000) return;
-      derniers[e.data.event] = maintenant;
-      var nom = this._EVENEMENTS_CALENDLY[e.data.event];
-      var proprietes = {};
-      if (this._typeRdv) proprietes.type_rdv = this._typeRdv;
-      this._mesurer(nom, proprietes);
-    });
   },
 
   // Page /cookies.html : s'opposer à la mesure, ou la rétablir. Le bouton reste désactivé
@@ -614,7 +581,7 @@ var App = {
   // --- Le clic d'annonce (Google Ads) ---
   // Avec l'accord du visiteur seulement, l'identifiant du clic (gclid, ou wbraid et gbraid
   // sur iPhone) est rangé dans le stockage local, 90 jours au plus, avec les utm_* de la
-  // même adresse. Calendly le reçoit au format « type:identifiant » (_getUtmParams), puis
+  // même adresse. Il part avec la réservation (provenanceReservation), et gestion le remet à
   // Make, qui le transmet à Google. Sans accord, rien n'est rangé, et le script de tête
   // efface ce qui l'était (luminoseEffacerTraceursPublicitaires, _includes/head.html).
   _CLE_CLIC_ANNONCE: 'luminose_clic_annonce',
@@ -652,7 +619,7 @@ var App = {
     } catch (e) { /* sans stockage, le clic n'est simplement pas retenu */ }
   },
 
-  // Le clic retenu, { type, id, utm_* }, ou null.
+  // Le clic retenu, { type, id, date, utm_* }, ou null. date : l'instant du clic, en millisecondes.
   _clicAnnonce: function() {
     try {
       if (this._getCookie(this._COOKIE_CONSENTEMENT) !== 'accepte') return null;
@@ -663,7 +630,7 @@ var App = {
         var lisible = clic !== null && typeof clic === 'object' && this._TYPES_CLIC_ANNONCE.indexOf(clic.type) >= 0 &&
           this._identifiantClicValable(clic.id) && typeof clic.date === 'number';
         if (lisible && Date.now() - clic.date <= this._DUREE_CLIC_ANNONCE * 24 * 60 * 60 * 1000) {
-          return { type: clic.type, id: clic.id, utm_source: clic.utm_source || '', utm_medium: clic.utm_medium || '',
+          return { type: clic.type, id: clic.id, date: clic.date, utm_source: clic.utm_source || '', utm_medium: clic.utm_medium || '',
                    utm_campaign: clic.utm_campaign || '', utm_term: clic.utm_term || '' };
         }
         localStorage.removeItem(this._CLE_CLIC_ANNONCE); // plus de 90 jours, ou illisible
@@ -672,9 +639,63 @@ var App = {
       // Repli, surtout pour les visiteurs qui ont accepté avant ce module : le cookie _gcl_aw
       // de la balise Google, « GCL.<horodatage>.<gclid> ». Pas de repli sur _gcl_gb : on ne
       // sait pas s'il porte un gbraid ou un wbraid, et Google refuserait le mauvais type.
-      var id = this._getCookie('_gcl_aw').split('.').slice(2).join('.');
-      return this._identifiantClicValable(id) ? { type: 'gclid', id: id } : null;
+      var morceaux = this._getCookie('_gcl_aw').split('.');
+      var id = morceaux.slice(2).join('.');
+      var secondes = Number(morceaux[1]);
+      return this._identifiantClicValable(id) ? { type: 'gclid', id: id, date: secondes > 0 ? secondes * 1000 : Date.now() } : null;
     } catch (e) { return null; }
+  },
+
+  // Ce que la réservation transmet à gestion du clic d'annonce (contrat /v1, provenance) :
+  // { clic: { type, id, date }, utm: { utm_source… } }, ou null. Avec l'accord du visiteur
+  // seulement (_clicAnnonce) ; sans clic retenu, rien — pas même les utm_*. La date est
+  // celle du clic, à Paris (aaaa-mm-jj). Gestion seule décide d'en faire une conversion.
+  provenanceReservation: function() {
+    try {
+      var clic = this._clicAnnonce();
+      if (clic === null) return null;
+      var jour = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris', year: 'numeric', month: '2-digit', day: '2-digit' })
+        .format(new Date(clic.date));
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(jour)) return null;
+      var provenance = { clic: { type: clic.type, id: clic.id, date: jour } };
+      var utm = {};
+      ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term'].forEach(function(cle) {
+        if (clic[cle]) utm[cle] = String(clic[cle]).slice(0, 200);
+      });
+      if (Object.keys(utm).length) provenance.utm = utm;
+      return provenance;
+    } catch (e) { return null; }
+  },
+
+  // --- Le signal de réservation pour Tag Manager ---
+  // À la réservation réussie, la page pousse { event: 'rendez_vous_reserve', type_rdv } —
+  // rien d'autre : ni référence, ni date, ni identité. Avec l'accord du visiteur seulement :
+  // sans lui, aucune balise publicitaire n'a à le lire. Puis « partir » : dès que Tag Manager
+  // a traité l'évènement (eventCallback), ou au bout d'une seconde au plus. Tag Manager
+  // absent de la page (développement, recette, page à « balises: false », script bloqué
+  // avant d'être demandé) : on part tout de suite. Jamais la suite ne dépend de lui.
+  _ATTENTE_BALISES: 1000, // ms
+
+  signalerReservation: function(typeRdv, partir) {
+    var parti = false;
+    var une = function() {
+      if (parti) return;
+      parti = true;
+      partir();
+    };
+    try {
+      if (this._getCookie(this._COOKIE_CONSENTEMENT) !== 'accepte') return une();
+      var balises = document.querySelector('script[src*="googletagmanager.com/gtm.js"]');
+      window.dataLayer = window.dataLayer || [];
+      if (balises === null) {
+        window.dataLayer.push({ event: 'rendez_vous_reserve', type_rdv: typeRdv });
+        return une();
+      }
+      setTimeout(une, this._ATTENTE_BALISES);
+      window.dataLayer.push({ event: 'rendez_vous_reserve', type_rdv: typeRdv, eventCallback: function() { une(); } });
+    } catch (e) {
+      une();
+    }
   },
 
   getParamFromCurrentPage: function(param_name) {
@@ -1020,31 +1041,9 @@ var App = {
     }
   },
   
-  // Les paramètres utm de Calendly, à calculer au moment de l'ouvrir. Avec l'accord du
-  // visiteur, le clic d'annonce retenu (_clicAnnonce) part dans utm_content au format
-  // « type:identifiant » (gclid:…, wbraid:…, gbraid:…), avec les utm_* de la visite qui
-  // l'a apporté ; Calendly les transmet à Make, qui se sert d'utm_content et d'utm_term.
-  // Sans accord ou sans clic retenu : ni identifiant ni utm_*. Calendly recopie pourtant
-  // de lui-même les utm_* de l'adresse de la page (widget.js, getUtmParamsFromHost) ; les
-  // nôtres passent après et l'emportent, des valeurs vides les neutralisent.
-  _getUtmParams: function() {
-    var clic = this._clicAnnonce();
-    if (clic === null) return { utmContent: '', utmTerm: '', utmSource: '', utmMedium: '', utmCampaign: '' };
-    return {
-      utmContent: clic.type + ':' + clic.id,
-      utmTerm: clic.utm_term || '',
-      utmSource: clic.utm_source || '',
-      utmMedium: clic.utm_medium || '',
-      utmCampaign: clic.utm_campaign || ''
-    };
-  },
-
-  // --- Parcours de découverte du breathwork (respiration-holotropique/decouverte*.html) ---
-  // Landing → questionnaire de santé → rendez-vous (Calendly) → confirmation.
-  // Le clic d'annonce ne suit plus dans l'adresse : avec l'accord du visiteur, il est
-  // rangé dès la landing (_retenirClicAnnonce) et Calendly le reçoit à l'étape du
-  // rendez-vous (_getUtmParams). Seuls le prénom, le nom et l'e-mail passent d'une page
-  // à l'autre, par sessionStorage, jamais par l'adresse (la mesure la lit).
+  // --- Ancien questionnaire de la découverte du breathwork ---
+  // Il menait au calendrier Calendly, retiré : la découverte passe désormais par
+  // js/reservation.js. Reste l'envoi de l'ancien formulaire (setupButtonConfirmationQuestionnaireSante).
   _CLE_DECOUVERTE: 'luminose_decouverte_coordonnees',
 
   _passerAuRendezVous: function(etapeSuivante, formData) {
@@ -1060,64 +1059,6 @@ var App = {
     var suite = new URL(etapeSuivante, window.location.origin);
     suite.searchParams.set('questionnaire', 'envoye');
     window.location.href = suite.href;
-  },
-
-  setupParcoursDecouverte: function() {
-    var that = this;
-    var conteneur = document.getElementById('calendly-decouverte');
-    if (conteneur === null) return;
-
-    // Le questionnaire de santé est obligatoire avant l'entretien.
-    if (new URLSearchParams(window.location.search).get('questionnaire') !== 'envoye') {
-      conteneur.classList.add('is-hidden');
-      document.getElementById('decouverte-sans-questionnaire').classList.remove('is-hidden');
-      return;
-    }
-
-    var url = this._config.urls.calendly[conteneur.dataset.calendly];
-    this._typeRdv = conteneur.dataset.calendly; // pour la mesure des étapes du calendrier (setupEvenementsMesure)
-    var coordonnees = {};
-    try { coordonnees = JSON.parse(sessionStorage.getItem(this._CLE_DECOUVERTE) || '{}') || {}; } catch (e) { coordonnees = {}; }
-    var nomComplet = ((coordonnees.prenom || '') + ' ' + (coordonnees.nom || '')).trim();
-    var prefill = {};
-    if (nomComplet) {
-      prefill.name = nomComplet;
-      prefill.firstName = coordonnees.prenom || '';
-      prefill.lastName = coordonnees.nom || '';
-    }
-    if (coordonnees.email) prefill.email = coordonnees.email;
-    var utm = this._getUtmParams();
-
-    // widget.js de Calendly se charge en async : on l'attend jusqu'à 5 secondes.
-    var afficher = function(essais) {
-      if (window.Calendly && typeof window.Calendly.initInlineWidget === 'function') {
-        Calendly.initInlineWidget({ url: url, parentElement: conteneur, prefill: prefill, utm: utm, resize: true });
-      } else if (essais > 0) {
-        setTimeout(function() { afficher(essais - 1); }, 250);
-      } else {
-        // Repli : un lien vers la page de réservation Calendly.
-        var lien = new URL(url);
-        if (nomComplet) lien.searchParams.set('name', nomComplet);
-        if (coordonnees.email) lien.searchParams.set('email', coordonnees.email);
-        if (utm.utmContent) lien.searchParams.set('utm_content', utm.utmContent);
-        if (utm.utmTerm) lien.searchParams.set('utm_term', utm.utmTerm);
-        conteneur.style.height = 'auto';
-        conteneur.innerHTML = '<p><a class="button is-primary is-medium" data-track="bt_decouverte_breathwork_calendly_repli"></a></p>';
-        conteneur.querySelector('a').href = lien.href;
-        conteneur.querySelector('a').textContent = "Choisir le moment de l'entretien";
-      }
-    };
-    afficher(20);
-
-    // Rendez-vous pris : on le signale, puis on passe à la confirmation, si Calendly
-    // (réglé pour rediriger lui-même) ne l'a pas déjà fait.
-    window.addEventListener('message', function(e) {
-      if (e.origin !== 'https://calendly.com' || !e.data || e.data.event !== 'calendly.event_scheduled') return;
-      window.dataLayer = window.dataLayer || [];
-      window.dataLayer.push({ event: 'rendez_vous_decouverte_breathwork' });
-      try { sessionStorage.removeItem(that._CLE_DECOUVERTE); } catch (err) { /* rien à nettoyer */ }
-      setTimeout(function() { window.location.href = new URL(conteneur.dataset.etapeSuivante, window.location.origin).href; }, 1500);
-    });
   },
 
   // La lettre d'information : l'adresse part à l'API de gestion (POST /v1/newsletter),

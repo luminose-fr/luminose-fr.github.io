@@ -24,6 +24,46 @@
   }
 
   var contexte = form.dataset.contexte || 'seance';
+  var rendezVous = form.hasAttribute('data-rendez-vous');
+
+  // ——— La mesure des étapes (Mixpanel) ———
+  // Tout passe par la fonction de mesure du site (App._mesurer, js/luminose.js), qui
+  // nettoie les adresses et ne part qu'en production. Ce qui part : le parcours, le type de
+  // rendez-vous, le nom technique de l'écran, son rang, le sens ; un délai en jours ; un
+  // motif de refus. Jamais une réponse, un libellé de question, une date ou une heure, une
+  // identité, la référence rendue par l'API ni un identifiant de clic. Les maquettes ne
+  // mesurent rien.
+  var PARCOURS = { 'rendez-vous': 'rendez-vous', decouverte: 'decouverte', groupe: 'inscription', seance: 'questionnaire', journee: 'questionnaire' };
+  var parcours = form.dataset.parcours || PARCOURS[contexte] || 'questionnaire';
+  // Le type : celui du formulaire de rendez-vous, ou celui que la réservation passe au
+  // questionnaire qui la suit (?type=…).
+  var typeRdv = form.dataset.type || new URLSearchParams(location.search).get('type') || '';
+  if (!/^[a-z_]{1,40}$/.test(typeRdv)) typeRdv = '';
+  var maquette = /^maquette/.test(String((window.luminosePage || {}).section || ''));
+  // Les modes que le type impose, quand la personne n'a pas à choisir.
+  var MODES = { rencontre_breathwork: 'visio', seance_distance: 'visio', seance: 'sur_place', seance_enfant: 'sur_place', seance_breathwork: 'sur_place' };
+
+  function mesurerEtape(nom, proprietes) {
+    if (maquette) return;
+    var tout = { parcours: parcours };
+    if (typeRdv) tout.type_rdv = typeRdv;
+    Object.keys(proprietes || {}).forEach(function (cle) { tout[cle] = proprietes[cle]; });
+    function envoyer() {
+      try { if (window.App && typeof window.App._mesurer === 'function') window.App._mesurer(nom, tout); } catch (e) { /* la mesure ne gêne jamais le parcours */ }
+    }
+    // Ce script tourne avant js/luminose.js : avant son démarrage, on attend.
+    if (window.App && window.App._config && window.App._config.environment) envoyer();
+    else document.addEventListener('DOMContentLoaded', envoyer);
+  }
+
+  // Le jour, à Paris, d'un instant : « aaaa-mm-jj ».
+  function jourDeParis(instant) {
+    return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris', year: 'numeric', month: '2-digit', day: '2-digit' }).format(instant);
+  }
+  function joursEntre(de, a) {
+    var t = function (j) { return Date.UTC(+j.slice(0, 4), +j.slice(5, 7) - 1, +j.slice(8, 10)); };
+    return Math.round((t(a) - t(de)) / 86400000);
+  }
   var ecrans = tous('[data-ecran]');
   var avancement = document.querySelector('[data-avancement]');
   var annonce = form.querySelector('[data-annonce]');
@@ -440,6 +480,7 @@
       if (haut < 0) window.scrollBy({ top: haut - 12, behavior: (sansEffet || !DUREE) ? 'auto' : 'smooth' });
       mesurer();
       enregistrer();
+      mesurerEtape('Parcours — écran', { ecran: cible.dataset.ecran, rang: actifs().indexOf(cible) + 1, sens: sens >= 0 ? 'avance' : 'retour' });
       // Deux images : la première pose l'état de départ, la seconde lance la transition.
       requestAnimationFrame(function () {
         requestAnimationFrame(function () {
@@ -549,7 +590,6 @@
     // déclaré après 30 s.
     var mode = adresse.get('simuler');
     var reel = !!form.dataset.api;
-    var rendezVous = form.hasAttribute('data-rendez-vous');
     var attente = setTimeout(function () { if (lent) lent.hidden = false; }, mode === 'lent' ? 1500 : 8000);
 
     function issue(resultat) {
@@ -585,7 +625,13 @@
       envoye = true;
       clearTimeout(enregistrementPrevu);
       oublier();
-      location.href = depart.suite;
+      // Un vrai rendez-vous pris : le signal pour Tag Manager, puis la suite — au plus une
+      // seconde plus tard, qu'il ait répondu ou non (App.signalerReservation).
+      if (rendezVous && reel && !maquette && window.App && typeof window.App.signalerReservation === 'function') {
+        window.App.signalerReservation(form.dataset.type, function () { location.href = depart.suite; });
+      } else {
+        location.href = depart.suite;
+      }
     }
 
     if (!reel) {
@@ -610,6 +656,7 @@
       return r.status === 200 ? r.json() : null;
     }).then(function (reponse) {
       clearTimeout(delai);
+      mesurerLaReponse(reponse);
       if (reponse && reponse.ok === true && rendezVous) form.dataset.reference = reponse.reference;
       // Le créneau n'est plus disponible (pris entre-temps, ou sorti de la fenêtre) : un refus,
       // pas une panne — la page le dit et fait choisir une autre heure.
@@ -620,7 +667,37 @@
       issue(reponse && reponse.ok === true ? 'ok' : 'echec');
     }).catch(function () {
       clearTimeout(delai);
+      mesurerLaReponse(null);
       issue('echec');
+    });
+  }
+
+  // La réponse de l'API, mesurée : une réussite, un refus et son motif, ou une panne
+  // (« indisponible » : pas de réponse, une erreur du serveur, un refus hors de la liste).
+  function mesurerLaReponse(reponse) {
+    var reussi = !!reponse && reponse.ok === true;
+    if (!rendezVous) {
+      mesurerEtape(reussi ? 'Questionnaire envoyé' : 'Questionnaire — envoi en échec');
+      return;
+    }
+    if (reussi) {
+      var choisi = form.querySelector('input[name="mode"]:checked');
+      var mode = choisi ? choisi.value : (MODES[form.dataset.type] || '');
+      mesurerEtape('Rendez-vous réservé', mode ? { mode: mode } : {});
+      return;
+    }
+    var motif = reponse && ['creneau_pris', 'hors_fenetre', 'invalide'].indexOf(reponse.motif) >= 0 ? reponse.motif : 'indisponible';
+    mesurerEtape('Réservation refusée', { motif: motif });
+  }
+
+  // Le créneau choisi, et dans combien de jours il tombe. Seul un choix de la personne
+  // compte : pas l'heure que la page recoche d'elle-même après un rechargement.
+  if (rendezVous) {
+    form.addEventListener('change', function (e) {
+      if (e.target.name !== 'debut' || !e.isTrusted || !e.target.checked) return;
+      var jour = String(e.target.value).slice(0, 10);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(jour)) return;
+      mesurerEtape('Créneau choisi', { delai_jours: joursEntre(jourDeParis(new Date()), jour) });
     });
   }
 
@@ -672,6 +749,9 @@
       reponses: reponses.map(function (r, i) { return { rang: i + 1, question: r.question, reponse: r.reponse }; }),
     };
     if (mode) envoi.mode = mode.value;
+    // Le clic d'annonce, avec l'accord du visiteur seulement (js/luminose.js).
+    var provenance = window.App && typeof window.App.provenanceReservation === 'function' ? window.App.provenanceReservation() : null;
+    if (provenance) envoi.provenance = provenance;
     if (form.elements.conditions && form.elements.conditions.checked) envoi.conditions = { acceptees: true, version: 1 };
     if (form.elements.liste_attente) envoi.liste_attente = !!form.elements.liste_attente.checked;
     return envoi;
