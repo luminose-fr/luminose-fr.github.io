@@ -984,7 +984,6 @@ $ciel-plein: linear-gradient(var(--ciel-haut), var(--ciel-haut)) fill 0 / 0 / 0 
   .res-surtitre,
   .res-parcours-traits,
   .res-parcours,
-  .res-formulaire > p[data-annonce],
   a.res-parent,
   h1 {
     position: relative;
@@ -1021,23 +1020,8 @@ $ciel-plein: linear-gradient(var(--ciel-haut), var(--ciel-haut)) fill 0 / 0 / 0 
     li.est-en-cours { color: var(--fort); }
   }
 
-  // « Écran 2 sur 3 » : l'annonce que le script écrit pour les lecteurs d'écran,
-  // rendue visible sous la barre de progression.
-  // Il porte l'aide de Bulma « is-sr-only », écrite en !important : il faut l'égaler.
-  .res-formulaire > p[data-annonce].is-sr-only {
-    position: relative !important;
-    width: auto !important;
-    height: auto !important;
-    padding: 0.125rem 0 0 !important;
-    overflow: visible !important;
-    clip: auto !important;
-    clip-path: none !important;
-    white-space: normal !important;
-    border-image: $ciel-plein !important;
-    font-size: 0.8125rem;
-
-    &:empty { display: none; }
-  }
+  // « Écran 2 sur 3 » : l'annonce que le script écrit (zone data-annonce) reste pour
+  // les lecteurs d'écran seuls ; la barre montre déjà l'avancement (Florent, 02/12/2026).
 
   // Le lien de retour : un chevron fin et le libellé, sans pastille.
   a.res-parent {
@@ -1391,7 +1375,6 @@ $ciel-plein: linear-gradient(var(--ciel-haut), var(--ciel-haut)) fill 0 / 0 / 0 
     .res-surtitre,
     .res-parcours-traits,
     .res-parcours,
-    .res-formulaire > p[data-annonce],
     a.res-parent,
     h1 {
       border-image: none;
