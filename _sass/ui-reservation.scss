@@ -27,8 +27,9 @@
 @use "bulma-1.0.4/sass/utilities/mixins";
 
 // Les couleurs : celles du thème (_sass/ui-theme.scss), sous les noms de cette feuille.
-// L'habillage « astres » (Florent, 30/11/2026) : le ciel porte la progression, le
-// compteur, le lien de retour et le titre ; le contenu est fait de cartes.
+// L'habillage « astres » (Florent, 30/11/2026) : le ciel porte la progression ; le
+// contenu est fait de cartes. Dans un parcours, le titre de l'écran est sur le sol
+// (Florent, 02/12/2026) ; sur l'aiguillage, le titre reste dans le ciel.
 :root,
 [data-theme=dark],
 .theme-dark {
@@ -954,8 +955,13 @@ button.res-cal-jour {
 // =====================================================================
 // Le ciel des parcours (habillage « astres », Florent, 30/11/2026)
 // =====================================================================
-// Tout ce qui précède le contenu est dans le ciel : la progression, le compteur, le
-// lien de retour, le titre et sa petite lune ; puis l'horizon, le contenu en cartes.
+// Sur l'aiguillage, tout ce qui précède le contenu est dans le ciel : le lien de
+// retour, le titre et sa petite lune ; puis l'horizon, le contenu en cartes.
+// Dans les étapes d'un parcours (Florent, 02/12/2026), le ciel ne porte que le logo, le
+// nom du parcours, les traits et les noms d'étapes, avec la lune ; l'horizon vient sous
+// les noms d'étapes ; le lien de retour et le titre de l'écran sont sur le sol, au-dessus
+// de la première carte : le titre change à chaque écran, c'est lui qui dit ce qu'on
+// demande, et il reste sous les yeux quand on regarde le formulaire.
 // Le ciel s'étend à toute la largeur de l'écran sans sortir du balisage : chaque
 // élément du ciel peint son fond au-delà de ses bords (border-image, « fill » et une
 // marge extérieure de 100vw). Dans les étapes d'un parcours, le ciel est compact ;
@@ -995,13 +1001,13 @@ $ciel-plein: linear-gradient(var(--ciel-haut), var(--ciel-haut)) fill 0 / 0 / 0 
   // Le nom du parcours, au-dessus des traits (Florent, 02/12/2026) : un paragraphe,
   // pas un titre ; il ne change pas d'un écran à l'autre.
   .res-surtitre {
-    padding: 0.25rem 0 0;
+    padding: 0;
     font-family: v.$family-sans-serif;
     font-size: 0.9375rem;
-    line-height: 1.35;
+    line-height: 1.25;
     color: var(--fort);
 
-    + .res-parcours-traits { padding-top: 0.5rem; }
+    + .res-parcours-traits { padding-top: 0.375rem; }
   }
 
   .res-parcours-traits {
@@ -1079,18 +1085,95 @@ $ciel-plein: linear-gradient(var(--ciel-haut), var(--ciel-haut)) fill 0 / 0 / 0 
 
   .res-intro { color: var(--texte); }
 
-  // Dans les étapes d'un parcours : le ciel compact.
-  .res-parcours ~ .res-formulaire h1,
-  .res-parcours ~ * h1 {
-    padding: 0.375rem 2.5rem calc(0.875rem + 32px) 0;
-    font-size: 1.75rem;
+  // Dans les étapes d'un parcours : le ciel s'arrête aux noms d'étapes, qui portent la
+  // lune et l'horizon. Assez d'air sous les noms pour que l'arc ne les touche pas.
+  .res-parcours-traits {
+    padding-bottom: 0.25rem;
 
-    &::before { top: -0.5rem; right: -46px; width: 64px; height: 64px; box-shadow: inset 5px -4px 0 0 #{v.$ivoire}; }
-    &::after { height: 32px; border-radius: 50% 50% 0 0 / 32px 32px 0 0; }
+    // La petite lune, à droite, au bord de la colonne, au-dessus des traits (à côté du
+    // nom du parcours, ou dans l'en-tête quand il n'y en a pas) : son croissant, en bas
+    // à gauche du disque, reste loin des textes. Quand les traits restent collés en
+    // haut de l'écran, elle passe au-dessus de lui, hors de vue.
+    &::before {
+      content: "";
+      position: absolute;
+      bottom: calc(100% - 0.25rem);
+      right: -40px;
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: rgba(251, 239, 227, 0.03);
+      box-shadow: inset 5px -4px 0 0 #{v.$ivoire};
+      pointer-events: none;
+    }
   }
 
-  // Le retour du premier écran d'un parcours : sous la progression, au-dessus du titre.
-  .res-parcours ~ .res-formulaire a.res-parent { min-height: 44px; padding-top: 0.25rem; }
+  // Le bas du ciel, dans les étapes d'un parcours : les noms d'étapes portent l'horizon,
+  // avec assez d'air dessous pour que l'arc ne les touche pas.
+  ol.res-parcours:not(:last-child) {
+    padding-bottom: calc(0.25rem + 32px);
+    border-image: linear-gradient(180deg, var(--ciel-haut), var(--ciel-bas)) fill 0 / 0 / 0 100vw;
+
+    // L'horizon : le sol monte en arc sous les noms d'étapes.
+    &::after {
+      content: "";
+      position: absolute;
+      left: calc(50% - 50vw);
+      bottom: -1px;
+      width: 100vw;
+      height: 32px;
+      border-radius: 50% 50% 0 0 / 32px 32px 0 0;
+      background: var(--res-page);
+    }
+  }
+
+  // Le titre de l'écran, sur le sol : l'encre du thème (les propriétés que le ciel
+  // redéfinit reviennent à celles de la page), Abril italique, 28 px, 20 px au-dessus
+  // de la première carte. Le lien de retour du premier écran, sur le sol aussi.
+  .res-parcours ~ h1,
+  .res-parcours ~ * h1,
+  .res-parcours ~ .res-formulaire a.res-parent {
+    --fort: inherit;
+    --texte: inherit;
+    --trait: inherit;
+    --trait-champ: inherit;
+    --trait-bouton: inherit;
+    --sur-fort: inherit;
+    --sur-plein: inherit;
+    --encart: inherit;
+    --etiquette: inherit;
+    --alerte: inherit;
+    border-image: none;
+    color: var(--texte);
+  }
+
+  .res-parcours ~ h1,
+  .res-parcours ~ * h1 {
+    margin: 0 0 20px;
+    padding: 0.25rem 0 0;
+    font-size: 1.75rem;
+    line-height: 1.25;
+    color: var(--fort);
+
+    &::before,
+    &::after { content: none; }
+  }
+
+  // La coche d'une réussite, sur le sol : le disque à l'encre forte, la coche dedans.
+  .res-parcours ~ h1.res-titre-coche,
+  .res-parcours ~ * h1.res-titre-coche {
+    i.icon { margin-bottom: 0.75rem; background-color: var(--fort); }
+    i.icon::before { border-color: var(--sur-fort); }
+  }
+
+  // Le retour du premier écran d'un parcours : sur le sol, au-dessus du titre.
+  .res-parcours ~ .res-formulaire a.res-parent {
+    min-height: 44px;
+    padding-top: 0.25rem;
+
+    &:hover { color: var(--fort); }
+    &:focus-visible { outline-color: var(--fort); }
+  }
   .res-parcours ~ .res-formulaire a.res-parent + h1 { padding-top: 0; }
 
   // Le contenu : des cartes.
@@ -1346,19 +1429,25 @@ $ciel-plein: linear-gradient(var(--ciel-haut), var(--ciel-haut)) fill 0 / 0 / 0 
     .res-parcours-traits { padding-top: 1.25rem; }
 
     .res-surtitre {
-      padding-top: 0.75rem;
+      padding-top: 0.25rem;
       font-size: 1.0625rem;
 
-      + .res-parcours-traits { padding-top: 0.75rem; }
+      + .res-parcours-traits { padding-top: 0.5rem; }
     }
 
-    .res-parcours ~ .res-formulaire h1,
-    .res-parcours ~ * h1 {
-      padding: 0.5rem 4rem calc(1.25rem + #{v.$horizon-telephone}) 0;
-      font-size: 2.6875rem;
+    // Entre 769 et 1000 px, la marge est étroite : la lune s'en rapproche, pour rester à l'écran.
+    .res-parcours-traits::before { right: calc(-1 * min(7rem, var(--marge) + 1rem)); width: 96px; height: 96px; box-shadow: inset 7px -6px 0 0 #{v.$ivoire}; }
 
-      &::before { top: -2.5rem; right: -7rem; width: 104px; height: 104px; box-shadow: inset 7px -6px 0 0 #{v.$ivoire}; }
+    ol.res-parcours:not(:last-child) {
+      padding-bottom: calc(0.5rem + #{v.$horizon-telephone});
+
       &::after { height: v.$horizon-telephone; border-radius: 50% 50% 0 0 / #{v.$horizon-telephone} #{v.$horizon-telephone} 0 0; }
+    }
+
+    .res-parcours ~ h1,
+    .res-parcours ~ * h1 {
+      padding-top: 0.5rem;
+      font-size: 2.125rem;
     }
 
     .res-intro { font-size: 1.0625rem; }
@@ -1383,7 +1472,9 @@ $ciel-plein: linear-gradient(var(--ciel-haut), var(--ciel-haut)) fill 0 / 0 / 0 
     }
 
     h1::before,
-    h1::after { display: none; }
+    h1::after,
+    .res-parcours-traits::before,
+    ol.res-parcours::after { display: none; }
   }
 }
 
