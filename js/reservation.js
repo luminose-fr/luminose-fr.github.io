@@ -620,7 +620,9 @@
         return;
       }
       // La page peut compléter l'adresse de la suite (res:envoye) avant qu'on n'y parte.
-      var depart = { suite: form.dataset.suite };
+      // `cle` : la clé de l'envoi, que l'inscription à une journée renvoie à gestion pour
+      // lui rattacher ce questionnaire — elle ne dit rien de la personne.
+      var depart = { suite: form.dataset.suite, cle: reel ? envoiId.replace(/[^A-Za-z0-9_-]/g, '').slice(0, 64) : null };
       form.dispatchEvent(new CustomEvent('res:envoye', { detail: depart }));
       envoye = true;
       clearTimeout(enregistrementPrevu);

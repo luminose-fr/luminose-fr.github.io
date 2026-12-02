@@ -263,6 +263,47 @@
       if (garde.identite && garde.identite[champ] && form.elements[champ]) form.elements[champ].value = garde.identite[champ];
     });
     montrer('coordonnees');
+    var questionnaireEnvoi = garde.questionnaire_envoi && /^[A-Za-z0-9_-]{16,64}$/.test(garde.questionnaire_envoi) ? garde.questionnaire_envoi : null;
+
+    // Le code promo : gestion dit ce qu'il reste à payer. Rien n'est gardé ici que le code.
+    var codeApplique = null;
+    var champCode = form.elements.code_promo;
+    var boutonCode = $('[data-appliquer-code]');
+    var erreurCode = $('[data-code-erreur]');
+    var okCode = $('[data-code-ok]');
+    var libelleContinuer = bouton.textContent;
+    function retirerCode() {
+      codeApplique = null;
+      okCode.hidden = true;
+      bouton.textContent = libelleContinuer;
+    }
+    function appliquerCode() {
+      var code = champCode.value.trim().toUpperCase();
+      erreurCode.hidden = true;
+      retirerCode();
+      if (!code) return;
+      if (!/^[A-Z0-9_-]{2,40}$/.test(code)) { erreurCode.hidden = false; return; }
+      boutonCode.disabled = true;
+      boutonCode.classList.add('is-loading');
+      appeler('/v1/inscriptions/code-promo', { evenement: evenement, code: code }).then(function (r) {
+        boutonCode.disabled = false;
+        boutonCode.classList.remove('is-loading');
+        if (!r) { erreurCode.textContent = 'Le code ne peut pas être vérifié pour l’instant. Réessayez dans un moment.'; erreurCode.hidden = false; return; }
+        erreurCode.textContent = 'Ce code n’est pas valable pour cette journée.';
+        if (r.ok !== true) { erreurCode.hidden = false; return; }
+        codeApplique = r.code;
+        okCode.textContent = 'Code ' + r.code + ' appliqué : −' + euros(r.reduction_centimes) + '. '
+          + (r.montant_centimes > 0 ? 'Il vous reste ' + euros(r.montant_centimes) + ' à payer.' : 'Il ne vous reste rien à payer.');
+        okCode.hidden = false;
+        bouton.textContent = r.montant_centimes > 0 ? libelleContinuer : 'Confirmer mon inscription';
+      });
+    }
+    boutonCode.addEventListener('click', appliquerCode);
+    champCode.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { e.preventDefault(); appliquerCode(); }
+    });
+    // Un code modifié après avoir été appliqué n'est plus appliqué.
+    champCode.addEventListener('input', function () { if (codeApplique && champCode.value.trim().toUpperCase() !== codeApplique) retirerCode(); erreurCode.hidden = true; });
 
     function nouvelleCle() {
       var alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-';
@@ -289,7 +330,7 @@
       // inscription, sans seconde place (règle 5 de gestion).
       cle = cle || nouvelleCle();
       var telephone = form.elements.telephone.value.trim();
-      appeler('/v1/inscriptions', {
+      var envoi = {
         cle: cle,
         evenement: evenement,
         identite: {
@@ -300,13 +341,18 @@
         },
         paiement: 'carte',
         site_web: form.elements.site_web.value,
-      }).then(function (r) {
+      };
+      if (questionnaireEnvoi) envoi.questionnaire_envoi = questionnaireEnvoi;
+      if (codeApplique) envoi.code_promo = codeApplique;
+      appeler('/v1/inscriptions', envoi).then(function (r) {
         bouton.disabled = false;
         bouton.classList.remove('is-loading');
         if (!r) { cle = null; return montrer('panne'); }
         if (r.ok !== true) {
           cle = null;
           if (r.motif === 'journee_complete') return montrer('complet');
+          // Le code ne vaut plus (sa dernière utilisation vient d'être prise, ou il a pris fin).
+          if (r.motif === 'code_invalide') { retirerCode(); erreurCode.hidden = false; return champCode.focus(); }
           if (r.motif === 'invalide' && r.champs && r.champs.indexOf('evenement') >= 0) return montrer('sans-journee');
           return montrer('panne');
         }

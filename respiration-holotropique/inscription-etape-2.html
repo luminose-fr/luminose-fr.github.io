@@ -15,7 +15,10 @@ balises: false
   (balises: false).
 
   Le texte des modalités (tarif, annulation, virement) est celui d'avant, inchangé.
-  Le code promo n'est pas encore relié à gestion : il n'est pas proposé.
+  Le code promo : « Appliquer » demande à gestion ce qu'il reste à payer
+  (/v1/inscriptions/code-promo) ; l'inscription renvoie le code, et gestion refait le
+  calcul — le montant ne vient jamais d'ici. Un code à 100 % confirme l'inscription
+  sans paiement.
 {% endcomment %}
 <section class="campagne-section campagne-etape res-section">
   <div class="campagne-conteneur">
@@ -69,6 +72,16 @@ balises: false
               <label for="insc-conditions">J'ai lu et j'accepte les modalités de paiement et d'annulation.</label>
               <p class="help is-danger res-erreur">Cochez cette case pour continuer.</p>
             </div>
+          </div>
+          <div class="res-panneau res-code-promo" data-code-promo>
+            <label for="insc-code">Code promo</label>
+            <div class="res-code-promo-ligne">
+              <input class="input is-purple-bordered" id="insc-code" type="text" name="code_promo" maxlength="40"
+                     autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Entrez votre code promo">
+              <button type="button" class="button is-primary is-outlined" data-appliquer-code>Appliquer</button>
+            </div>
+            <p class="help is-danger" data-code-erreur hidden>Ce code n'est pas valable pour cette journée.</p>
+            <p class="help res-code-ok" data-code-ok hidden role="status"></p>
           </div>
           <div class="res-actions">
             <button type="submit" class="button is-primary is-medium" data-continuer>Continuer vers le paiement par carte</button>

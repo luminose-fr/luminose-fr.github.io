@@ -1391,3 +1391,14 @@ $ciel-plein: linear-gradient(var(--ciel-haut), var(--ciel-haut)) fill 0 / 0 / 0 
 }
 // Le repli, mis en avant quand la validation de la banque tarde dans la fenêtre.
 .est-mis-en-avant { font-weight: 700; }
+
+// Le code promo d'une journée (02/12/2026) : le champ et « Appliquer » sur une ligne ;
+// le bouton passe dessous sur un écran étroit.
+.res-code-promo {
+  > label { display: block; margin-bottom: 0.5rem; color: var(--fort); font-size: 1.125rem; }
+  .res-code-promo-ligne { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .res-code-promo-ligne .input { flex: 1 1 12rem; text-transform: uppercase; }
+  .res-code-promo-ligne .button { flex: 0 0 auto; }
+  .res-code-ok { margin-top: 0.5rem; color: var(--fort); font-size: 0.9375rem; font-weight: 600; }
+  .help.is-danger { margin-top: 0.5rem; }
+}
