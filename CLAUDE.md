@@ -71,8 +71,9 @@ Florent est psychopraticien, pas professionnel de santé. Par rigueur et conform
 ## Workflow Git
 
 - Le site est publié par **GitHub Pages** depuis la branche de production. **Ne jamais committer directement dessus.**
-- Chaque chantier se fait sur une branche dédiée, indiquée dans le brief. Un commit par tâche, messages clairs en français.
-- La refonte structurelle (navigation, nouvelles pages) vit sur une branche longue durée : elle n'est mergée qu'après validation visuelle complète par Florent (desktop et mobile, thèmes clair et sombre).
+- **Toute session travaille sur la branche `luminose-version-2027`**, la prochaine version du site (refonte, habillage, réservation, newsletter, mesure, paiement). Un commit par tâche, messages clairs en français.
+- Une branche annexe seulement si c'est nécessaire (deux fils sur les mêmes fichiers, un essai à jeter) : partie de `luminose-version-2027`, fusionnée dedans, puis supprimée aussitôt (locale et GitHub). Jamais de dossier de travail supplémentaire (ni worktree, ni second clone) pour elle.
+- `luminose-version-2027` n'est fusionnée dans `master` qu'après validation visuelle complète par Florent (desktop et mobile, thèmes clair et sombre), le jour de la bascule.
 - À la fin de chaque session : `bundle exec jekyll build` sans erreur, puis pousser la branche et résumer les changements — ne pas merger soi-même sauf instruction explicite.
 
 ## Recette
