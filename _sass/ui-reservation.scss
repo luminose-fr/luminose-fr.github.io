@@ -981,6 +981,7 @@ $ciel-plein: linear-gradient(var(--ciel-haut), var(--ciel-haut)) fill 0 / 0 / 0 
   padding: 0;
 
   // Le ciel.
+  .res-surtitre,
   .res-parcours-traits,
   .res-parcours,
   .res-formulaire > p[data-annonce],
@@ -990,6 +991,18 @@ $ciel-plein: linear-gradient(var(--ciel-haut), var(--ciel-haut)) fill 0 / 0 / 0 
     margin: 0;
     border-image: $ciel-plein;
     @include t.encre-du-ciel;
+  }
+
+  // Le nom du parcours, au-dessus des traits (Florent, 02/12/2026) : un paragraphe,
+  // pas un titre ; il ne change pas d'un écran à l'autre.
+  .res-surtitre {
+    padding: 0.25rem 0 0;
+    font-family: v.$family-sans-serif;
+    font-size: 0.9375rem;
+    line-height: 1.35;
+    color: var(--fort);
+
+    + .res-parcours-traits { padding-top: 0.5rem; }
   }
 
   .res-parcours-traits {
@@ -1348,6 +1361,13 @@ $ciel-plein: linear-gradient(var(--ciel-haut), var(--ciel-haut)) fill 0 / 0 / 0 
 
     .res-parcours-traits { padding-top: 1.25rem; }
 
+    .res-surtitre {
+      padding-top: 0.75rem;
+      font-size: 1.0625rem;
+
+      + .res-parcours-traits { padding-top: 0.75rem; }
+    }
+
     .res-parcours ~ .res-formulaire h1,
     .res-parcours ~ * h1 {
       padding: 0.5rem 4rem calc(1.25rem + #{v.$horizon-telephone}) 0;
@@ -1368,6 +1388,7 @@ $ciel-plein: linear-gradient(var(--ciel-haut), var(--ciel-haut)) fill 0 / 0 / 0 
 
 @media print {
   .res-section .res-page {
+    .res-surtitre,
     .res-parcours-traits,
     .res-parcours,
     .res-formulaire > p[data-annonce],

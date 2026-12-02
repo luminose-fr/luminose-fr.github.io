@@ -3,7 +3,10 @@
   confirmation…). Le segment de l'étape en cours se remplit au fil des écrans du
   questionnaire (js/reservation.js) : pas de second compteur dans la page.
   Paramètres : etape (numéro de l'étape en cours) ; libelles (séparés par « | ») ;
-  avancement (facultatif, en %, pour une étape d'un seul écran — 50 par défaut).
+  avancement (facultatif, en %, pour une étape d'un seul écran — 50 par défaut) ;
+  surtitre (facultatif) : le nom du parcours, écrit une fois par page, sur une ligne
+  au-dessus des traits. Il ne change pas d'un écran à l'autre : c'est le titre de
+  l'écran (son h1, sur le sol, sous l'arc) qui dit ce qu'on demande (Florent, 02/12/2026).
 
   Deux éléments, parce qu'ils ne défilent pas de la même façon : les traits restent
   collés en haut de l'écran (un repère de 4px, sans prendre de place au clavier), les
@@ -11,6 +14,7 @@
 {% endcomment %}
 {% assign etape = include.etape | plus: 0 %}
 {% assign libelles = include.libelles | split: "|" %}
+{% if include.surtitre %}<p class="res-surtitre">{{ include.surtitre }}</p>{% endif %}
 <div class="res-parcours-traits" aria-hidden="true">
   {% for libelle in libelles %}
   {% assign n = forloop.index %}
