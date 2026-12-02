@@ -77,11 +77,14 @@
     return Array.prototype.map.call(crypto.getRandomValues(new Uint8Array(32)), function (o) { return alphabet[o % 64]; }).join('');
   }
 
-  // La page de Stancer, dans la page. `apres` : quand Stancer dit que c'est fini.
-  // Plus d'une minute dans la validation de la banque sans en sortir : le repli est mis
-  // en avant. La hauteur suit ce que Stancer annonce.
+  // La page de Stancer, dans la page. Elle prévient par des messages (postMessage) — mais
+  // Safari sur iPhone ne les rend pas toujours (essai du 02/12/2026) : la page n'en dépend
+  // pas. Tant que la fenêtre est ouverte, elle demande l'état du paiement toutes les quatre
+  // secondes (`sonder`, qui rend 'recu', 'echoue', 'en_cours' ou null) ; tranché, la fenêtre
+  // est retirée et `apres` conclut. « finished » fait conclure sans attendre. Plus d'une
+  // minute dans la validation de la banque : le repli est mis en avant.
   var STANCER = 'https://payment.stancer.com';
-  function integrer(cadre, url, repli, apres) {
+  function integrer(cadre, url, repli, apres, sonder) {
     repli.href = url;
     var f = document.createElement('iframe');
     f.src = url;
@@ -91,6 +94,13 @@
     cadre.replaceChildren(f);
     var fini = false;
     var minuterie = null;
+    function conclure() {
+      if (fini) return;
+      fini = true;
+      clearTimeout(minuterie);
+      f.remove();
+      apres();
+    }
     window.addEventListener('message', function (e) {
       if (e.origin !== STANCER || e.source !== f.contentWindow || !e.data || typeof e.data !== 'object') return;
       var hauteur = Number(e.data.height);
@@ -100,12 +110,26 @@
         minuterie = setTimeout(function () { repli.classList.add('est-mis-en-avant'); }, 60000);
       }
       if (e.data.status === 'secure-auth-end' || e.data.status === 'secure-auth-error') clearTimeout(minuterie);
-      if ((e.data.status === 'finished' || e.data.status === 'error') && !fini) {
-        fini = true;
-        clearTimeout(minuterie);
-        apres();
-      }
+      if (e.data.status === 'finished' || e.data.status === 'error') conclure();
     });
+    var tours = 0;
+    (function sonde() {
+      if (fini || tours++ > 225) return;
+      setTimeout(function () {
+        if (fini) return;
+        sonder().then(function (etat) {
+          if (etat === 'recu' || etat === 'echoue') conclure(); else sonde();
+        });
+      }, 4000);
+    })();
+  }
+
+  // Le retour de Stancer chargé DANS la fenêtre intégrée (son lien « cliquez ici ») : la
+  // page en sort, et se recharge en entier à cette adresse — le jeton ou la référence
+  // sont après le « # ».
+  if (new URLSearchParams(location.search).get('retour') === 'stancer' && window.top !== window.self) {
+    try { window.top.location.href = location.href; } catch (e) { /* une autre origine : rien à faire */ }
+    return;
   }
 
   // ——— Payer une séance ———
@@ -149,7 +173,9 @@
           if (r.adresse_requise) return montrer('adresse');
           if (r.paiement === 'pret' && r.url_paiement) {
             montrer('pret');
-            return integrer($('[data-cadre]'), r.url_paiement, $('[data-payer]'), verifierLeRetour);
+            return integrer($('[data-cadre]'), r.url_paiement, $('[data-payer]'), verifierLeRetour, function () {
+              return appeler('/v1/paiement-seance/etat', { jeton: jeton }).then(function (e) { return e && e.ok ? e.paiement : null; });
+            });
           }
           // Le paiement se prépare chez Stancer : quelques secondes, d'ordinaire.
           montrer('preparation');
@@ -277,7 +303,9 @@
         var jusqua = new Date(r.retenue_jusqua);
         ecrire('[data-retenue]', jusqua.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }).replace(':', ' h '));
         montrer('carte');
-        integrer($('[data-cadre]'), r.paiement.url_paiement, $('[data-payer-repli]'), verifierInscription);
+        integrer($('[data-cadre]'), r.paiement.url_paiement, $('[data-payer-repli]'), verifierInscription, function () {
+          return appeler('/v1/inscriptions/etat', { inscription: reference }).then(function (e) { return e && e.ok ? e.paiement : null; });
+        });
       });
     });
 
