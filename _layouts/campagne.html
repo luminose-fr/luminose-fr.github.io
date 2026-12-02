@@ -7,8 +7,13 @@
     Pages de campagne (publicité) : pas de navigation, pour ne pas disperser.
     Le logo ramène à l'accueil, le pied de page garde les liens légaux et le
     réglage des cookies. Voir respiration-holotropique/decouverte*.html.
+    Les pages de parcours (le contenu dans une section « res-section ») portent la
+    classe « parcours-colonne » : sur ordinateur, le logo s'aligne sur leur colonne
+    étroite (_sass/ui-reservation.scss). La page de campagne, en pleine largeur, ne la
+    porte pas : son logo reste sur la marge.
   {% endcomment %}
-  <body class="campagne {{ page.section }}">
+  {%- if content contains "res-section" %}{% assign parcours_colonne = " parcours-colonne" %}{% else %}{% assign parcours_colonne = "" %}{% endif -%}
+  <body class="campagne {{ page.section }}{{ parcours_colonne }}">
 
     {% include noscript.html %}
 

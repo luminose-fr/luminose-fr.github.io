@@ -1323,10 +1323,20 @@ $ciel-plein: linear-gradient(var(--ciel-haut), var(--ciel-haut)) fill 0 / 0 / 0 
 }
 
 @include mixins.tablet {
+  // Le logo des parcours sur la colonne (Florent, 02/12/2026) : le conteneur de
+  // l'en-tête prend la largeur et le centrage de la colonne ; le dessin du logo commence
+  // au bord de son image, sans retrait, et s'aligne ainsi sur le titre. Gabarits
+  // campagne (pages en « res-section ») et essentiel ; la page de campagne n'est pas
+  // concernée. Sous 769 px, rien ne change.
+  .parcours-colonne .campagne-entete .campagne-conteneur {
+    max-width: v.$colonne-parcours;
+    margin-inline: auto;
+  }
+
   .res-section > .campagne-conteneur { padding-bottom: 5rem; }
 
   .res-section .res-page {
-    max-width: 42rem;
+    max-width: v.$colonne-parcours;
 
     h1 {
       padding: 1.5rem 4rem calc(2rem + #{v.$horizon-ordinateur}) 0;

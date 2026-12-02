@@ -8,9 +8,11 @@
     navigation. Le logo seul dans le ciel ; le titre de la page dans le ciel (pris dans
     le contenu, _plugins/ciel_de_page.rb) ; l'horizon ; le contenu sur une colonne
     centrée ; le pied dans la clairière. La mécanique du paiement n'est pas touchée.
+    Sur ordinateur, le logo s'aligne sur la colonne (« parcours-colonne »,
+    _sass/ui-reservation.scss).
   {% endcomment %}
   {%- assign ciel = content | ciel_de_page -%}
-  <body class="essentiel campagne">
+  <body class="essentiel campagne parcours-colonne">
     
     {% include noscript.html %}
 

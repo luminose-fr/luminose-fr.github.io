@@ -70,6 +70,9 @@ $family-serif: 'Abril Display W05 Italic', serif;
 // --- Les formes ---
 $horizon-telephone: 56px;
 $horizon-ordinateur: 84px;
+// La colonne des parcours sur ordinateur (pages sans menu) : le contenu, le titre, et
+// le logo de l'en-tête, qui s'aligne sur elle (Florent, 02/12/2026).
+$colonne-parcours: 42rem;
 $etoile: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
 
 // La coche des confirmations (Florent, 01/12/2026) : un disque ivoire, la coche
