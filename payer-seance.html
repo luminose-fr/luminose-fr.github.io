@@ -27,6 +27,46 @@ balises: false
           <p>Le paiement se prépare. Gardez cette page ouverte&nbsp;: cela prend quelques secondes.</p>
         </div>
 
+        <form data-vue="adresse" data-adresse hidden novalidate onsubmit="return false">
+          <h2>Votre adresse</h2>
+          <p><strong data-libelle></strong> — <span data-montant></span></p>
+          <p>Pour établir votre facture, il me manque votre adresse. Elle n'est demandée qu'une fois.</p>
+          <div class="res-panneau">
+            <div class="res-champ" data-requis>
+              <label for="ps-adresse">Adresse</label>
+              <input class="input is-purple-bordered" id="ps-adresse" name="adresse" type="text" autocomplete="street-address" required maxlength="200">
+              <p class="help is-danger res-erreur">Indiquez votre adresse.</p>
+            </div>
+            <div class="res-champ res-champ-court" data-requis>
+              <label for="ps-code-postal">Code postal</label>
+              <input class="input is-purple-bordered" id="ps-code-postal" name="code_postal" type="text" autocomplete="postal-code" required maxlength="12" pattern="[A-Za-z0-9 \-]{2,12}">
+              <p class="help is-danger res-erreur">Indiquez votre code postal.</p>
+            </div>
+            <div class="res-champ" data-requis>
+              <label for="ps-ville">Ville</label>
+              <input class="input is-purple-bordered" id="ps-ville" name="ville" type="text" autocomplete="address-level2" required maxlength="80">
+              <p class="help is-danger res-erreur">Indiquez votre ville.</p>
+            </div>
+            <div class="res-champ">
+              <label for="ps-pays">Pays</label>
+              <div class="select is-purple-bordered">
+                <select id="ps-pays" name="pays" autocomplete="country">
+                  <option value="FR" selected>France</option>
+                  <option value="BE">Belgique</option>
+                  <option value="CH">Suisse</option>
+                  <option value="LU">Luxembourg</option>
+                  <option value="MC">Monaco</option>
+                  <option value="ES">Espagne</option>
+                </select>
+              </div>
+            </div>
+            <input type="text" name="site_web" value="" class="is-hidden" tabindex="-1" autocomplete="off" aria-hidden="true">
+          </div>
+          <div class="res-actions">
+            <button type="submit" class="button is-primary is-medium" data-envoyer-adresse>Continuer vers le paiement</button>
+          </div>
+        </form>
+
         <div data-vue="pret" hidden>
           <h2>Payer la séance</h2>
           <p><strong data-libelle></strong></p>

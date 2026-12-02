@@ -65,6 +65,11 @@
     });
   }
 
+  function nouvelleCleSeance() {
+    var alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-';
+    return Array.prototype.map.call(crypto.getRandomValues(new Uint8Array(32)), function (o) { return alphabet[o % 64]; }).join('');
+  }
+
   // ——— Payer une séance ———
   function seance() {
     var lu = /^#paiement=([A-Za-z0-9._-]{1,512})$/.exec(location.hash);
@@ -102,6 +107,8 @@
           ecrire('[data-libelle]', r.libelle);
           ecrire('[data-montant]', euros(r.montant_centimes));
           if (r.paiement === 'recu') return montrer('deja-reglee');
+          // La fiche n'a pas d'adresse : la facture en a besoin. Son envoi lance le paiement.
+          if (r.adresse_requise) return montrer('adresse');
           if (r.paiement === 'pret' && r.url_paiement) {
             var bouton = $('[data-payer]');
             bouton.href = r.url_paiement;
@@ -118,6 +125,35 @@
 
     // Un autre lien ouvert dans le même onglet ne recharge pas la page : on la recharge.
     window.addEventListener('hashchange', function () { if (/^#paiement=/.test(location.hash)) location.reload(); });
+    var formAdresse = $('[data-adresse]');
+    var cleAdresse = null;
+    if (formAdresse) formAdresse.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var bouton = $('[data-envoyer-adresse]');
+      if (bouton.disabled) return;
+      var ok = true;
+      Array.prototype.forEach.call(formAdresse.querySelectorAll('[data-requis]'), function (bloc) {
+        var champ = bloc.querySelector('input');
+        var bon = champ.checkValidity() && champ.value.trim() !== '';
+        bloc.classList.toggle('est-en-erreur', !bon);
+        if (!bon && ok) { champ.focus(); ok = false; }
+      });
+      if (!ok) return;
+      bouton.disabled = true;
+      bouton.classList.add('is-loading');
+      cleAdresse = cleAdresse || nouvelleCleSeance();
+      var f = formAdresse.elements;
+      appeler('/v1/paiement-seance/adresse', {
+        cle: cleAdresse, jeton: jeton, adresse: f.adresse.value.trim(), code_postal: f.code_postal.value.trim(),
+        ville: f.ville.value.trim(), pays: f.pays.value, site_web: f.site_web.value,
+      }).then(function (r) {
+        bouton.disabled = false;
+        bouton.classList.remove('is-loading');
+        if (!r || r.ok !== true) return refus(r);
+        ouvrir();
+      });
+    });
+
     var reessayer = $('[data-reessayer-verification]');
     if (reessayer) reessayer.addEventListener('click', verifierLeRetour);
     if (retour) verifierLeRetour(); else ouvrir();
