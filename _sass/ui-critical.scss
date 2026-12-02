@@ -770,14 +770,14 @@ body.accueil header.entete-ordinateur {
   + .clairiere { margin-top: -32px; border-radius: 50% 50% 0 0 / 32px 32px 0 0; }
 }
 
-.clairiere-centree > * { max-width: 42rem; margin-inline: auto; }
+.clairiere-centree > * { max-width: v.$colonne-parcours; margin-inline: auto; }
 
 @media screen and (min-width: $tablette) {
   .ciel-page.ciel-compact {
     padding: 0.5rem var(--marge) calc(1.25rem + #{v.$horizon-telephone});
 
-    h1 { max-width: 42rem; margin-inline: auto; padding-right: 0; font-size: 2.6875rem; }
-    &::before { top: -2.5rem; right: calc(50% - 21rem - 7rem); width: 104px; height: 104px; }
+    h1 { max-width: v.$colonne-parcours; margin-inline: auto; padding-right: 0; font-size: 2.6875rem; }
+    &::before { top: -2.5rem; right: calc(50% - v.$colonne-parcours / 2 - 7rem); width: 104px; height: 104px; }
     + .clairiere { margin-top: -(v.$horizon-telephone); border-radius: 50% 50% 0 0 / #{v.$horizon-telephone} #{v.$horizon-telephone} 0 0; }
   }
 }
