@@ -8,7 +8,8 @@ balises: false
   Payer une séance (gestion, SPEC §14.6.6 ; contrat §3.4). La page s'ouvre par le lien
   de l'e-mail (…/payer-seance.html#paiement=<jeton>) : le jeton ne paie que cette
   séance, à son montant, et ne dit rien d'autre — ni nom, ni autres séances. Le
-  paiement se fait chez Stancer, qui ramène ici (?retour=stancer#paiement=<jeton>). La
+  paiement se fait chez Stancer, dans la page (une fenêtre intégrée) ; ouverte en
+  entier, la page de Stancer ramène ici (?retour=stancer#paiement=<jeton>). La
   séance n'est payée que lorsque gestion a vérifié le paiement chez Stancer.
   La mécanique : js/paiement.js. Pas de Tag Manager sur cette page (balises: false).
 {% endcomment %}
@@ -69,12 +70,9 @@ balises: false
 
         <div data-vue="pret" hidden>
           <h2>Payer la séance</h2>
-          <p><strong data-libelle></strong></p>
-          <p>Montant&nbsp;: <strong data-montant></strong></p>
-          <p>Le paiement se fait par carte bancaire, sur la page sécurisée de Stancer, mon prestataire de paiement. Vous reviendrez ensuite ici.</p>
-          <div class="res-actions">
-            <a class="button is-primary is-medium" href="#" data-payer>Payer&nbsp;<span data-montant></span></a>
-          </div>
+          <p><strong data-libelle></strong> — <strong data-montant></strong>, par carte bancaire, sur la page sécurisée de Stancer, mon prestataire de paiement.</p>
+          <div class="paiement-cadre-conteneur" data-cadre></div>
+          <p class="help">La page de paiement ne s'affiche pas, ou la validation de votre banque reste bloquée&nbsp;? <a href="#" data-payer>Ouvrir la page de paiement</a> (vous reviendrez ensuite ici).</p>
         </div>
 
         <div data-vue="deja-reglee" hidden>

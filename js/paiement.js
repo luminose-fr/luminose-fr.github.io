@@ -1,4 +1,4 @@
-// Payer : une séance par le lien reçu (Stancer), une journée par carte (Stripe).
+// Payer : une séance par le lien reçu, une journée par carte — les deux chez Stancer.
 //
 // Les deux pages parlent à l'API de gestion (data-api : site.api_origine, celle de
 // la production par défaut), et à elle seule — plus aucun webhook Make. Le montant
@@ -16,9 +16,16 @@
 // S'inscrire à une journée et la payer (inscription-etape-2.html, data-paiement="inscription") :
 // - l'évènement et l'identité viennent de l'étape 1, gardés dans l'onglet
 //   (sessionStorage) le temps de passer d'une page à l'autre — jamais dans l'adresse ;
-// - POST /v1/inscriptions : la place est gardée, la réponse porte le montant et le
-//   secret du paiement ; le formulaire de carte de Stripe s'affiche dans la page ;
+// - POST /v1/inscriptions : la place est gardée, la réponse porte le montant et
+//   l'adresse du paiement chez Stancer ;
 // - après le paiement, POST /v1/inscriptions/etat jusqu'à « recu », puis l'étape 3.
+//   Au retour d'une page Stancer ouverte en entier : ?retour=stancer#inscription=…
+//
+// La page de Stancer s'affiche DANS la page (une fenêtre intégrée) : la carte se tape
+// sans quitter le site, et Stancer dit où il en est par des messages (postMessage,
+// origine vérifiée). Le lien vers la page de Stancer reste en repli, toujours visible :
+// si la validation de la banque (3-D Secure) ne s'affiche pas dans la fenêtre — certains
+// navigateurs bloquent les fenêtres imbriquées —, la personne y passe d'un clic.
 //
 // Une panne (pas de réponse, ou une réponse inattendue) dit d'appeler Florent : la
 // page ne devine rien.
@@ -70,6 +77,37 @@
     return Array.prototype.map.call(crypto.getRandomValues(new Uint8Array(32)), function (o) { return alphabet[o % 64]; }).join('');
   }
 
+  // La page de Stancer, dans la page. `apres` : quand Stancer dit que c'est fini.
+  // Plus d'une minute dans la validation de la banque sans en sortir : le repli est mis
+  // en avant. La hauteur suit ce que Stancer annonce.
+  var STANCER = 'https://payment.stancer.com';
+  function integrer(cadre, url, repli, apres) {
+    repli.href = url;
+    var f = document.createElement('iframe');
+    f.src = url;
+    f.title = 'Paiement par carte bancaire, chez Stancer';
+    f.className = 'paiement-cadre';
+    f.setAttribute('allow', 'payment');
+    cadre.replaceChildren(f);
+    var fini = false;
+    var minuterie = null;
+    window.addEventListener('message', function (e) {
+      if (e.origin !== STANCER || e.source !== f.contentWindow || !e.data || typeof e.data !== 'object') return;
+      var hauteur = Number(e.data.height);
+      if (hauteur > 0) f.style.height = Math.min(1400, hauteur + 16) + 'px';
+      if (e.data.status === 'secure-auth-start') {
+        clearTimeout(minuterie);
+        minuterie = setTimeout(function () { repli.classList.add('est-mis-en-avant'); }, 60000);
+      }
+      if (e.data.status === 'secure-auth-end' || e.data.status === 'secure-auth-error') clearTimeout(minuterie);
+      if ((e.data.status === 'finished' || e.data.status === 'error') && !fini) {
+        fini = true;
+        clearTimeout(minuterie);
+        apres();
+      }
+    });
+  }
+
   // ——— Payer une séance ———
   function seance() {
     var lu = /^#paiement=([A-Za-z0-9._-]{1,512})$/.exec(location.hash);
@@ -110,9 +148,8 @@
           // La fiche n'a pas d'adresse : la facture en a besoin. Son envoi lance le paiement.
           if (r.adresse_requise) return montrer('adresse');
           if (r.paiement === 'pret' && r.url_paiement) {
-            var bouton = $('[data-payer]');
-            bouton.href = r.url_paiement;
-            return montrer('pret');
+            montrer('pret');
+            return integrer($('[data-cadre]'), r.url_paiement, $('[data-payer]'), verifierLeRetour);
           }
           // Le paiement se prépare chez Stancer : quelques secondes, d'ordinaire.
           montrer('preparation');
@@ -165,12 +202,17 @@
   function inscription() {
     var form = $('[data-inscription]');
     var bouton = $('[data-continuer]');
-    var payer = $('[data-payer-carte]');
-    var erreur = $('[data-erreur-carte]');
-    var stripe = null;
-    var elements = null;
     var reference = null;
     var cle = null;
+
+    // Au retour d'une page Stancer ouverte en entier : la référence est après le « # ».
+    var luRetour = /^#inscription=([A-Za-z0-9_-]{16,64})$/.exec(location.hash);
+    if (luRetour && new URLSearchParams(location.search).get('retour') === 'stancer') {
+      history.replaceState(null, '', location.pathname);
+      reference = luRetour[1];
+      verifierInscription();
+      return;
+    }
 
     var garde = null;
     try { garde = JSON.parse(sessionStorage.getItem(CLE_INSCRIPTION) || 'null'); } catch (e) { garde = null; }
@@ -196,17 +238,6 @@
         if (!bon && ok) { champ.focus(); ok = false; }
       });
       return ok;
-    }
-
-    function chargerStripe() {
-      if (window.Stripe) return Promise.resolve();
-      return new Promise(function (resoudre, rejeter) {
-        var s = document.createElement('script');
-        s.src = 'https://js.stripe.com/v3/';
-        s.onload = resoudre;
-        s.onerror = rejeter;
-        document.head.appendChild(s);
-      });
     }
 
     form.addEventListener('submit', function (e) {
@@ -245,43 +276,12 @@
         ecrire('[data-montant]', euros(r.montant_centimes));
         var jusqua = new Date(r.retenue_jusqua);
         ecrire('[data-retenue]', jusqua.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }).replace(':', ' h '));
-        return chargerStripe().then(function () {
-          stripe = window.Stripe(racine.dataset.stripe);
-          elements = stripe.elements({
-            clientSecret: r.paiement.secret_stripe,
-            locale: 'fr',
-            appearance: { theme: 'stripe', variables: { colorPrimary: '#613F7F', fontFamily: 'inherit' } },
-          });
-          elements.create('payment', { fields: { billingDetails: { email: 'never', name: 'never' } } }).mount($('[data-carte]'));
-          montrer('carte');
-        }).catch(function () { montrer('panne'); });
+        montrer('carte');
+        integrer($('[data-cadre]'), r.paiement.url_paiement, $('[data-payer-repli]'), verifierInscription);
       });
     });
 
-    payer.addEventListener('click', function () {
-      if (payer.disabled || !stripe) return;
-      payer.disabled = true;
-      payer.classList.add('is-loading');
-      erreur.hidden = true;
-      stripe.confirmPayment({
-        elements: elements,
-        redirect: 'if_required',
-        confirmParams: {
-          payment_method_data: { billing_details: { name: (form.elements.prenom.value + ' ' + form.elements.nom.value).trim(), email: form.elements.email.value.trim() } },
-        },
-      }).then(function (resultat) {
-        if (resultat.error) {
-          payer.disabled = false;
-          payer.classList.remove('is-loading');
-          erreur.textContent = resultat.error.message || 'Le paiement n’a pas abouti.';
-          erreur.hidden = false;
-          return;
-        }
-        verifierInscription();
-      });
-    });
-
-    // Le paiement est envoyé : gestion le confirme (annonce de Stripe, ou sa propre lecture).
+    // Le paiement est envoyé : gestion le relit chez Stancer, et le confirme.
     function verifierInscription() {
       montrer('verification');
       var essais = 0;

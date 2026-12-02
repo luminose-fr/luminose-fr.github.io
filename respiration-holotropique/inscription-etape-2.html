@@ -9,9 +9,10 @@ balises: false
   L'inscription à une journée et son paiement par carte (gestion, SPEC §14.6.6 ;
   contrat §3.3). L'étape 1 (le questionnaire) garde dans l'onglet la journée choisie
   et l'identité ; ici, la personne les vérifie, accepte les modalités, puis gestion
-  garde sa place et crée le paiement — au prix de la journée, que le site n'envoie
-  jamais. Le formulaire de carte est celui de Stripe, dans la page. La mécanique :
-  js/paiement.js. Pas de Tag Manager sur cette page (balises: false).
+  garde sa place et crée le paiement chez Stancer — au prix de la journée, que le site
+  n'envoie jamais. La page de paiement de Stancer s'affiche dans la page, avec un lien
+  vers elle en repli. La mécanique : js/paiement.js. Pas de Tag Manager sur cette page
+  (balises: false).
 
   Le texte des modalités (tarif, annulation, virement) est celui d'avant, inchangé.
   Le code promo n'est pas encore relié à gestion : il n'est pas proposé.
@@ -20,7 +21,6 @@ balises: false
   <div class="campagne-conteneur">
     <div class="res-page" data-paiement="inscription"
          data-api="{{ site.api_origine | default: "https://api.luminose.fr" }}"
-         data-stripe="{{ site.stripe_cle_publique }}"
          data-suite="{{ site.baseurl }}/respiration-holotropique/inscription-etape-3.html">
       {% include reservation/parcours.html etape=2 libelles="Inscription|Paiement|Confirmation" %}
 
@@ -92,14 +92,9 @@ balises: false
 
       <div data-vue="carte" hidden>
         <h1>Paiement par carte</h1>
-        <p>Votre place est gardée jusqu'à <strong data-retenue></strong>, le temps du paiement.</p>
-        <div class="res-panneau">
-          <div data-carte></div>
-        </div>
-        <p class="help is-danger" data-erreur-carte role="alert" hidden></p>
-        <div class="res-actions">
-          <button type="button" class="button is-primary is-medium" data-payer-carte>Payer&nbsp;<span data-montant></span>&nbsp;et finaliser l'inscription</button>
-        </div>
+        <p>Votre place est gardée jusqu'à <strong data-retenue></strong>, le temps du paiement&nbsp;: <strong data-montant></strong>, par carte bancaire, sur la page sécurisée de Stancer, mon prestataire de paiement.</p>
+        <div class="paiement-cadre-conteneur" data-cadre></div>
+        <p class="help">La page de paiement ne s'affiche pas, ou la validation de votre banque reste bloquée&nbsp;? <a href="#" data-payer-repli>Ouvrir la page de paiement</a>.</p>
         <p class="help">Si vous souhaitez recevoir une facture, il vous suffit de me la demander par email ou SMS.</p>
       </div>
 
