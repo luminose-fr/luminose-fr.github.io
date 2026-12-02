@@ -21,11 +21,9 @@
 // - après le paiement, POST /v1/inscriptions/etat jusqu'à « recu », puis l'étape 3.
 //   Au retour d'une page Stancer ouverte en entier : ?retour=stancer#inscription=…
 //
-// La page de Stancer s'affiche DANS la page (une fenêtre intégrée) : la carte se tape
-// sans quitter le site, et Stancer dit où il en est par des messages (postMessage,
-// origine vérifiée). Le lien vers la page de Stancer reste en repli, toujours visible :
-// si la validation de la banque (3-D Secure) ne s'affiche pas dans la fenêtre — certains
-// navigateurs bloquent les fenêtres imbriquées —, la personne y passe d'un clic.
+// Sur ordinateur, la page de Stancer s'affiche DANS la page (une fenêtre intégrée) : la
+// carte se tape sans quitter le site. Sur téléphone, elle s'ouvre en plein écran et ramène
+// ici. Le lien vers la page de Stancer reste en repli, toujours visible.
 //
 // Une panne (pas de réponse, ou une réponse inattendue) dit d'appeler Florent : la
 // page ne devine rien.
@@ -49,6 +47,14 @@
     Array.prototype.forEach.call(racine.querySelectorAll(selecteur), function (el) { el.textContent = texte; });
   }
   function attendre(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  // « jusqu’à 15 h 30 aujourd’hui », « jusqu’au 3 décembre à 15 h 30 » — à l'heure de Paris.
+  function jusquA(iso) {
+    var d = new Date(iso);
+    var jour = function (x) { return x.toLocaleDateString('fr-FR', { timeZone: 'Europe/Paris' }); };
+    var heure = d.toLocaleTimeString('fr-FR', { timeZone: 'Europe/Paris', hour: 'numeric', minute: '2-digit' }).replace(':', ' h ');
+    return jour(d) === jour(new Date()) ? 'jusqu’à ' + heure + ' aujourd’hui'
+      : 'jusqu’au ' + d.toLocaleDateString('fr-FR', { timeZone: 'Europe/Paris', day: 'numeric', month: 'long' }) + ' à ' + heure;
+  }
   function euros(centimes) {
     return (centimes / 100).toLocaleString('fr-FR', { style: 'currency', currency: 'EUR', minimumFractionDigits: centimes % 100 ? 2 : 0 });
   }
@@ -86,6 +92,14 @@
   var STANCER = 'https://payment.stancer.com';
   function integrer(cadre, url, repli, apres, sonder) {
     repli.href = url;
+    // Un téléphone — écran étroit ou pointeur grossier, jamais le seul user-agent : la page
+    // de Stancer en plein écran, plus lisible que dans une fenêtre (choix de Florent,
+    // 02/12/2026). Stancer ramène ici (?retour=stancer, le jeton ou la référence après le
+    // « # »), et la page vérifie le paiement au retour.
+    if (window.matchMedia('(max-width: 768px), (pointer: coarse)').matches) {
+      location.assign(url);
+      return;
+    }
     var f = document.createElement('iframe');
     f.src = url;
     f.title = 'Paiement par carte bancaire, chez Stancer';
@@ -104,7 +118,7 @@
     window.addEventListener('message', function (e) {
       if (e.origin !== STANCER || e.source !== f.contentWindow || !e.data || typeof e.data !== 'object') return;
       var hauteur = Number(e.data.height);
-      if (hauteur > 0) f.style.height = Math.min(1400, hauteur + 16) + 'px';
+      if (hauteur > 0) f.style.height = Math.max(560, Math.min(1400, hauteur + 24)) + 'px';
       if (e.data.status === 'secure-auth-start') {
         clearTimeout(minuterie);
         minuterie = setTimeout(function () { repli.classList.add('est-mis-en-avant'); }, 60000);
@@ -300,8 +314,7 @@
         try { sessionStorage.removeItem(CLE_INSCRIPTION); } catch (e2) { /* rien à effacer */ }
         if (r.paiement.mode === 'aucun') return location.assign(racine.dataset.suite);
         ecrire('[data-montant]', euros(r.montant_centimes));
-        var jusqua = new Date(r.retenue_jusqua);
-        ecrire('[data-retenue]', jusqua.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }).replace(':', ' h '));
+        ecrire('[data-retenue]', jusquA(r.retenue_jusqua));
         montrer('carte');
         integrer($('[data-cadre]'), r.paiement.url_paiement, $('[data-payer-repli]'), verifierInscription, function () {
           return appeler('/v1/inscriptions/etat', { inscription: reference }).then(function (e) { return e && e.ok ? e.paiement : null; });

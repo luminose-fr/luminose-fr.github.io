@@ -1375,16 +1375,19 @@ $ciel-plein: linear-gradient(var(--ciel-haut), var(--ciel-haut)) fill 0 / 0 / 0 
 
 
 // --- Le paiement dans la page (js/paiement.js) ---
-// La page de paiement de Stancer, dans une fenêtre intégrée : toute la largeur de la
-// colonne, la hauteur que Stancer annonce (une valeur de départ suffisante en attendant).
+// La page de paiement de Stancer, dans une fenêtre intégrée — sur ordinateur seulement (sur
+// téléphone, elle s'ouvre en plein écran) : sans cadre, toute la largeur de la colonne,
+// assez haute pour le formulaire et la validation de la banque ; puis js/paiement.js pose
+// la hauteur que Stancer annonce.
 .paiement-cadre-conteneur { margin: 1rem 0; }
 .paiement-cadre {
   display: block;
   width: 100%;
-  height: 44rem;
+  height: 820px;
   border: 0;
   border-radius: 12px;
   background: #fff;
+  box-shadow: 0 0 0 1px #E8DEF6; // la bordure claire de la palette d’interface
 }
 // Le repli, mis en avant quand la validation de la banque tarde dans la fenêtre.
 .est-mis-en-avant { font-weight: 700; }
