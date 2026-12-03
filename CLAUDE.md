@@ -78,7 +78,9 @@ Cloudflare (`_recette/`) qui le ferme, le rend inerte et le signale.
 3. **Inerte.** Rien ne part vers Make, Calendly, Stripe, Stancer, Brevo, Tag
    Manager, Google Ads ni Mixpanel : la politique de sécurité du contenu du
    Worker les bloque, et les liens vers ces services sont rendus inertes. Rien
-   n'est mesuré en recette.
+   n'est mesuré en recette. Un écart, décidé par Florent le 03/12/2026 : la page de
+   paiement Stancer s'affiche en recette (`https://payment.stancer.com`, en cadre
+   seulement), avec la clé de test de la recette ; rien n'y est débité.
 4. **Reconnaissable.** La pastille « Recette » sur chaque page ; la toucher
    montre la branche, le commit, et les appels bloqués.
 

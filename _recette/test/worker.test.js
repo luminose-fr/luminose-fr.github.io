@@ -245,15 +245,22 @@ test('la politique : chaque origine dans sa seule directive', async () => {
   assert.deepEqual(d['connect-src'], ["'self'", 'https://api-recette.luminose.fr']);
   assert.deepEqual(d['form-action'], ["'self'", 'https://api-recette.luminose.fr']);
   assert.deepEqual(d['img-src'], ["'self'", 'data:', 'https://i.ytimg.com']);
-  assert.deepEqual(d['frame-src'], ['https://www.youtube-nocookie.com', 'https://www.youtube.com']);
+  // L'écart du 03/12/2026 : la page de paiement de Stancer, en cadre, et elle seule.
+  assert.deepEqual(d['frame-src'], ['https://www.youtube-nocookie.com', 'https://www.youtube.com', 'https://payment.stancer.com']);
   assert.deepEqual(d['script-src'], ["'self'", "'unsafe-inline'", 'https://www.youtube.com']);
   assert.deepEqual(d['style-src'], ["'self'", "'unsafe-inline'"]);
   assert.deepEqual(d['worker-src'], ["'none'"]);
   assert.deepEqual(d['object-src'], ["'none'"]);
   assert.deepEqual(d['base-uri'], ["'self'"]);
-  // Aucun service, nulle part.
+  // Stancer : une seule mention, dans frame-src ; ni script, ni requête, ni formulaire.
+  assert.equal(csp.split('stancer').length - 1, 1);
+  for (const k of ['script-src', 'connect-src', 'form-action', 'img-src', 'style-src', 'default-src']) {
+    assert.ok(!d[k].some((o) => o.includes('stancer')), k);
+  }
+  // Aucun autre service, nulle part.
+  const sansStancer = csp.replace(' https://payment.stancer.com', '');
   for (const service of ['calendly', 'stripe', 'stancer', 'make.com', 'sibforms', 'brevo', 'google.com', 'googletagmanager', 'doubleclick', 'mixpanel', 'mxpnl', 'fonts.net', 'unsafe-eval', '*']) {
-    assert.ok(!csp.includes(service), service);
+    assert.ok(!sansStancer.includes(service), service);
   }
 });
 
