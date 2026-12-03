@@ -372,8 +372,10 @@
   <section class="res-ecran" data-ecran="confiance" data-si-coordonnees>
     <h1 tabindex="-1">Votre personne de confiance</h1>
     <p class="res-intro">La personne à contacter en cas de nécessité. Prévenez-la que vous me confiez ses coordonnées.</p>
-    <div class="res-panneau">
-      <div class="res-champ res-champ-court" data-requis>
+    {% comment %} La même carte que « Vos coordonnées » : la civilité sur sa ligne, puis deux
+    colonnes à partir de 769 px, une seule sur téléphone (Florent, 03/12/2026). {% endcomment %}
+    <div class="res-panneau res-coordonnees">
+      <div class="res-champ res-champ-court res-champ-civilite" data-requis>
         <label for="pc-genre">Civilité</label>
         <div class="select"><select class="is-purple-bordered" id="pc-genre" name="coordonnees_secours[genre]">
           <option value=""></option>
