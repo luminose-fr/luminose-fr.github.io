@@ -47,6 +47,9 @@ balises: false
             </ul>
           </div>
           <div class="res-panneau">
+            {% comment %} Les coordonnées : la même disposition que « Vos coordonnées »
+            (deux colonnes à partir de 769 px, une sur téléphone ; Florent, 03/12/2026). {% endcomment %}
+            <div class="res-coordonnees">
             <div class="res-champ" data-requis>
               <label for="insc-prenom">Prénom</label>
               <input class="input is-purple-bordered" id="insc-prenom" type="text" name="prenom" autocomplete="given-name" required maxlength="80">
@@ -65,6 +68,7 @@ balises: false
             <div class="res-champ">
               <label for="insc-telephone">Téléphone portable</label>
               <input class="input is-purple-bordered" id="insc-telephone" type="tel" name="telephone" autocomplete="tel" maxlength="30" pattern="[0-9+ ().\-]*">
+            </div>
             </div>
             <input type="text" name="site_web" value="" class="is-hidden" tabindex="-1" autocomplete="off" aria-hidden="true">
             <div class="res-declaration" data-requis>
