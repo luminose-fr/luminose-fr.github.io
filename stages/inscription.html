@@ -18,7 +18,7 @@ sitemap: false
   <div class="campagne-conteneur">
     <div class="res-page">
       {% if journees_site.size > 0 %}
-      {% include reservation/parcours.html surtitre="Journée en groupe" etape=1 libelles="Inscription|Paiement|Confirmation" %}
+      {% include reservation/parcours.html surtitre="Stage" etape=1 libelles="Inscription|Paiement|Confirmation" %}
       {% include reservation/questionnaire.html contexte="groupe" questionnaire="non" intitule="Méditation en groupe." evenements=journees_site suite="/maquettes/reservation/paiement.html?stage=sans-breathwork" reel="oui" %}
       {% else %}
       <h1>Inscription à une journée</h1>
