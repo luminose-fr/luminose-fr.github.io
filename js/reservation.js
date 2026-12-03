@@ -105,6 +105,8 @@
     nom: recus.invitee_last_name || '',
     email: recus.invitee_email || '',
     telephone: recus.text_reminder_number || '',
+    // Choisie au rendez-vous (js/reservation-rdv.js) : Mme, M. ou Autre, rien d'autre.
+    civilite: ['Mme', 'M.', 'Autre'].indexOf(recus.invitee_civilite) >= 0 ? recus.invitee_civilite : '',
     journee: recus.notion_page_id || ''
   };
   var arriveAvecDesDonnees = Object.keys(arrivee).some(function (cle) { return arrivee[cle]; });
@@ -150,6 +152,8 @@
         if (champ && reservation[cle]) champ.value = reservation[cle];
       });
     }
+    var choixCivilite = form.elements['coordonnees_participant[genre]'];
+    if ((contexte === 'seance' || contexte === 'decouverte') && choixCivilite && reservation.civilite) choixCivilite.value = reservation.civilite;
     tous('input[name="notion_page_id"][type="radio"]').forEach(function (radio) {
       if (reservation.journee && radio.value === reservation.journee) radio.checked = true;
     });
@@ -356,6 +360,10 @@
     if (!aDemander) identite.dataset.inactif = '';
   }
 
+  // La civilité choisie au rendez-vous n'est pas redemandée : le champ garde sa valeur
+  // et part comme avant, quand l'écran où il se trouve est actif.
+  var civiliteConnue = (contexte === 'seance' || contexte === 'decouverte') && !!reservation.civilite;
+
   // ——— La journée déjà choisie sur la page d'un évènement ———
   // Le bouton « S'inscrire » d'une page d'évènement porte ?notion_page_id=<id>
   // (_plugins/page_drop.rb). Reçue ainsi, la date est retenue : l'écran du choix cède
@@ -426,6 +434,10 @@
   var ecranVous = ecranNomme('vous')[0];
   var carteVous = ecranVous && ecranVous.querySelector('.res-panneau');
   function placerLaCivilite() {
+    if (blocCivilite && civiliteConnue) {
+      blocCivilite.hidden = true;
+      blocCivilite.querySelector('select').value = reservation.civilite;
+    }
     if (!blocCivilite || !carteVous) return;
     var ecranIdentite = carteIdentite.closest('[data-ecran]');
     var aCote = blocPrenom && !blocPrenom.hidden && !('inactif' in ecranIdentite.dataset) && version() === 'complet';

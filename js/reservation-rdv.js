@@ -418,6 +418,8 @@
       suite.searchParams.set('invitee_last_name', form.elements['identite[nom]'].value.trim());
       suite.searchParams.set('invitee_email', form.elements['identite[email]'].value.trim());
       suite.searchParams.set('text_reminder_number', form.elements['identite[telephone]'].value.trim());
+      // La civilité, demandée ici pour que le questionnaire ne la redemande pas.
+      if (form.elements['identite[civilite]']) suite.searchParams.set('invitee_civilite', form.elements['identite[civilite]'].value);
     }
     e.detail.suite = suite.pathname + suite.search + suite.hash;
   });

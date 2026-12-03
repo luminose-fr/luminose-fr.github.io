@@ -8,7 +8,8 @@
     seance_breathwork — la clé du type dans gestion ;
   - intro : la phrase qui dit ce qu'on réserve, sous le premier titre ;
   - suite : la page qui suit une réservation réussie (le questionnaire, ou la confirmation) ;
-  - transmettre : « oui » quand la suite est le questionnaire, qui ne redemande pas l'identité ;
+  - transmettre : « oui » quand la suite est le questionnaire, qui ne redemande pas l'identité
+    ni la civilité : celle-ci se demande donc ici ;
   - parcours : le nom du parcours pour la mesure (js/reservation.js), « rendez-vous » par
     défaut ; « decouverte » sur la page de la découverte du breathwork ;
   - retour_libelle, retour_adresse : le lien de retour du premier écran, vers l'écran
@@ -134,6 +135,21 @@
   <section class="res-ecran" data-ecran="identite">
     <h1 tabindex="-1">{% if pour_qui == "enfant" %}L'enfant et son parent{% else %}Vos coordonnées{% endif %}</h1>
     <div class="res-panneau res-coordonnees">
+      {% comment %} La suite est le questionnaire de santé : il demande la civilité. Elle se
+        demande ici, près du prénom, et le questionnaire la reprend sans la redemander
+        (invitee_civilite, js/reservation-rdv.js). Elle ne part pas avec la réservation. {% endcomment %}
+      {% if include.transmettre == "oui" and pour_qui != "enfant" %}
+      <div class="res-champ res-champ-court res-champ-civilite" data-requis>
+        <label for="rdv-civilite">Civilité</label>
+        <div class="select"><select class="is-purple-bordered" id="rdv-civilite" name="identite[civilite]" autocomplete="honorific-prefix">
+          <option value=""></option>
+          <option value="Mme">Mme</option>
+          <option value="M.">M.</option>
+          <option value="Autre">Autre</option>
+        </select></div>
+        <p class="help is-danger res-erreur">Choisissez une civilité.</p>
+      </div>
+      {% endif %}
       <div class="res-champ" data-requis>
         <label for="rdv-prenom">{% if pour_qui == "enfant" %}Prénom de l'enfant{% else %}Prénom{% endif %}</label>
         <input class="input is-purple-bordered" id="rdv-prenom" type="text" name="identite[prenom]"{% unless pour_qui == "enfant" %} autocomplete="given-name"{% endunless %}>
