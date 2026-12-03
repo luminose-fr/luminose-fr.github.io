@@ -15,6 +15,11 @@ balises: false
   vers elle en repli. La mécanique : js/paiement.js. Pas de Tag Manager sur cette page
   (balises: false).
 
+  Une inscription vaut sans paiement (Florent, 03/12/2026) : la place reste gardée. « Je
+  paierai par virement » enregistre l'inscription en mode virement, et le RIB part par
+  e-mail avec un lien pour payer par carte. Ce lien (#paiement=<jeton>) rouvre cette page
+  sur le paiement, sans redemander les coordonnées.
+
   Le texte des modalités (tarif, annulation, virement) est celui d'avant, inchangé.
   Le code promo : « Appliquer » demande à gestion ce qu'il reste à payer
   (/v1/inscriptions/code-promo) ; l'inscription renvoie le code, et gestion refait le
@@ -81,16 +86,42 @@ balises: false
               <li><small>Adresse du titulaire : We Love Users, 2 Av de Verdun, Moulin de Barrelles, 31290, Villefranche-de-Lauragais</small></li>
               <li><small>Domiciliation : Qonto (Olinda SAS), 18 rue de Navarin, 75009 Paris, France</small></li>
             </ul>
+            <p>Votre place est gardée dès maintenant&nbsp;; vous recevez ces coordonnées par e-mail, avec un lien pour payer par carte si vous changez d'avis.</p>
+            <div class="res-actions">
+              <button type="button" class="button is-primary is-outlined" data-virement>Je paierai par virement</button>
+            </div>
           </details>
         </div>
       </form>
 
+      <div data-vue="chargement" role="status" hidden>
+        <h1>Paiement</h1>
+        <p>Je prépare votre paiement…</p>
+      </div>
+
       <div data-vue="carte" hidden>
         <h1>Paiement par carte</h1>
-        <p>Votre place est gardée <strong data-retenue></strong>, le temps du paiement&nbsp;: <strong data-montant></strong>, par carte bancaire, sur la page sécurisée de Stancer, mon prestataire de paiement.</p>
+        <p data-libelle hidden></p>
+        <p>Votre place est gardée. Il reste à régler <strong data-montant></strong>, par carte bancaire, sur la page sécurisée de Stancer, mon prestataire de paiement.</p>
         <div class="paiement-cadre-conteneur" data-cadre></div>
         <p class="help">La page de paiement ne s'affiche pas, ou la validation de votre banque reste bloquée&nbsp;? <a href="#" data-payer-repli>Ouvrir la page de paiement</a>.</p>
         <p class="help">Si vous souhaitez recevoir une facture, il vous suffit de me la demander par email ou SMS.</p>
+      </div>
+
+      <div data-vue="virement" hidden>
+        <h1>Votre place est gardée</h1>
+        <p>Je vous envoie par e-mail les coordonnées bancaires pour votre virement de <strong data-montant></strong>. Merci de préciser votre <strong>nom, prénom et la date de la journée</strong> dans l'objet du virement.</p>
+        <p>Dès réception, je vous confirme votre inscription. Si vous préférez finalement payer par carte, le lien est dans l'e-mail.</p>
+      </div>
+
+      <div data-vue="deja-reglee" hidden>
+        <h1>Votre inscription est réglée</h1>
+        <p>Je n'attends plus rien de votre part pour <span data-libelle-texte></span>. À très bientôt&nbsp;!</p>
+      </div>
+
+      <div data-vue="invalide" hidden>
+        <h1>Ce lien ne permet plus de payer</h1>
+        <p>La journée est passée, ou votre inscription a changé. Écrivez-moi à <a href="mailto:florent@luminose.fr?subject=Inscription journée">florent@luminose.fr</a> et je vous réponds rapidement.</p>
       </div>
 
       <div data-vue="verification" role="status" hidden>
@@ -105,8 +136,8 @@ balises: false
 
       <div data-vue="echoue" hidden>
         <h1>Le paiement n'a pas abouti</h1>
-        <p>Votre place n'est plus gardée. Vous pouvez recommencer l'inscription, ou m'écrire à <a href="mailto:florent@luminose.fr?subject=Inscription journée">florent@luminose.fr</a>.</p>
-        <div class="res-actions"><a class="button is-primary" href="{{ site.baseurl }}/respiration-holotropique/inscription-etape-1.html">Recommencer l'inscription</a></div>
+        <p>Votre place reste gardée. Vous pouvez réessayer maintenant&nbsp;; vous recevrez aussi par e-mail un lien pour payer plus tard, par carte ou par virement. Une question&nbsp;? <a href="mailto:florent@luminose.fr?subject=Inscription journée">florent@luminose.fr</a>.</p>
+        <div class="res-actions"><button type="button" class="button is-primary" data-reessayer>Réessayer le paiement</button></div>
       </div>
 
       <div data-vue="complet" hidden>

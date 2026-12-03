@@ -20,6 +20,11 @@
 //   l'adresse du paiement chez Stancer ;
 // - après le paiement, POST /v1/inscriptions/etat jusqu'à « recu », puis l'étape 3.
 //   Au retour d'une page Stancer ouverte en entier : ?retour=stancer#inscription=…
+// - « Je paierai par virement » (03/12/2026) : POST /v1/inscriptions avec paiement
+//   « virement » — la place est gardée, le RIB part par e-mail avec un lien de paiement ;
+// - ce lien (#paiement=<jeton>) rouvre la page sur le paiement, sans redemander les
+//   coordonnées : POST /v1/inscriptions/paiement. Après un paiement manqué, « Réessayer »
+//   rappelle la même adresse avec la référence que la page tient déjà.
 //
 // Sur ordinateur, la page de Stancer s'affiche DANS la page (une fenêtre intégrée) : la
 // carte se tape sans quitter le site. Sur téléphone, elle s'ouvre en plein écran et ramène
@@ -47,14 +52,6 @@
     Array.prototype.forEach.call(racine.querySelectorAll(selecteur), function (el) { el.textContent = texte; });
   }
   function attendre(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
-  // « jusqu’à 15 h 30 aujourd’hui », « jusqu’au 3 décembre à 15 h 30 » — à l'heure de Paris.
-  function jusquA(iso) {
-    var d = new Date(iso);
-    var jour = function (x) { return x.toLocaleDateString('fr-FR', { timeZone: 'Europe/Paris' }); };
-    var heure = d.toLocaleTimeString('fr-FR', { timeZone: 'Europe/Paris', hour: 'numeric', minute: '2-digit' }).replace(':', ' h ');
-    return jour(d) === jour(new Date()) ? 'jusqu’à ' + heure + ' aujourd’hui'
-      : 'jusqu’au ' + d.toLocaleDateString('fr-FR', { timeZone: 'Europe/Paris', day: 'numeric', month: 'long' }) + ' à ' + heure;
-  }
   function euros(centimes) {
     return (centimes / 100).toLocaleString('fr-FR', { style: 'currency', currency: 'EUR', minimumFractionDigits: centimes % 100 ? 2 : 0 });
   }
@@ -242,8 +239,36 @@
   function inscription() {
     var form = $('[data-inscription]');
     var bouton = $('[data-continuer]');
+    var boutonVirement = $('[data-virement]');
     var reference = null;
     var cle = null;
+
+    // Payer une inscription déjà enregistrée : par le jeton du lien reçu, ou par la référence.
+    function payer(corps) {
+      montrer('chargement');
+      appeler('/v1/inscriptions/paiement', corps).then(function (r) {
+        if (!r) return montrer('panne');
+        if (r.ok !== true) {
+          if (r.motif === 'lien_invalide') return montrer('invalide');
+          if (r.motif === 'journee_complete') return montrer('complet');
+          return montrer('panne');
+        }
+        reference = r.inscription;
+        ecrire('[data-libelle]', r.libelle);
+        ecrire('[data-libelle-texte]', r.libelle);
+        ecrire('[data-montant]', euros(r.montant_centimes));
+        if (r.paiement === 'recu' || !r.url_paiement) return montrer('deja-reglee');
+        var libelle = $('[data-libelle]');
+        if (libelle) libelle.hidden = false;
+        montrer('carte');
+        integrer($('[data-cadre]'), r.url_paiement, $('[data-payer-repli]'), verifierInscription, sonderInscription);
+      });
+    }
+    function sonderInscription() {
+      return appeler('/v1/inscriptions/etat', { inscription: reference }).then(function (e) { return e && e.ok ? e.paiement : null; });
+    }
+    var reessayer = $('[data-reessayer]');
+    if (reessayer) reessayer.addEventListener('click', function () { if (reference) payer({ inscription: reference }); });
 
     // Au retour d'une page Stancer ouverte en entier : la référence est après le « # ».
     var luRetour = /^#inscription=([A-Za-z0-9_-]{16,64})$/.exec(location.hash);
@@ -251,6 +276,16 @@
       history.replaceState(null, '', location.pathname);
       reference = luRetour[1];
       verifierInscription();
+      return;
+    }
+
+    // Le lien d'un e-mail : le jeton est lu, puis retiré aussitôt de l'adresse.
+    var luLien = /^#paiement=([A-Za-z0-9._-]{1,512})$/.exec(location.hash);
+    // Un autre lien ouvert dans le même onglet ne recharge pas la page : on la recharge.
+    window.addEventListener('hashchange', function () { if (/^#paiement=/.test(location.hash)) location.reload(); });
+    if (luLien) {
+      history.replaceState(null, '', location.pathname);
+      payer({ jeton: luLien[1] });
       return;
     }
 
@@ -322,11 +357,13 @@
       return ok;
     }
 
-    form.addEventListener('submit', function (e) {
-      e.preventDefault();
-      if (bouton.disabled || !valide()) return;
+    // `mode` : « carte » (le bouton principal) ou « virement ».
+    function envoyer(mode) {
+      var actif = mode === 'virement' ? boutonVirement : bouton;
+      if (bouton.disabled || (boutonVirement && boutonVirement.disabled) || !valide()) return;
       bouton.disabled = true;
-      bouton.classList.add('is-loading');
+      if (boutonVirement) boutonVirement.disabled = true;
+      actif.classList.add('is-loading');
       // Une clé par envoi : un double clic, une relance après une coupure rendent la même
       // inscription, sans seconde place (règle 5 de gestion).
       cle = cle || nouvelleCle();
@@ -339,14 +376,15 @@
           email: identite.email,
           telephone: identite.telephone || null,
         },
-        paiement: 'carte',
+        paiement: mode,
         site_web: form.elements.site_web.value,
       };
       if (questionnaireEnvoi) envoi.questionnaire_envoi = questionnaireEnvoi;
       if (codeApplique) envoi.code_promo = codeApplique;
       appeler('/v1/inscriptions', envoi).then(function (r) {
         bouton.disabled = false;
-        bouton.classList.remove('is-loading');
+        if (boutonVirement) boutonVirement.disabled = false;
+        actif.classList.remove('is-loading');
         if (!r) { cle = null; return montrer('panne'); }
         if (r.ok !== true) {
           cle = null;
@@ -360,13 +398,13 @@
         try { sessionStorage.removeItem(CLE_INSCRIPTION); } catch (e2) { /* rien à effacer */ }
         if (r.paiement.mode === 'aucun') return location.assign(racine.dataset.suite);
         ecrire('[data-montant]', euros(r.montant_centimes));
-        ecrire('[data-retenue]', jusquA(r.retenue_jusqua));
+        if (r.paiement.mode === 'virement') return montrer('virement');
         montrer('carte');
-        integrer($('[data-cadre]'), r.paiement.url_paiement, $('[data-payer-repli]'), verifierInscription, function () {
-          return appeler('/v1/inscriptions/etat', { inscription: reference }).then(function (e) { return e && e.ok ? e.paiement : null; });
-        });
+        integrer($('[data-cadre]'), r.paiement.url_paiement, $('[data-payer-repli]'), verifierInscription, sonderInscription);
       });
-    });
+    }
+    form.addEventListener('submit', function (e) { e.preventDefault(); envoyer('carte'); });
+    if (boutonVirement) boutonVirement.addEventListener('click', function () { envoyer('virement'); });
 
     // Le paiement est envoyé : gestion le relit chez Stancer, et le confirme.
     function verifierInscription() {
