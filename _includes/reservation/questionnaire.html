@@ -234,6 +234,23 @@
   <section class="res-ecran" data-ecran="identite">
     <h1 tabindex="-1">Vos coordonnées</h1>
     <div class="res-panneau res-coordonnees">
+      {% comment %} La civilité, sur sa ligne, juste avant le prénom et le nom (Florent,
+      03/12/2026) : avec le questionnaire de santé seulement, qui l'envoie avec les
+      coordonnées. Quand la réservation porte déjà le prénom et le nom, qui ne sont pas
+      redemandés ici, js/reservation.js la remet en tête de « À propos de vous ».
+      {% endcomment %}
+      {% if avec_questionnaire %}
+      <div class="res-champ res-champ-court res-champ-civilite" data-requis data-civilite>
+        <label for="genre">Civilité</label>
+        <div class="select"><select class="is-purple-bordered" id="genre" name="coordonnees_participant[genre]" autocomplete="honorific-prefix">
+          <option value=""></option>
+          <option value="Mme">Mme</option>
+          <option value="M.">M.</option>
+          <option value="Autre">Autre</option>
+        </select></div>
+        <p class="help is-danger res-erreur">Choisissez une civilité.</p>
+      </div>
+      {% endif %}
       <div class="res-champ" data-requis data-identite="prenom">
         <label for="prenom">Prénom</label>
         <input class="input is-purple-bordered" id="prenom" type="text" name="coordonnees_participant[prenom]" autocomplete="given-name">
@@ -286,16 +303,6 @@
   <section class="res-ecran" data-ecran="vous" data-si-coordonnees>
     <h1 tabindex="-1">À propos de vous</h1>
     <div class="res-panneau">
-      <div class="res-champ res-champ-court" data-requis>
-        <label for="genre">Civilité</label>
-        <div class="select"><select class="is-purple-bordered" id="genre" name="coordonnees_participant[genre]" autocomplete="honorific-prefix">
-          <option value=""></option>
-          <option value="Mme">Mme</option>
-          <option value="M.">M.</option>
-          <option value="Autre">Autre</option>
-        </select></div>
-        <p class="help is-danger res-erreur">Choisissez une civilité.</p>
-      </div>
       {% comment %} Trois champs courts : le pavé numérique d'un téléphone n'a pas de barre
       oblique. Le script recompose la date au format attendu par Make (jj/mm/aaaa) dans le
       champ caché. À partir de 16 ans (décision du 24/11/2026). {% endcomment %}

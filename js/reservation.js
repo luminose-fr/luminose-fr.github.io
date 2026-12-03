@@ -413,7 +413,32 @@
 
   // Une question d'une autre version, ou un écran hors de la suite, n'est ni vérifié
   // ni envoyé.
+  // ——— La civilité, près du prénom et du nom (Florent, 03/12/2026) ———
+  // Elle est écrite dans « Vos coordonnées », juste avant le prénom. Elle y reste quand
+  // le prénom y est demandé et que les coordonnées seront envoyées (version complète) ;
+  // sinon — le prénom et le nom viennent de la réservation, ou la version de suivi ne
+  // demande les coordonnées que si elles ont changé — elle passe en tête de « À propos
+  // de vous », qui ne s'affiche que lorsque les coordonnées sont demandées. Le champ est
+  // le même : son nom, et donc ce qui part, ne changent pas.
+  var blocCivilite = form.querySelector('[data-civilite]');
+  var carteIdentite = blocCivilite && blocCivilite.parentNode;
+  var blocPrenom = carteIdentite && carteIdentite.querySelector('[data-identite="prenom"]');
+  var ecranVous = ecranNomme('vous')[0];
+  var carteVous = ecranVous && ecranVous.querySelector('.res-panneau');
+  function placerLaCivilite() {
+    if (!blocCivilite || !carteVous) return;
+    var ecranIdentite = carteIdentite.closest('[data-ecran]');
+    var aCote = blocPrenom && !blocPrenom.hidden && !('inactif' in ecranIdentite.dataset) && version() === 'complet';
+    if (aCote) {
+      if (blocCivilite.nextElementSibling !== blocPrenom) carteIdentite.insertBefore(blocCivilite, blocPrenom);
+      blocCivilite.querySelector('select').disabled = false;
+    } else if (carteVous.firstElementChild !== blocCivilite) {
+      carteVous.insertBefore(blocCivilite, carteVous.firstElementChild);
+    }
+  }
+
   function appliquerVersion() {
+    placerLaCivilite();
     var v = version();
     tous('[data-version]').forEach(function (el) {
       var visible = el.dataset.version === v;

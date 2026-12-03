@@ -1399,6 +1399,11 @@ $ciel-plein: linear-gradient(var(--ciel-haut), var(--ciel-haut)) fill 0 / 0 / 0 
     // Le champ court (l'âge de l'enfant) garde sa largeur dans sa colonne.
     > .res-champ-court { max-width: none; }
     > .res-champ-court > .input { max-width: 10rem; }
+
+    // La civilité : sur sa ligne, juste avant le prénom et le nom ; sa liste garde la
+    // largeur d'un champ court (Florent, 03/12/2026).
+    > .res-champ-civilite { grid-column: 1 / -1; }
+    > .res-champ-civilite > .select { max-width: 10rem; }
   }
 }
 
