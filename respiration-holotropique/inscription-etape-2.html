@@ -8,7 +8,8 @@ balises: false
 {% comment %}
   L'inscription à une journée et son paiement par carte (gestion, SPEC §14.6.6 ;
   contrat §3.3). L'étape 1 (le questionnaire) garde dans l'onglet la journée choisie
-  et l'identité ; ici, la personne les vérifie, accepte les modalités, puis gestion
+  et l'identité, qui ne se redemande pas ici et ne se modifie pas en ligne (Florent,
+  03/12/2026, comme pour les séances) ; ici, la personne accepte les modalités, puis gestion
   garde sa place et crée le paiement chez Stancer — au prix de la journée, que le site
   n'envoie jamais. La page de paiement de Stancer s'affiche dans la page, avec un lien
   vers elle en repli. La mécanique : js/paiement.js. Pas de Tag Manager sur cette page
@@ -47,29 +48,6 @@ balises: false
             </ul>
           </div>
           <div class="res-panneau">
-            {% comment %} Les coordonnées : la même disposition que « Vos coordonnées »
-            (deux colonnes à partir de 769 px, une sur téléphone ; Florent, 03/12/2026). {% endcomment %}
-            <div class="res-coordonnees">
-            <div class="res-champ" data-requis>
-              <label for="insc-prenom">Prénom</label>
-              <input class="input is-purple-bordered" id="insc-prenom" type="text" name="prenom" autocomplete="given-name" required maxlength="80">
-              <p class="help is-danger res-erreur">Indiquez votre prénom.</p>
-            </div>
-            <div class="res-champ" data-requis>
-              <label for="insc-nom">Nom</label>
-              <input class="input is-purple-bordered" id="insc-nom" type="text" name="nom" autocomplete="family-name" required maxlength="80">
-              <p class="help is-danger res-erreur">Indiquez votre nom.</p>
-            </div>
-            <div class="res-champ" data-requis>
-              <label for="insc-email">E-mail</label>
-              <input class="input is-purple-bordered" id="insc-email" type="email" name="email" autocomplete="email" required maxlength="254">
-              <p class="help is-danger res-erreur">Indiquez une adresse e-mail valide.</p>
-            </div>
-            <div class="res-champ">
-              <label for="insc-telephone">Téléphone portable</label>
-              <input class="input is-purple-bordered" id="insc-telephone" type="tel" name="telephone" autocomplete="tel" maxlength="30" pattern="[0-9+ ().\-]*">
-            </div>
-            </div>
             <input type="text" name="site_web" value="" class="is-hidden" tabindex="-1" autocomplete="off" aria-hidden="true">
             <div class="res-declaration" data-requis>
               <input class="is-checkradio" id="insc-conditions" type="checkbox" name="conditions" required>
@@ -140,6 +118,12 @@ balises: false
       <div data-vue="sans-journee" hidden>
         <h1>Paiement</h1>
         <p>Cette page fait suite au questionnaire d'inscription&nbsp;: la journée choisie n'y est plus.</p>
+        <div class="res-actions"><a class="button is-primary" href="{{ site.baseurl }}/respiration-holotropique/inscription-etape-1.html">Reprendre l'inscription</a></div>
+      </div>
+
+      <div data-vue="sans-identite" hidden>
+        <h1>Paiement</h1>
+        <p>Cette page fait suite au questionnaire d'inscription&nbsp;: vos coordonnées n'y sont plus.</p>
         <div class="res-actions"><a class="button is-primary" href="{{ site.baseurl }}/respiration-holotropique/inscription-etape-1.html">Reprendre l'inscription</a></div>
       </div>
 

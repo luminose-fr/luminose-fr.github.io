@@ -258,10 +258,11 @@
     try { garde = JSON.parse(sessionStorage.getItem(CLE_INSCRIPTION) || 'null'); } catch (e) { garde = null; }
     var evenement = garde && garde.evenement ? String(garde.evenement).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 64) : null;
     if (!evenement) { montrer('sans-journee'); return; }
-    // L'identité saisie à l'étape 1, à vérifier : elle n'est pas redemandée.
-    ['prenom', 'nom', 'email', 'telephone'].forEach(function (champ) {
-      if (garde.identite && garde.identite[champ] && form.elements[champ]) form.elements[champ].value = garde.identite[champ];
-    });
+    // L'identité saisie à l'étape 1 : ni redemandée, ni modifiable ici (Florent, 03/12/2026).
+    // Il en manque une part (le téléphone est facultatif) : on reprend l'inscription.
+    function lu(champ) { return garde.identite && garde.identite[champ] ? String(garde.identite[champ]).trim() : ''; }
+    var identite = { prenom: lu('prenom'), nom: lu('nom'), email: lu('email'), telephone: lu('telephone') };
+    if (!identite.prenom || !identite.nom || !identite.email) { montrer('sans-identite'); return; }
     montrer('coordonnees');
     var questionnaireEnvoi = garde.questionnaire_envoi && /^[A-Za-z0-9_-]{16,64}$/.test(garde.questionnaire_envoi) ? garde.questionnaire_envoi : null;
 
@@ -329,15 +330,14 @@
       // Une clé par envoi : un double clic, une relance après une coupure rendent la même
       // inscription, sans seconde place (règle 5 de gestion).
       cle = cle || nouvelleCle();
-      var telephone = form.elements.telephone.value.trim();
       var envoi = {
         cle: cle,
         evenement: evenement,
         identite: {
-          prenom: form.elements.prenom.value.trim(),
-          nom: form.elements.nom.value.trim(),
-          email: form.elements.email.value.trim(),
-          telephone: telephone || null,
+          prenom: identite.prenom,
+          nom: identite.nom,
+          email: identite.email,
+          telephone: identite.telephone || null,
         },
         paiement: 'carte',
         site_web: form.elements.site_web.value,
