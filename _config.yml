@@ -28,6 +28,10 @@ collections:
 
 sass:
   style: compressed # possible values: nested expanded compact compressed
+  # Bulma 1.0.4 emploie encore la fonction if() de Sass, que Sass déclare dépréciée :
+  # sans effet sur les feuilles, ses avertissements noyaient la construction.
+  # Nos propres feuilles ne l'emploient pas.
+  silence_deprecations: [if-function]
 
 exclude: [
           "run.sh",
