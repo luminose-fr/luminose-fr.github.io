@@ -31,7 +31,7 @@ locale interceptée avant de partir et notée, dès le premier chargement.
 | `www.luminose.fr` | document | les 6 pages de redirection (`jekyll-redirect-from`, adresse absolue) | **interne** — construites pour la recette, elles visent `recette.luminose.fr` |
 | `hook.eu1.make.com` | fetch | les questionnaires (2 pages), le paiement, la confirmation de paiement | **service** — bloqué |
 | `assets.calendly.com`, `calendly.com` | script, feuille, cadre | sur presque toutes les pages ; la fenêtre de rendez-vous | **service** — bloqué |
-| `payment.stancer.com` | navigation | `payer-seance` : l'adresse vient de la réponse de Make | **service** — bloqué (Make l'est) |
+| `payment.stancer.com` | cadre, navigation | `payer-seance`, l'inscription à un stage : l'adresse vient de la réponse de l'API de gestion | **affichage**, par écart (03/12/2026) — `frame-src` seulement ; voir plus bas |
 | `js.stripe.com` | script | cité par le code de paiement | **service** — bloqué |
 | `api-recette.luminose.fr` | fetch | la lettre d'information (`POST /v1/newsletter`), depuis le 01/12/2026 : plus de formulaire Brevo ni de reCAPTCHA | **interne** — `connect-src`, l'API de gestion de recette |
 | `www.googletagmanager.com` | script | 80 pages | **service** — bloqué |
@@ -52,12 +52,38 @@ Toutes dépendent d'un appel que la politique bloque, ou restent internes :
 - `_passerAuRendezVous` : interne, après une réponse de Make ;
 - après le message de Calendly (`event_scheduled`) : interne, et Calendly ne
   charge pas ;
-- `payer-seance` : l'adresse de Stancer est construite d'après la réponse de
-  Make, qui ne vient pas ;
+- `payer-seance` et l'inscription à un stage : l'adresse de Stancer vient de la
+  réponse de l'API de gestion de recette (depuis le 03/12/2026, voir l'écart) ;
 - `window.open` du partage sur les réseaux : neutralisé par le script de la
   marque vers toute origine non autorisée.
 
-Aucune navigation par script vers un service ne peut aboutir.
+Aucune navigation par script vers un service ne peut aboutir, sauf celle vers la
+page de paiement de Stancer (voir l'écart ci-dessous).
+
+## Un écart : la page de paiement de Stancer (03/12/2026)
+
+Décidé par Florent le 03/12/2026 : la page de paiement de Stancer s'affiche en
+recette, pour essayer le paiement de bout en bout.
+
+- **Pourquoi rien n'est débité.** L'API de gestion de recette
+  (`api-recette.luminose.fr`, sa porte, qui mène à `gestion-luminose-worker-recette`)
+  n'ouvre un paiement chez Stancer qu'avec une clé de test : hors production
+  (`ENVIRONNEMENT = "recette"`), une clé réelle (`sprod_`) est refusée avant tout
+  appel (`connexionStancer`, `workers/api/src/stancer-api.ts`, dépôt de gestion).
+  Une page de paiement de test n'accepte que les cartes de test de Stancer.
+- **Ce qui est ouvert.** `https://payment.stancer.com`, dans `frame-src` et nulle
+  part ailleurs : la page dans la page, sur ordinateur. Sur téléphone, le site
+  quitte la page pour celle de Stancer (`location.assign`, `js/paiement.js`) : une
+  navigation de la page entière, que la politique ne régit pas, et qui n'a besoin
+  de rien. Les adresses de paiement viennent des réponses de l'API de recette ;
+  aucune n'est écrite dans les pages.
+- **Ce qui reste fermé.** Tout le reste de Stancer : ni script, ni requête, ni
+  formulaire, ni fenêtre (`window.open`) ; un lien écrit dans une page vers
+  `stancer.com` reste inerte.
+- **Le retour.** Stancer ramène la personne à l'adresse que gestion de recette lui
+  donne (`PAGE_PAIEMENT`, `PAGE_INSCRIPTION`). Dans le cadre, une autre origine que
+  Stancer est bloquée ; la page, elle, demande l'état du paiement à l'API toutes
+  les quatre secondes et conclut sans ce retour.
 
 ## Ce que la politique ne peut pas retenir
 
