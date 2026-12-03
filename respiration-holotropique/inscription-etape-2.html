@@ -25,7 +25,7 @@ balises: false
     <div class="res-page" data-paiement="inscription"
          data-api="{{ site.api_origine | default: "https://api.luminose.fr" }}"
          data-suite="{{ site.baseurl }}/respiration-holotropique/inscription-etape-3.html">
-      {% include reservation/parcours.html etape=2 libelles="Inscription|Paiement|Confirmation" %}
+      {% include reservation/parcours.html surtitre="Journée de breathwork holotropique" etape=2 libelles="Inscription|Paiement|Confirmation" %}
 
       <form data-inscription novalidate onsubmit="return false">
         <div data-vue="coordonnees" hidden>
