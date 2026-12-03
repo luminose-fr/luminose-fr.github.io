@@ -54,6 +54,8 @@ const lancer = (config, port, vars) =>
         ...process.env,
         WRANGLER_SEND_METRICS: 'false',
         CLOUDFLARE_CF_FETCH_ENABLED: 'false',
+        // Sans bannière, pas de recherche de mise à jour chez npm (wrangler 4.156).
+        WRANGLER_HIDE_BANNER: 'true',
         NODE_OPTIONS: `--import ${join(ici, 'garde-reseau.mjs')}`,
         RECETTE_JOURNAL_RESEAU: JOURNAL,
         FORCE_COLOR: '0',
