@@ -787,6 +787,8 @@
       },
       reponses: reponses.map(function (r, i) { return { rang: i + 1, question: r.question, reponse: r.reponse }; }),
     };
+    // Le champ piège : vide pour une personne ; rempli, l'API refuse l'envoi.
+    if (form.elements.site_web) envoi.site_web = form.elements.site_web.value;
     if (mode) envoi.mode = mode.value;
     // Le clic d'annonce, avec l'accord du visiteur seulement (js/luminose.js).
     var provenance = window.App && typeof window.App.provenanceReservation === 'function' ? window.App.provenanceReservation() : null;
@@ -851,6 +853,8 @@
     }
     var informations = valeur('informations-complementaires');
     if (informations) envoi.informations = informations;
+    // Le champ piège : vide pour une personne ; rempli, l'API refuse l'envoi.
+    if (form.elements.site_web) envoi.site_web = form.elements.site_web.value;
     // Le lien d'un questionnaire porte sa référence après le # (gestion, §14.5) ; sinon,
     // pour une journée, l'évènement choisi (une inscription, ou chez l'organisateur).
     if (reference) envoi.reference = reference;

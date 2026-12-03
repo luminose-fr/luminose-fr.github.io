@@ -66,6 +66,8 @@
   <p class="is-sr-only" aria-live="polite" data-annonce></p>
   <input type="hidden" name="prestation" value="{{ prestation }}">
   <input type="hidden" name="envoi_id" value="">
+  {% comment %} Le champ piège : invisible, seul un robot le remplit, et l'API refuse alors l'envoi. {% endcomment %}
+  <input type="text" name="site_web" value="" class="is-hidden" tabindex="-1" autocomplete="off" aria-hidden="true">
   {% if contexte == "seance" or contexte == "decouverte" %}<input type="hidden" name="invitee_uuid" value="">{% endif %}
   {% if contexte == "decouverte" %}<input type="hidden" name="version" value="complet">{% endif %}
   {% unless avec_questionnaire %}<input type="hidden" name="version" value="aucune">{% endunless %}
