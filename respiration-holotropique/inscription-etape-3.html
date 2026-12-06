@@ -29,3 +29,14 @@ sitemap: false
     </div>
   </div>
 </section>
+<script>
+  // Le sur-titre : l'évènement et sa date, gardés dans l'onglet par la page du paiement.
+  (function () {
+    var texte = null;
+    try { texte = sessionStorage.getItem('luminose_inscription_surtitre'); } catch (e) { texte = null; }
+    var surtitre = document.querySelector('.res-surtitre');
+    if (!texte || !surtitre) return;
+    surtitre.firstElementChild.textContent = texte;
+    surtitre.title = texte;
+  })();
+</script>

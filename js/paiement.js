@@ -235,6 +235,17 @@
 
   // ——— S'inscrire à une journée et la payer ———
   var CLE_INSCRIPTION = 'luminose_inscription';
+  // Le sur-titre d'une inscription : l'évènement et sa date (06/12/2026), repris de
+  // l'étape 1 ou du libellé de gestion ; gardé dans l'onglet pour la page de fin.
+  var CLE_SURTITRE = 'luminose_inscription_surtitre';
+  function poserLeSurtitre(texte) {
+    var surtitre = document.querySelector('.res-surtitre');
+    texte = texte ? String(texte).trim().slice(0, 200) : '';
+    if (!surtitre || !texte) return;
+    surtitre.firstElementChild.textContent = texte;
+    surtitre.title = texte;
+    try { sessionStorage.setItem(CLE_SURTITRE, texte); } catch (e) { /* sans stockage, la fin dit « Inscription » */ }
+  }
 
   function inscription() {
     var form = $('[data-inscription]');
@@ -254,6 +265,7 @@
           return montrer('panne');
         }
         reference = r.inscription;
+        poserLeSurtitre(r.libelle);
         ecrire('[data-libelle]', r.libelle);
         ecrire('[data-libelle-texte]', r.libelle);
         ecrire('[data-montant]', euros(r.montant_centimes));
@@ -293,6 +305,7 @@
     try { garde = JSON.parse(sessionStorage.getItem(CLE_INSCRIPTION) || 'null'); } catch (e) { garde = null; }
     var evenement = garde && garde.evenement ? String(garde.evenement).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 64) : null;
     if (!evenement) { montrer('sans-journee'); return; }
+    if (garde.surtitre && garde.surtitre !== 'Inscription') poserLeSurtitre(garde.surtitre);
     // L'identité saisie à l'étape 1 : ni redemandée, ni modifiable ici (Florent, 03/12/2026).
     // Il en manque une part (le téléphone est facultatif) : on reprend l'inscription.
     function lu(champ) { return garde.identite && garde.identite[champ] ? String(garde.identite[champ]).trim() : ''; }

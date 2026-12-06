@@ -118,7 +118,7 @@
           {% assign e_places = e.places %}
         {% endif %}
         <div class="res-choix-option">
-          <input class="is-checkradio" id="journee-{{ forloop.index }}" type="radio" name="notion_page_id" value="{{ e_id }}" data-libelle="{{ e_date }}, {{ e_heure }}">
+          <input class="is-checkradio" id="journee-{{ forloop.index }}" type="radio" name="notion_page_id" value="{{ e_id }}" data-libelle="{{ e_date }}, {{ e_heure }}"{% if e.notion_page_id %} data-titre="{{ e.title | escape }}" data-debut="{{ e.date | date_to_xmlschema }}" data-fin="{{ e.date_fin | date_to_xmlschema }}"{% endif %}>
           <label for="journee-{{ forloop.index }}">{{ e_date }}<span class="res-choix-detail">{{ e_heure }}{% if e_places and e_places != "" %} · {{ e_places }}{% endif %}</span></label>
         </div>
         {% endfor %}

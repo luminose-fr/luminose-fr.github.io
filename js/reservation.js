@@ -382,6 +382,35 @@
     } else if (accueilJournee) {
       accueilJournee.dataset.inactif = '';
     }
+    // Le sur-titre de l'inscription : l'évènement et sa date, dès qu'elle est connue
+    // (06/12/2026) ; « Inscription » avant. Le même libellé que gestion écrit dans ses
+    // e-mails : « Journée de breathwork holotropique — samedi 30 janvier ».
+    var poserLeSurtitre = function (radio) {
+      var surtitre = document.querySelector('.res-surtitre');
+      if (!surtitre || !radio || !radio.dataset.titre) return;
+      var texte = radio.dataset.titre + ' — ' + datesDeLaJournee(radio.dataset.debut, radio.dataset.fin);
+      surtitre.firstElementChild.textContent = texte;
+      surtitre.title = texte;
+    };
+    poserLeSurtitre(retenue);
+    tous('input[name="notion_page_id"]', journee).forEach(function (radio) {
+      radio.addEventListener('change', function () { if (radio.checked) poserLeSurtitre(radio); });
+    });
+  }
+
+  // « samedi 30 janvier », « du samedi 6 au dimanche 7 juin », à l'heure de Paris :
+  // comme les dates des e-mails d'inscription de gestion.
+  function datesDeLaJournee(debut, fin) {
+    var d = new Date(debut);
+    var f = fin ? new Date(fin) : null;
+    var ecrire = function (date, avecMois) {
+      var options = { timeZone: 'Europe/Paris', weekday: 'long', day: 'numeric' };
+      if (avecMois) options.month = 'long';
+      return new Intl.DateTimeFormat('fr-FR', options).format(date);
+    };
+    var jour = function (date) { return new Intl.DateTimeFormat('fr-CA', { timeZone: 'Europe/Paris' }).format(date); };
+    if (!f || isNaN(f) || jour(d) === jour(f)) return ecrire(d, true);
+    return 'du ' + ecrire(d, jour(d).slice(0, 7) !== jour(f).slice(0, 7)) + ' au ' + ecrire(f, true);
   }
 
   // ——— La version, et la suite d'écrans qui en découle ———

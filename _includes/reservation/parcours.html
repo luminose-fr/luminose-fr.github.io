@@ -7,6 +7,9 @@
   surtitre (facultatif) : le nom du parcours, écrit une fois par page, sur une ligne
   au-dessus des traits. Il ne change pas d'un écran à l'autre : c'est le titre de
   l'écran (son h1, sur le sol, sous l'arc) qui dit ce qu'on demande (Florent, 02/12/2026).
+  Sur une ligne, coupé par des points de suspension si besoin ; le texte complet est
+  dans `title`. Une inscription y met l'évènement et sa date dès qu'elle est connue
+  (06/12/2026) : js/reservation.js et js/paiement.js le réécrivent.
 
   Deux éléments, parce qu'ils ne défilent pas de la même façon : les traits restent
   collés en haut de l'écran (un repère de 4px, sans prendre de place au clavier), les
@@ -14,7 +17,7 @@
 {% endcomment %}
 {% assign etape = include.etape | plus: 0 %}
 {% assign libelles = include.libelles | split: "|" %}
-{% if include.surtitre %}<p class="res-surtitre">{{ include.surtitre }}</p>{% endif %}
+{% if include.surtitre %}<p class="res-surtitre" title="{{ include.surtitre | escape }}"><span>{{ include.surtitre }}</span></p>{% endif %}
 <div class="res-parcours-traits" aria-hidden="true">
   {% for libelle in libelles %}
   {% assign n = forloop.index %}
