@@ -269,8 +269,10 @@
         <p class="help is-danger res-erreur">Indiquez une adresse e-mail valide.</p>
       </div>
       <div class="res-champ" data-requis data-identite="telephone">
-        <label for="telephone">Téléphone</label>
-        <input class="input is-purple-bordered" id="telephone" type="tel" name="coordonnees_participant[telephone]" autocomplete="tel" data-format="telephone">
+        {% comment %} Le même libellé et la même aide qu'à la réservation (06/12/2026). {% endcomment %}
+        <label for="telephone">Téléphone portable</label>
+        <p class="help" id="telephone-aide">Pour le rappel par SMS.</p>
+        <input class="input is-purple-bordered" id="telephone" type="tel" name="coordonnees_participant[telephone]" autocomplete="tel" data-format="telephone" aria-describedby="telephone-aide">
         <p class="help is-danger res-erreur">Indiquez un numéro de téléphone valide.</p>
       </div>
     </div>
