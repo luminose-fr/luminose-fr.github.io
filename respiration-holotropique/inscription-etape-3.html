@@ -1,30 +1,31 @@
 ---
-layout: default
+layout: campagne
 title: Inscription journée de Respiration Holotropique
 section: evenements
-layout_remove_florent: true
-layout_remove_newsletter: true
 sitemap: false
 ---
-
-<section class="section article confirmation">
-    <div class="container">
-        <div class="content">
-            <div class="columns is-multiline is-centered">
-                <div class="column is-12-mobile is-12-tablet is-7-desktop is-7-widescreen is-7-fullhd ">
-                    <div class="purple-border">
-                        <div class="block">
-                            <h1 class="icon-text"><i class="icon icon-confirmation"></i> Votre inscription est terminée !</h1>
-                            <p>Vous allez recevoir un email de confirmation.</p>
-                            <p>Vous recevrez un rappel par e-mail ainsi que plus de détails sur les aspects pratiques une semaine avec la date de l'atelier.</p>
-                            <div class="light-bg">
-                                <h3>Important</h3>
-                                <p>S'il s'agit de <strong>votre première respiration holotropique avec moi</strong>, je vous contacterai pour faire un entretien d'environ 20 min (téléphone ou visio).</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div> 
-        </div>
+{% comment %}
+  La fin de l'inscription à une journée de breathwork holotropique, après le paiement
+  (ou une inscription sans rien à payer). Une fin de parcours (corrections du
+  06/12/2026) : la barre remplie, le titre à la coche, la carte, « La suite », une
+  seule sortie. Les textes sont ceux d'avant, en attendant la décision de Florent.
+{% endcomment %}
+<section class="campagne-section campagne-etape res-section">
+  <div class="campagne-conteneur">
+    <div class="res-page res-fin">
+      {% include reservation/parcours.html surtitre="Inscription" etape=3 libelles="Inscription|Paiement|Confirmation" avancement=100 %}
+      <h1 class="res-titre-coche"><i class="icon icon-confirmation" aria-hidden="true"></i><span>Votre inscription est terminée !</span></h1>
+      <div class="res-panneau res-fin-carte">
+        <p>Vous allez recevoir un email de confirmation.</p>
+      </div>
+      <div class="res-fin-suite">
+        <h2>La suite</h2>
+        <ol>
+          <li>Vous recevrez un rappel par e-mail ainsi que plus de détails sur les aspects pratiques une semaine avec la date de l'atelier.</li>
+          <li>S'il s'agit de <strong>votre première respiration holotropique avec moi</strong>, je vous contacterai pour faire un entretien d'environ 20 min (téléphone ou visio).</li>
+        </ol>
+      </div>
+      {% include reservation/fin.html %}
     </div>
+  </div>
 </section>

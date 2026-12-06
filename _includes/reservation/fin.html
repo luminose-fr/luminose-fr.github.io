@@ -1,0 +1,28 @@
+{% comment %}
+  Le bas d'une fin de parcours (corrections du 06/12/2026) : les évènements à venir,
+  là où ils étaient déjà proposés (evenements="oui"), puis une seule sortie, vers
+  l'accueil du site. Le haut (la barre à sa dernière étape, le titre à la coche, la
+  carte, « La suite ») est écrit dans chaque page : ses textes sont les siens.
+{% endcomment %}
+{% if include.evenements == "oui" and site.evenements %}
+  {% assign evenements_futurs = site.evenements | where_exp: "evenements", "evenements.date_fin > site.time" %}
+  {% if evenements_futurs.size >= 1 %}{% include confirmation-evenements.html %}{% endif %}
+{% endif %}
+<p class="res-fin-sortie"><a href="{{ site.baseurl }}/">Revenir à l'accueil du site</a></p>
+{% comment %}
+  La date d'un rendez-vous, dans la carte : elle vient de l'adresse (event_start_time),
+  rien de personnel. Sans elle, la carte garde son message, sans date.
+{% endcomment %}
+<script>
+  (function () {
+    var zone = document.querySelector('[data-fin-date]');
+    if (!zone) return;
+    var debut = new URLSearchParams(location.search).get('event_start_time');
+    var date = debut ? new Date(debut) : null;
+    if (!date || isNaN(date)) return;
+    var jour = new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Paris' }).format(date);
+    var heures = new Intl.DateTimeFormat('fr-FR', { hour: 'numeric', minute: '2-digit', hour12: false, timeZone: 'Europe/Paris' }).format(date).split(':');
+    zone.querySelector('strong').textContent = jour.charAt(0).toUpperCase() + jour.slice(1) + ', à ' + Number(heures[0]) + ' h' + (heures[1] !== '00' ? ' ' + heures[1] : '');
+    zone.hidden = false;
+  })();
+</script>

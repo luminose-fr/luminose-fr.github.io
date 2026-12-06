@@ -660,6 +660,14 @@
       // `cle` : la clé de l'envoi, que l'inscription à une journée renvoie à gestion pour
       // lui rattacher ce questionnaire — elle ne dit rien de la personne.
       var depart = { suite: form.dataset.suite, cle: reel ? envoiId.replace(/[^A-Za-z0-9_-]/g, '').slice(0, 64) : null };
+      // La date du rendez-vous suit jusqu'à la fin du parcours, qui la montre dans sa
+      // carte (06/12/2026) : une date, rien de personnel.
+      var debutReserve = adresse.get('event_start_time');
+      if (debutReserve && (contexte === 'seance' || contexte === 'decouverte') && depart.suite) {
+        var versLaFin = new URL(depart.suite, location.origin);
+        versLaFin.searchParams.set('event_start_time', debutReserve);
+        depart.suite = versLaFin.pathname + versLaFin.search + versLaFin.hash;
+      }
       form.dispatchEvent(new CustomEvent('res:envoye', { detail: depart }));
       envoye = true;
       clearTimeout(enregistrementPrevu);

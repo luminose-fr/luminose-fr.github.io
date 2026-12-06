@@ -1,65 +1,57 @@
 ---
-layout: default
+layout: campagne
 title: "Rendez-vous réservé - Luminose"
-layout_remove_florent: true
-layout_remove_newsletter: true
+section: reservation
 sitemap: false
 ---
 {% comment %}
   La confirmation d'un rendez-vous pris sur le site, pour les types sans questionnaire
-  (séance, séance à distance, séance enfant, premier échange). La date et le type
-  arrivent dans l'adresse : rien de personnel. Structure de la confirmation actuelle.
+  (séance, séance à distance, séance enfant, premier échange, entretien avant le
+  breathwork). La date et le type arrivent dans l'adresse : rien de personnel.
+  Une fin de parcours (corrections du 06/12/2026) : le gabarit des parcours, la barre
+  remplie, le titre à la coche, la carte de la date, « La suite », une seule sortie.
+  Le sur-titre est celui de la page du rendez-vous, retrouvé par le type.
 {% endcomment %}
-{% if site.evenements %}
-  {% assign evenements_futurs = site.evenements | where_exp: "evenements", "evenements.date_fin > site.time" %}
-{% endif %}
-{% if evenements_futurs.size >= 1 %}
-  {% assign contient_evenements_futurs = true %}
-  {% assign purple_border_extra_css_class = "with-push-confirmation" %}
-{% else %}
-  {% assign columns_extra_css_class = "is-centered" %}
-{% endif %}
-<section class="section article confirmation confirmation-parcours">
-  <div class="container">
-    <div class="content">
-      <div class="confirmation-colonne" data-confirmation-rdv>
-        <h1 class="confirmation-titre"><i class="icon icon-confirmation" aria-hidden="true"></i> Votre <span class="insecable">rendez-vous</span> est réservé</h1>
-        <div class="confirmation-carte">
-          <p class="confirmation-date" data-rdv-date hidden><strong data-rdv-date-texte></strong></p>
-          <p>Vous allez recevoir un e-mail de confirmation, avec le rendez-vous à ajouter à votre agenda.</p>
-        </div>
-        <div class="confirmation-suite-bloc">
-          <h2>La suite</h2>
-          <ol class="confirmation-suite">
+<section class="campagne-section campagne-etape res-section">
+  <div class="campagne-conteneur">
+    <div class="res-page res-fin" data-confirmation-rdv>
+      {% include reservation/parcours.html surtitre="Rendez-vous" etape=2 libelles="Rendez-vous|Confirmation" avancement=100 %}
+      <h1 class="res-titre-coche"><i class="icon icon-confirmation" aria-hidden="true"></i><span>Votre <span class="insecable">rendez-vous</span> est réservé</span></h1>
+      <div class="res-panneau res-fin-carte">
+        <p class="res-fin-date" data-fin-date hidden><strong></strong></p>
+        <p>Vous allez recevoir un e-mail de confirmation, avec le rendez-vous à ajouter à votre agenda.</p>
+      </div>
+      <div class="res-fin-suite">
+        <h2>La suite</h2>
+        <ol>
           <li data-si-type="seance seance_distance seance_enfant">Le paiement se fait au moins 3 jours avant la séance.</li>
           <li data-si-type="seance_distance rencontre_breathwork">Le lien de la visio est dans l'e-mail de confirmation.</li>
           <li data-si-type="rencontre">En visio, le lien est dans l'e-mail de confirmation. Par téléphone, je vous appelle à l'heure du rendez-vous.</li>
           <li>Un rappel vous est envoyé par e-mail, puis par SMS.</li>
           <li>Pour déplacer ou annuler le rendez-vous, écrivez-moi à <a href="mailto:florent@luminose.fr">florent@luminose.fr</a> ou appelez-moi au <a href="tel:+33637332655">06&nbsp;37&nbsp;33&nbsp;26&nbsp;55</a>.</li>
-          </ol>
-        </div>
+        </ol>
       </div>
-      {% if contient_evenements_futurs %}
-        {% include confirmation-evenements.html %}
-      {% endif %}
+      {% include reservation/fin.html evenements="oui" %}
     </div>
   </div>
 </section>
 <script>
-  // La date et le type viennent de l'adresse ; sans eux, la page reste juste, en plus court.
+  // Le type vient de l'adresse : il choisit les lignes de « La suite » et le sur-titre,
+  // celui de la page où le rendez-vous a été pris. Sans type, la page reste juste.
   (function () {
     var bloc = document.querySelector('[data-confirmation-rdv]');
-    var adresse = new URLSearchParams(location.search);
-    var type = adresse.get('type') || '';
+    var type = new URLSearchParams(location.search).get('type') || '';
     Array.prototype.forEach.call(bloc.querySelectorAll('[data-si-type]'), function (ligne) {
       if (ligne.dataset.siType.split(' ').indexOf(type) < 0) ligne.remove();
     });
-    var debut = adresse.get('event_start_time');
-    var date = debut ? new Date(debut) : null;
-    if (!date || isNaN(date)) return;
-    var jour = new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Paris' }).format(date);
-    var heures = new Intl.DateTimeFormat('fr-FR', { hour: 'numeric', minute: '2-digit', hour12: false, timeZone: 'Europe/Paris' }).format(date).split(':');
-    bloc.querySelector('[data-rdv-date-texte]').textContent = jour.charAt(0).toUpperCase() + jour.slice(1) + ', à ' + Number(heures[0]) + ' h' + (heures[1] !== '00' ? ' ' + heures[1] : '');
-    bloc.querySelector('[data-rdv-date]').hidden = false;
+    var SURTITRES = {
+      rencontre: 'Premier échange de 20 minutes',
+      seance: 'Séance individuelle',
+      seance_distance: 'Séance à distance',
+      seance_enfant: 'Séance enfant',
+      rencontre_breathwork: 'Entretien avant le breathwork'
+    };
+    var surtitre = bloc.querySelector('.res-surtitre');
+    if (surtitre && SURTITRES[type]) surtitre.textContent = SURTITRES[type];
   })();
 </script>

@@ -1230,7 +1230,7 @@ $ciel-plein: linear-gradient(var(--ciel-haut), var(--ciel-haut)) fill 0 / 0 / 0 
   textarea.is-danger { border: 2px solid var(--alerte); }
 
   // Les liens d'un texte : soulignés.
-  a:not(.button):not(.res-porte):not(.res-voie):not(.res-parent) {
+  a:not(.button):not(.res-porte):not(.res-voie):not(.res-parent):not(.evenement) {
     color: var(--fort);
     text-decoration: underline;
     text-decoration-thickness: 1px;
@@ -1365,6 +1365,95 @@ $ciel-plein: linear-gradient(var(--ciel-haut), var(--ciel-haut)) fill 0 / 0 / 0 
   }
 
   .res-heure input:focus-visible + .res-heure-bouton { outline: 2px solid var(--fort); outline-offset: 3px; }
+}
+
+// =====================================================================
+// La fin d'un parcours (corrections du 06/12/2026)
+// =====================================================================
+// Une seule forme pour toutes les fins : la barre à sa dernière étape, remplie ; le
+// titre sur le sol, avec la coche ; la carte (la date d'un rendez-vous en grand, puis le
+// message) ; « La suite » en disques numérotés reliés par le fil pointillé ; les
+// évènements à venir là où ils l'étaient ; une seule sortie, vers l'accueil.
+.res-section .res-page.res-fin {
+  .insecable { white-space: nowrap; }
+
+  .res-fin-carte > :last-child { margin-bottom: 0; }
+
+  .res-fin-date strong {
+    font-family: v.$family-serif;
+    font-weight: 400;
+    font-size: 1.75rem;
+    line-height: 1.2;
+    color: var(--fort);
+  }
+
+  .res-fin-suite,
+  .confirmation-evenements { margin-top: 2.25rem; }
+
+  .res-fin-suite h2,
+  .confirmation-evenements h2 { margin: 0 0 1.25rem; font-size: 1.5rem; }
+
+  .confirmation-evenements h3 {
+    margin: -0.75rem 0 0;
+    font-family: v.$family-sans-serif;
+    font-size: 1.125rem;
+    color: var(--texte);
+  }
+
+  .res-fin-suite ol {
+    counter-reset: etape;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    li {
+      counter-increment: etape;
+      position: relative;
+      margin: 0;
+      padding: 0.375rem 0 1.5rem 3.5rem;
+      color: var(--texte);
+
+      &:last-child { padding-bottom: 0; }
+
+      &::before {
+        content: counter(etape);
+        position: absolute;
+        left: 0;
+        top: 0;
+        display: grid;
+        place-items: center;
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        background-color: var(--fort);
+        color: var(--sur-fort);
+        font-family: v.$family-medium;
+        font-size: 1rem;
+      }
+
+      &::after {
+        content: "";
+        position: absolute;
+        left: 18px;
+        top: 40px;
+        bottom: 2px;
+        border-left: 1.5px dotted var(--trait-champ);
+      }
+
+      &:last-child::after { display: none; }
+    }
+  }
+
+  // La seule sortie : un lien, souligné comme tout lien d'un texte, 44 px au doigt.
+  .res-fin-sortie {
+    margin-top: 2.5rem;
+
+    a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+    }
+  }
 }
 
 // =====================================================================

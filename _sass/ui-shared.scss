@@ -231,6 +231,7 @@ label.label { color: var(--fort); font-family: v.$family-medium; font-weight: 40
 // Les cartes cliquables : un chevron à droite
 // ============================================
 .content .liste-evenements a.evenement:not(.button),
+.res-page .liste-evenements a.evenement:not(.button),
 .content .mini-menu a:not(.button) {
   position: relative;
   display: flex;

@@ -1,39 +1,33 @@
 ---
-layout: default
+layout: campagne
 title: "Questionnaire reçu - Séance de respiration holotropique - Luminose"
-layout_remove_florent: true
-layout_remove_newsletter: true
+section: reservation
 sitemap: false
 ---
-{% if site.evenements %}
-  {% assign evenements_futurs = site.evenements | where_exp: "evenements", "evenements.date_fin > site.time" %}
-{% endif %}
-{% if evenements_futurs.size >= 1 %}
-  {% assign contient_evenements_futurs = true %}
-  {% assign purple_border_extra_css_class = "with-push-confirmation" %}
-{% else %}
-  {% assign columns_extra_css_class = "is-centered" %}
-{% endif %}
-<section class="section article confirmation confirmation-parcours">
-  <div class="container">
-    <div class="content">
-      <div class="confirmation-colonne">
-        <h1 class="confirmation-titre"><i class="icon icon-confirmation" aria-hidden="true"></i> Votre questionnaire est bien arrivé</h1>
-        <div class="confirmation-carte">
-          <p>Je le relis avant la séance. S'il manque quelque chose, ou si une réponse demande que nous en parlions, je vous écris ou je vous appelle.</p>
-          <p>Vous avez reçu l'e-mail de confirmation du rendez-vous. Pour le déplacer ou l'annuler, écrivez-moi à <a href="mailto:florent@luminose.fr">florent@luminose.fr</a> ou appelez-moi au <a href="tel:+33637332655">06&nbsp;37&nbsp;33&nbsp;26&nbsp;55</a>.</p>
-        </div>
-        <div class="confirmation-suite-bloc">
-          <h2>La suite</h2>
-          <ol class="confirmation-suite">
+{% comment %}
+  La fin du parcours d'une séance de breathwork holotropique : après le rendez-vous et
+  le questionnaire de santé. Une fin de parcours (corrections du 06/12/2026) : le
+  gabarit des parcours, la barre remplie, le titre à la coche, la carte de la date
+  (event_start_time, transmis par le questionnaire), « La suite », une seule sortie.
+{% endcomment %}
+<section class="campagne-section campagne-etape res-section">
+  <div class="campagne-conteneur">
+    <div class="res-page res-fin">
+      {% include reservation/parcours.html surtitre="Séance de breathwork holotropique" etape=3 libelles="Rendez-vous|Questionnaire|Confirmation" avancement=100 %}
+      <h1 class="res-titre-coche"><i class="icon icon-confirmation" aria-hidden="true"></i><span>Votre questionnaire est bien arrivé</span></h1>
+      <div class="res-panneau res-fin-carte">
+        <p class="res-fin-date" data-fin-date hidden><strong></strong></p>
+        <p>Je le relis avant la séance. S'il manque quelque chose, ou si une réponse demande que nous en parlions, je vous écris ou je vous appelle.</p>
+        <p>Vous avez reçu l'e-mail de confirmation du rendez-vous. Pour le déplacer ou l'annuler, écrivez-moi à <a href="mailto:florent@luminose.fr">florent@luminose.fr</a> ou appelez-moi au <a href="tel:+33637332655">06&nbsp;37&nbsp;33&nbsp;26&nbsp;55</a>.</p>
+      </div>
+      <div class="res-fin-suite">
+        <h2>La suite</h2>
+        <ol>
           <li>Le paiement se fait au moins 3 jours avant la séance.</li>
           <li>Une séance d'intégration de 30 minutes suit, une à deux semaines après.</li>
-          </ol>
-        </div>
+        </ol>
       </div>
-      {% if contient_evenements_futurs %}
-        {% include confirmation-evenements.html %}
-      {% endif %}
+      {% include reservation/fin.html evenements="oui" %}
     </div>
   </div>
 </section>
