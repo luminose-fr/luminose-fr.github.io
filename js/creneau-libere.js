@@ -31,14 +31,25 @@
   function mesurer(nom) {
     try { if (window.App && typeof window.App._mesurer === 'function') window.App._mesurer(nom); } catch (e) { /* jamais gênant */ }
   }
-  // La barre du parcours : la seconde étape, remplie, une fois le rendez-vous déplacé.
+  // La barre du parcours : la seconde étape, remplie, une fois le rendez-vous déplacé —
+  // comme sur les pages de fin : les traits pleins (la largeur posée sur le premier
+  // s'efface), les étapes faites cochées, la dernière en cours.
   function terminer() {
     var traits = document.querySelectorAll('.res-parcours-trait');
     var etapes = document.querySelectorAll('.res-parcours li');
-    Array.prototype.forEach.call(traits, function (t) { t.classList.add('est-fait'); });
+    Array.prototype.forEach.call(traits, function (t) {
+      t.classList.add('est-fait');
+      if (t.firstElementChild) t.firstElementChild.removeAttribute('style');
+    });
     Array.prototype.forEach.call(etapes, function (li, i) {
-      li.classList.remove('est-en-cours');
-      li.classList.add(i === etapes.length - 1 ? 'est-en-cours' : 'est-faite');
+      var derniere = i === etapes.length - 1;
+      li.classList.remove('est-en-cours', 'est-faite');
+      li.classList.add(derniere ? 'est-en-cours' : 'est-faite');
+      if (derniere) { li.setAttribute('aria-current', 'step'); return; }
+      li.removeAttribute('aria-current');
+      if (!li.querySelector('svg')) {
+        li.insertAdjacentHTML('afterbegin', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg><span class="is-sr-only">Fait : </span>');
+      }
     });
   }
 
@@ -97,16 +108,17 @@
     if (r.ok !== true) return montrer(r.motif === 'lien_invalide' ? 'invalide' : 'panne');
     if (r.actuel) { actuel = r.actuel; ecrire('[data-actuel]', quand(r.actuel)); ecrire('[data-actuel-jour]', jourSeul(r.actuel)); }
     if (r.lieu) ecrire('[data-lieu]', r.lieu);
+    if (r.seance) ecrire('[data-seance]', r.seance);
+    if (r.duree_min > 0) { ecrire('[data-duree]', duree(r.duree_min)); Array.prototype.forEach.call(racine.querySelectorAll('[data-si-duree]'), function (e) { e.hidden = false; }); }
     if (r.etat === 'propose') {
       ecrire('[data-propose]', quand(r.propose));
-      ecrire('[data-seance]', r.seance);
-      ecrire('[data-duree]', duree(r.duree_min));
       var reglement = $('[data-reglement]');
       if (r.paiement_url) { $('[data-paiement-lien]').href = r.paiement_url; reglement.hidden = false; } else reglement.hidden = true;
       return montrer('propose');
     }
     if (r.etat === 'deplace') {
-      ecrire('[data-nouveau]', quand(r.nouveau));
+      var nouveau = quand(r.nouveau);
+      ecrire('[data-nouveau]', nouveau.charAt(0).toUpperCase() + nouveau.slice(1));
       terminer();
       if (apresConfirmation) mesurer('Créneau libéré — confirmé');
       return montrer('deplace');

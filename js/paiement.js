@@ -45,8 +45,29 @@
       v.hidden = v.dataset.vue !== nom;
     });
     var vue = racine.querySelector('[data-vue="' + nom + '"]');
+    if (vue && vue.hasAttribute('data-fin')) terminer();
     var titre = vue && vue.querySelector('h1, h2');
     if (titre) { titre.setAttribute('tabindex', '-1'); titre.focus({ preventScroll: true }); }
+  }
+  // Une fin (data-fin sur la vue : le paiement reçu, la place gardée…) : la barre passe
+  // à sa dernière étape, remplie, comme sur les pages de fin (corrections du 07/12/2026).
+  function terminer() {
+    var traits = document.querySelectorAll('.res-parcours-trait');
+    var etapes = document.querySelectorAll('.res-parcours li');
+    Array.prototype.forEach.call(traits, function (t) {
+      t.classList.add('est-fait');
+      if (t.firstElementChild) t.firstElementChild.removeAttribute('style');
+    });
+    Array.prototype.forEach.call(etapes, function (li, i) {
+      var derniere = i === etapes.length - 1;
+      li.classList.remove('est-en-cours', 'est-faite');
+      li.classList.add(derniere ? 'est-en-cours' : 'est-faite');
+      if (derniere) { li.setAttribute('aria-current', 'step'); return; }
+      li.removeAttribute('aria-current');
+      if (!li.querySelector('svg')) {
+        li.insertAdjacentHTML('afterbegin', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg><span class="is-sr-only">Fait : </span>');
+      }
+    });
   }
   function ecrire(selecteur, texte) {
     Array.prototype.forEach.call(racine.querySelectorAll(selecteur), function (el) { el.textContent = texte; });
@@ -156,13 +177,29 @@
       else montrer('panne');
     }
 
+    var libelle = null;
+    function finRecu() {
+      if (libelle) { ecrire('[data-libelle]', libelle); $('[data-si-libelle]').hidden = false; }
+      montrer('recu');
+    }
+
     function verifierLeRetour() {
       montrer('verification');
       var essais = 0;
       (function encore() {
         appeler('/v1/paiement-seance/etat', { jeton: jeton }).then(function (r) {
           if (!r || r.ok !== true) return refus(r);
-          if (r.paiement === 'recu') { ecrire('[data-montant-paye]', euros(r.montant_centimes)); return montrer('recu'); }
+          if (r.paiement === 'recu') {
+            ecrire('[data-montant-paye]', euros(r.montant_centimes));
+            // La carte dit la séance : son libellé est déjà là si la page l'a ouverte ; au
+            // retour d'une page Stancer ouverte en entier, gestion le redonne (la séance
+            // réglée ne se paie plus : la réponse dit « recu », rien n'est créé).
+            if (libelle) return finRecu();
+            return appeler('/v1/paiement-seance', { jeton: jeton }).then(function (o) {
+              if (o && o.ok === true && o.libelle) libelle = o.libelle;
+              finRecu();
+            });
+          }
           if (r.paiement === 'echoue') return montrer('echoue');
           essais += 1;
           if (essais >= 20) return montrer('attente');
@@ -177,6 +214,7 @@
       (function encore() {
         appeler('/v1/paiement-seance', { jeton: jeton }).then(function (r) {
           if (!r || r.ok !== true) return refus(r);
+          libelle = r.libelle || null;
           ecrire('[data-libelle]', r.libelle);
           ecrire('[data-montant]', euros(r.montant_centimes));
           if (r.paiement === 'recu') return montrer('deja-reglee');
@@ -418,7 +456,13 @@
         try { sessionStorage.removeItem(CLE_INSCRIPTION); } catch (e2) { /* rien à effacer */ }
         if (r.paiement.mode === 'aucun') return location.assign(racine.dataset.suite);
         ecrire('[data-montant]', euros(r.montant_centimes));
-        if (r.paiement.mode === 'virement') return montrer('virement');
+        if (r.paiement.mode === 'virement') {
+          // La carte de la fin dit le stage : le sur-titre, quand il le nomme.
+          var surtitre = document.querySelector('.res-surtitre');
+          var stage = surtitre ? surtitre.textContent.trim() : '';
+          if (stage && stage !== 'Inscription') { ecrire('[data-stage]', stage); $('[data-si-stage]').hidden = false; }
+          return montrer('virement');
+        }
         montrer('carte');
         integrer($('[data-cadre]'), r.paiement.url_paiement, $('[data-payer-repli]'), verifierInscription, sonderInscription);
       });

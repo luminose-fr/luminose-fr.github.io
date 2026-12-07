@@ -8,7 +8,7 @@
   {% assign evenements_futurs = site.evenements | where_exp: "evenements", "evenements.date_fin > site.time" %}
   {% if evenements_futurs.size >= 1 %}{% include confirmation-evenements.html %}{% endif %}
 {% endif %}
-<p class="res-fin-sortie"><a href="{{ site.baseurl }}/">Revenir à l'accueil du site</a></p>
+{% include reservation/sortie.html %}
 {% comment %}
   La date d'un rendez-vous, dans la carte : elle vient de l'adresse (event_start_time),
   rien de personnel. Sans elle, la carte garde son message, sans date.

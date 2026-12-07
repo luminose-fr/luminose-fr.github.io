@@ -28,7 +28,7 @@ balises: false
 {% endcomment %}
 <section class="campagne-section campagne-etape res-section">
   <div class="campagne-conteneur">
-    <div class="res-page" data-paiement="inscription"
+    <div class="res-page res-fin" data-paiement="inscription"
          data-api="{{ site.api_origine | default: "https://api.luminose.fr" }}"
          data-suite="{{ site.baseurl }}/respiration-holotropique/inscription-etape-3.html">
       {% include reservation/parcours.html surtitre="Inscription" etape=2 libelles="Inscription|Paiement|Confirmation" %}
@@ -108,20 +108,32 @@ balises: false
         <p class="help">Si vous souhaitez recevoir une facture, il vous suffit de me la demander par email ou SMS.</p>
       </div>
 
-      <div data-vue="virement" hidden>
-        <h1>Votre place est gardée</h1>
-        <p>Je vous envoie par e-mail les coordonnées bancaires pour votre virement de <strong data-montant></strong>. Merci de préciser votre <strong>nom, prénom et la date du stage</strong> dans l'objet du virement.</p>
-        <p>Dès réception, je vous confirme votre inscription. Si vous préférez finalement payer par carte, le lien est dans l'e-mail.</p>
+      {% comment %} Deux fins (corrections du 07/12/2026) : la barre à sa dernière étape,
+      le titre à la coche, la carte qui dit le stage et ce qui reste à régler, la sortie. {% endcomment %}
+      <div data-vue="virement" data-fin hidden>
+        <h1 class="res-titre-coche"><i class="icon icon-confirmation" aria-hidden="true"></i><span>Votre place est gardée</span></h1>
+        <div class="res-panneau res-fin-carte">
+          <p class="res-fin-date" data-si-stage hidden><strong data-stage></strong></p>
+          <p>Reste à régler&nbsp;: <strong data-montant></strong>, par virement.</p>
+          <p>Je vous envoie par e-mail les coordonnées bancaires pour votre virement. Merci de préciser votre <strong>nom, prénom et la date du stage</strong> dans l'objet du virement.</p>
+          <p>Dès réception, je vous confirme votre inscription. Si vous préférez finalement payer par carte, le lien est dans l'e-mail.</p>
+        </div>
+        {% include reservation/sortie.html %}
       </div>
 
-      <div data-vue="deja-reglee" hidden>
-        <h1>Votre inscription est réglée</h1>
-        <p>Je n'attends plus rien de votre part pour <span data-libelle-texte></span>. À très bientôt&nbsp;!</p>
+      <div data-vue="deja-reglee" data-fin hidden>
+        <h1 class="res-titre-coche"><i class="icon icon-confirmation" aria-hidden="true"></i><span>Votre inscription est réglée</span></h1>
+        <div class="res-panneau res-fin-carte">
+          <p class="res-fin-date"><strong data-libelle-texte></strong></p>
+          <p>Le paiement est bien arrivé&nbsp;: je n'attends plus rien de votre part. À très bientôt&nbsp;!</p>
+        </div>
+        {% include reservation/sortie.html %}
       </div>
 
       <div data-vue="invalide" hidden>
         <h1>Ce lien ne permet plus de payer</h1>
         <p>Le stage est passé, ou votre inscription a changé. Écrivez-moi à <a href="mailto:florent@luminose.fr?subject=Inscription stage">florent@luminose.fr</a> et je vous réponds rapidement.</p>
+        {% include reservation/sortie.html %}
       </div>
 
       <div data-vue="verification" role="status" hidden>
@@ -132,35 +144,41 @@ balises: false
       <div data-vue="attente" hidden>
         <h1>La confirmation n'est pas encore arrivée</h1>
         <p>Si votre compte a été débité, tout est en ordre de votre côté&nbsp;: votre inscription vous sera confirmée par e-mail. En cas de doute, écrivez-moi à <a href="mailto:florent@luminose.fr?subject=Inscription stage">florent@luminose.fr</a>.</p>
+        {% include reservation/sortie.html %}
       </div>
 
       <div data-vue="echoue" hidden>
         <h1>Le paiement n'a pas abouti</h1>
         <p>Votre place reste gardée. Vous pouvez réessayer maintenant&nbsp;; vous recevrez aussi par e-mail un lien pour payer plus tard, par carte ou par virement. Une question&nbsp;? <a href="mailto:florent@luminose.fr?subject=Inscription stage">florent@luminose.fr</a>.</p>
         <div class="res-actions"><button type="button" class="button is-primary" data-reessayer>Réessayer le paiement</button></div>
+        {% include reservation/sortie.html %}
       </div>
 
       <div data-vue="complet" hidden>
         <h1>Le stage est complet</h1>
         <p>La dernière place vient d'être prise. Vous pouvez choisir une autre date, ou m'écrire à <a href="mailto:florent@luminose.fr?subject=Inscription stage">florent@luminose.fr</a> pour être prévenu(e) d'un désistement.</p>
         <div class="res-actions"><a class="button is-primary" href="{{ site.baseurl }}/evenements.html">Voir l'agenda</a></div>
+        {% include reservation/sortie.html %}
       </div>
 
       <div data-vue="sans-journee" hidden>
         <h1>Paiement</h1>
         <p>Cette page fait suite à la première étape de l'inscription&nbsp;: le stage choisi n'y est plus.</p>
         <div class="res-actions"><a class="button is-primary" href="{{ site.baseurl }}/evenements.html">Reprendre depuis l'agenda</a></div>
+        {% include reservation/sortie.html %}
       </div>
 
       <div data-vue="sans-identite" hidden>
         <h1>Paiement</h1>
         <p>Cette page fait suite à la première étape de l'inscription&nbsp;: vos coordonnées n'y sont plus.</p>
         <div class="res-actions"><a class="button is-primary" href="{{ site.baseurl }}/evenements.html">Reprendre depuis l'agenda</a></div>
+        {% include reservation/sortie.html %}
       </div>
 
       <div data-vue="panne" hidden>
         <h1>Le paiement est momentanément indisponible</h1>
         <p>Réessayez dans quelques minutes. Si le problème persiste, appelez-moi au <a href="tel:+33637332655">06&nbsp;37&nbsp;33&nbsp;26&nbsp;55</a> ou écrivez-moi à <a href="mailto:florent@luminose.fr?subject=Inscription stage">florent@luminose.fr</a>.</p>
+        {% include reservation/sortie.html %}
       </div>
 
       <noscript><p>Le paiement demande JavaScript. Vous pouvez aussi payer par virement, ou m'écrire à <a href="mailto:florent@luminose.fr">florent@luminose.fr</a>.</p></noscript>

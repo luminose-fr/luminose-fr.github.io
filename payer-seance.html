@@ -1,6 +1,7 @@
 ---
-layout: essentiel
+layout: campagne
 title: Paiement de séance
+section: reservation
 sitemap: false
 balises: false
 ---
@@ -12,24 +13,30 @@ balises: false
   entier, la page de Stancer ramène ici (?retour=stancer#paiement=<jeton>). La
   séance n'est payée que lorsque gestion a vérifié le paiement chez Stancer.
   La mécanique : js/paiement.js. Pas de Tag Manager sur cette page (balises: false).
+
+  Le gabarit des parcours (corrections du 07/12/2026) : le sur-titre, la barre, le titre
+  de chaque état sur le sol. Le paiement reçu et la séance déjà réglée sont des fins :
+  la barre à sa dernière étape, le titre à la coche, la carte qui dit la séance et le
+  montant, la sortie vers l'accueil. Les états d'erreur ont la sortie seule.
 {% endcomment %}
-<section class="section article payer-seance">
-  <div class="container">
-    <div class="content">
-      <h1>Paiement de séance</h1>
-      <div class="res-page" data-paiement="seance" data-api="{{ site.api_origine | default: "https://api.luminose.fr" }}">
+<section class="campagne-section campagne-etape res-section">
+  <div class="campagne-conteneur">
+      <div class="res-page res-fin" data-paiement="seance" data-api="{{ site.api_origine | default: "https://api.luminose.fr" }}">
+        {% include reservation/parcours.html surtitre="Paiement de votre séance" etape=1 libelles="Paiement|Confirmation" %}
 
         <div data-vue="chargement" role="status">
+          <h1>Paiement</h1>
           <p>Un instant, je retrouve votre séance…</p>
         </div>
 
         <div data-vue="preparation" role="status" hidden>
+          <h1>Paiement</h1>
           <p><strong data-libelle></strong> — <span data-montant></span></p>
           <p>Le paiement se prépare. Gardez cette page ouverte&nbsp;: cela prend quelques secondes.</p>
         </div>
 
         <form data-vue="adresse" data-adresse hidden novalidate onsubmit="return false">
-          <h2>Votre adresse</h2>
+          <h1>Votre adresse</h1>
           <p><strong data-libelle></strong> — <span data-montant></span></p>
           <p>Pour établir votre facture, il me manque votre adresse. Elle n'est demandée qu'une fois.</p>
           <div class="res-panneau">
@@ -72,61 +79,75 @@ balises: false
         </form>
 
         <div data-vue="pret" hidden>
-          <h2>Payer la séance</h2>
+          <h1>Payer la séance</h1>
           <p><strong data-libelle></strong> — <strong data-montant></strong>, par carte bancaire, sur la page sécurisée de Stancer, mon prestataire de paiement.</p>
           <div class="paiement-cadre-conteneur" data-cadre></div>
           <p class="help">La page de paiement ne s'affiche pas, ou la validation de votre banque reste bloquée&nbsp;? <a href="#" data-payer>Ouvrir la page de paiement</a> (vous reviendrez ensuite ici).</p>
         </div>
 
-        <div data-vue="deja-reglee" hidden>
-          <h2>Cette séance est déjà réglée</h2>
-          <p><span data-libelle></span>&nbsp;: le paiement est bien arrivé. Vous n'avez rien d'autre à faire.</p>
+        <div data-vue="deja-reglee" data-fin hidden>
+          <h1 class="res-titre-coche"><i class="icon icon-confirmation" aria-hidden="true"></i><span>Cette séance est déjà réglée</span></h1>
+          <div class="res-panneau res-fin-carte">
+            <p class="res-fin-date"><strong data-libelle></strong></p>
+            <p>Le paiement de <span data-montant></span> est bien arrivé. Vous n'avez rien d'autre à faire.</p>
+          </div>
+          {% include reservation/sortie.html %}
         </div>
 
         <div data-vue="verification" role="status" hidden>
+          <h1>Paiement</h1>
           <p>Je vérifie votre paiement auprès de Stancer…</p>
         </div>
 
-        <div data-vue="recu" hidden>
-          <h2>Votre paiement a bien été reçu</h2>
-          <p>Merci&nbsp;: <span data-montant-paye></span>. Vous n'avez rien d'autre à faire.</p>
-          <p>Une question sur ce règlement&nbsp;? Écrivez-moi à <a href="mailto:florent@luminose.fr?subject=Paiement séance">florent@luminose.fr</a>.</p>
+        <div data-vue="recu" data-fin hidden>
+          <h1 class="res-titre-coche"><i class="icon icon-confirmation" aria-hidden="true"></i><span>Votre paiement a bien été reçu</span></h1>
+          <div class="res-panneau res-fin-carte">
+            <p class="res-fin-date" data-si-libelle hidden><strong data-libelle></strong></p>
+            <p>Merci&nbsp;: <span data-montant-paye></span>, réglés par carte. Vous n'avez rien d'autre à faire.</p>
+            <p>Une question sur ce règlement&nbsp;? Écrivez-moi à <a href="mailto:florent@luminose.fr?subject=Paiement séance">florent@luminose.fr</a>.</p>
+          </div>
+          {% include reservation/sortie.html %}
         </div>
 
         <div data-vue="attente" hidden>
-          <h2>La confirmation n'est pas encore arrivée</h2>
+          <h1>La confirmation n'est pas encore arrivée</h1>
           <p>Cela peut prendre quelques instants. Vous pouvez <button type="button" class="button is-primary is-small" data-reessayer-verification>vérifier à nouveau</button>.</p>
           <p>Si votre compte a été débité, tout est en ordre de votre côté&nbsp;: je vois le paiement arriver. En cas de doute, écrivez-moi à <a href="mailto:florent@luminose.fr?subject=Paiement séance">florent@luminose.fr</a>.</p>
+          {% include reservation/sortie.html %}
         </div>
 
         <div data-vue="echoue" hidden>
-          <h2>Le paiement n'a pas abouti</h2>
+          <h1>Le paiement n'a pas abouti</h1>
           <p>Vous pouvez réessayer depuis le lien de l'e-mail, ou m'écrire à <a href="mailto:florent@luminose.fr?subject=Paiement séance">florent@luminose.fr</a>.</p>
+          {% include reservation/sortie.html %}
         </div>
 
         <div data-vue="retour-sans-jeton" hidden>
-          <h2>Merci</h2>
+          <h1>Merci</h1>
           <p>La confirmation de votre paiement vous arrivera par e-mail. En cas de doute, écrivez-moi à <a href="mailto:florent@luminose.fr?subject=Paiement séance">florent@luminose.fr</a>.</p>
+          {% include reservation/sortie.html %}
         </div>
 
         <div data-vue="sans-lien" hidden>
-          <h2>Cette page s'ouvre depuis le lien de paiement</h2>
+          <h1>Cette page s'ouvre depuis le lien de paiement</h1>
           <p>Utilisez le lien reçu par e-mail. Si vous ne le retrouvez pas, écrivez-moi à <a href="mailto:florent@luminose.fr?subject=Paiement séance">florent@luminose.fr</a>.</p>
+          {% include reservation/sortie.html %}
         </div>
 
         <div data-vue="invalide" hidden>
-          <h2>Ce lien n'est plus valable</h2>
+          <h1>Ce lien n'est plus valable</h1>
           <p>La séance a peut-être changé, ou le lien est trop ancien. Écrivez-moi à <a href="mailto:florent@luminose.fr?subject=Paiement séance">florent@luminose.fr</a> et je vous en envoie un nouveau.</p>
+          {% include reservation/sortie.html %}
         </div>
 
         <div data-vue="panne" hidden>
-          <h2>Le paiement est momentanément indisponible</h2>
+          <h1>Le paiement est momentanément indisponible</h1>
           <p>Réessayez dans quelques minutes. Si le problème persiste, appelez-moi au <a href="tel:+33637332655">06&nbsp;37&nbsp;33&nbsp;26&nbsp;55</a> ou écrivez-moi à <a href="mailto:florent@luminose.fr?subject=Paiement séance">florent@luminose.fr</a>.</p>
+          {% include reservation/sortie.html %}
         </div>
 
         <noscript><p>Le paiement demande JavaScript. Vous pouvez aussi m'écrire à <a href="mailto:florent@luminose.fr">florent@luminose.fr</a>.</p></noscript>
       </div>
-    </div>
   </div>
 </section>
 <script defer src="{{ site.baseurl }}/js/paiement.js?v={{ site.time | date: "%s" }}"></script>

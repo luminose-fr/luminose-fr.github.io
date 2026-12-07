@@ -16,6 +16,10 @@ balises: false
   /v1/creneau-libere/confirmer) ; la proposition est faite à plusieurs personnes, la
   première qui confirme la prend. La mécanique : js/creneau-libere.js. Pas de Tag
   Manager sur cette page (balises: false) ; la mesure ne porte ni date ni identifiant.
+
+  Le rendez-vous déplacé est une fin (corrections du 07/12/2026) : la barre à sa dernière
+  étape, la coche, la carte de la nouvelle date, la sortie. Les autres états finissent
+  aussi la visite : ils ont la sortie, sans coche.
 {% endcomment %}
 <section class="campagne-section campagne-etape res-section">
   <div class="campagne-conteneur">
@@ -27,7 +31,7 @@ balises: false
       </div>
 
       <div data-vue="propose" hidden>
-        <h1>Avancer votre rendez-vous</h1>
+        <h1>Avancer votre <span class="insecable">rendez-vous</span></h1>
         <dl class="res-recap">
           <div><dt>Aujourd'hui</dt><dd data-actuel></dd></div>
           <div><dt>Nouveau créneau</dt><dd><strong data-propose></strong></dd></div>
@@ -45,20 +49,23 @@ balises: false
       </div>
 
       <div data-vue="deplace" hidden>
-        <h1 class="res-titre-coche"><i class="icon icon-confirmation" aria-hidden="true"></i><span>Votre rendez-vous est déplacé</span></h1>
+        <h1 class="res-titre-coche"><i class="icon icon-confirmation" aria-hidden="true"></i><span>Votre <span class="insecable">rendez-vous</span> est déplacé</span></h1>
         <div class="res-panneau res-fin-carte">
           <p class="res-fin-date"><strong data-nouveau></strong></p>
+          <p><span data-seance></span><span data-si-duree hidden>, <span data-duree></span></span></p>
           <p data-lieu></p>
           <p>Vous recevez un e-mail et un SMS de confirmation.</p>
         </div>
+        {% include reservation/sortie.html %}
       </div>
 
       <div data-vue="garde" hidden>
-        <h1>Vous gardez votre rendez-vous</h1>
+        <h1>Vous gardez votre <span class="insecable">rendez-vous</span></h1>
         <div class="res-panneau res-fin-carte">
           <p class="res-fin-date"><strong data-actuel></strong></p>
           <p>Rien n'a changé. À bientôt.</p>
         </div>
+        {% include reservation/sortie.html %}
       </div>
 
       <div data-vue="pris" hidden>
@@ -66,6 +73,7 @@ balises: false
         <div class="res-panneau res-fin-carte">
           <p>Ce créneau vient d'être pris par une autre personne. Vous gardez votre rendez-vous du <span data-actuel></span>.</p>
         </div>
+        {% include reservation/sortie.html %}
       </div>
 
       <div data-vue="expire" hidden>
@@ -73,6 +81,7 @@ balises: false
         <div class="res-panneau res-fin-carte">
           <p>Ce créneau n'est plus proposé. Vous gardez votre rendez-vous du <span data-actuel></span>.</p>
         </div>
+        {% include reservation/sortie.html %}
       </div>
 
       <div data-vue="change" hidden>
@@ -80,6 +89,7 @@ balises: false
         <div class="res-panneau res-fin-carte">
           <p>Ce lien ne correspond plus à votre rendez-vous. Pour toute question, appelez-moi au <a href="tel:+33637332655">06&nbsp;37&nbsp;33&nbsp;26&nbsp;55</a>.</p>
         </div>
+        {% include reservation/sortie.html %}
       </div>
 
       <div data-vue="invalide" hidden>
@@ -87,6 +97,7 @@ balises: false
         <div class="res-panneau res-fin-carte">
           <p>Ce lien ne permet pas de changer le rendez-vous. Appelez-moi au <a href="tel:+33637332655">06&nbsp;37&nbsp;33&nbsp;26&nbsp;55</a>.</p>
         </div>
+        {% include reservation/sortie.html %}
       </div>
 
       <div data-vue="panne" hidden>
@@ -94,6 +105,7 @@ balises: false
         <div class="res-panneau res-fin-carte">
           <p>Le changement n'a pas pu se faire. Rien n'a été modifié&nbsp;: vous gardez votre rendez-vous. Appelez-moi au <a href="tel:+33637332655">06&nbsp;37&nbsp;33&nbsp;26&nbsp;55</a>.</p>
         </div>
+        {% include reservation/sortie.html %}
       </div>
 
       <noscript><p>Cette page demande JavaScript. Appelez-moi au <a href="tel:+33637332655">06&nbsp;37&nbsp;33&nbsp;26&nbsp;55</a>.</p></noscript>
