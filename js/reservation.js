@@ -817,6 +817,8 @@
       type: form.dataset.type,
       debut: choisi ? choisi.value : '',
       identite: {
+        // « Autre » ne part pas : gestion ne connaît que Mme et M.
+        civilite: civilite(valeur('identite[civilite]')),
         prenom: valeur('identite[prenom]') || '',
         nom: valeur('identite[nom]') || '',
         email: valeur('identite[email]') || '',

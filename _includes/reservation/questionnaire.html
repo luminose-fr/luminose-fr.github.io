@@ -249,11 +249,12 @@
     <h1 tabindex="-1">Vos coordonnées</h1>
     <div class="res-panneau res-coordonnees">
       {% comment %} La civilité, sur sa ligne, juste avant le prénom et le nom (Florent,
-      03/12/2026) : avec le questionnaire de santé seulement, qui l'envoie avec les
-      coordonnées. Quand la réservation porte déjà le prénom et le nom, qui ne sont pas
-      redemandés ici, js/reservation.js la remet en tête de « À propos de vous ».
+      03/12/2026), dans toutes les coordonnées (07/12/2026). Le questionnaire de santé
+      l'envoie avec les coordonnées ; une inscription sans questionnaire, avec l'identité
+      (_includes/reservation/inscription-suite.html, js/paiement.js). Quand la réservation
+      porte déjà le prénom et le nom, qui ne sont pas redemandés ici, js/reservation.js la
+      remet en tête de « À propos de vous ».
       {% endcomment %}
-      {% if avec_questionnaire %}
       <div class="res-champ res-champ-court res-champ-civilite" data-requis data-civilite>
         <label for="genre">Civilité</label>
         <div class="select"><select class="is-purple-bordered" id="genre" name="coordonnees_participant[genre]" autocomplete="honorific-prefix">
@@ -264,7 +265,6 @@
         </select></div>
         <p class="help is-danger res-erreur">Choisissez une civilité.</p>
       </div>
-      {% endif %}
       <div class="res-champ" data-requis data-identite="prenom">
         <label for="prenom">Prénom</label>
         <input class="input is-purple-bordered" id="prenom" type="text" name="coordonnees_participant[prenom]" autocomplete="given-name">

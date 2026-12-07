@@ -314,7 +314,7 @@
     // L'identité saisie à l'étape 1 : ni redemandée, ni modifiable ici (Florent, 03/12/2026).
     // Il en manque une part (le téléphone est facultatif) : on reprend l'inscription.
     function lu(champ) { return garde.identite && garde.identite[champ] ? String(garde.identite[champ]).trim() : ''; }
-    var identite = { prenom: lu('prenom'), nom: lu('nom'), email: lu('email'), telephone: lu('telephone') };
+    var identite = { civilite: lu('civilite'), prenom: lu('prenom'), nom: lu('nom'), email: lu('email'), telephone: lu('telephone') };
     if (!identite.prenom || !identite.nom || !identite.email) { montrer('sans-identite'); return; }
     montrer('coordonnees');
     var questionnaireEnvoi = garde.questionnaire_envoi && /^[A-Za-z0-9_-]{16,64}$/.test(garde.questionnaire_envoi) ? garde.questionnaire_envoi : null;
@@ -389,6 +389,8 @@
         cle: cle,
         evenement: evenement,
         identite: {
+          // La civilité de l'étape d'avant (07/12/2026) ; « Autre » ne part pas : gestion ne connaît que Mme et M.
+          civilite: identite.civilite === 'Mme' || identite.civilite === 'M.' ? identite.civilite : null,
           prenom: identite.prenom,
           nom: identite.nom,
           email: identite.email,
