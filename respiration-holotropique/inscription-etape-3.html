@@ -46,7 +46,9 @@ sitemap: false
       texte = sessionStorage.getItem('luminose_inscription_surtitre');
       evenement = sessionStorage.getItem('luminose_inscription_evenement');
     } catch (e) { texte = null; }
-    if (evenement && sante[evenement] === true) document.querySelector('[data-si-questionnaire]').hidden = false;
+    // La ligne est retirée, pas masquée : seule, l'étape qui reste ne se numérote pas.
+    var ligne = document.querySelector('[data-si-questionnaire]');
+    if (evenement && sante[evenement] === true) ligne.hidden = false; else ligne.remove();
     var surtitre = document.querySelector('.res-surtitre');
     if (!texte) return;
     if (surtitre) {
