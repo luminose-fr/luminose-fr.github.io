@@ -1,0 +1,138 @@
+/*
+ * Avancer son rendez-vous sur un créneau libéré (rendez-vous/avancer.html ; gestion,
+ * SPEC §14.6.8). Le jeton est après le « # » : il ne part que vers l'API, jamais dans
+ * l'adresse gardée ni dans la mesure — on l'ôte de l'adresse dès la lecture.
+ *
+ * Ouvrir la page ne change rien : elle lit. Seul le bouton « Confirmer le changement »
+ * envoie la confirmation, avec une clé tirée une fois : un double clic, ou un envoi
+ * répété après une coupure, ne déplace qu'une fois et rend la même réponse.
+ *
+ * La mesure : deux évènements, sans propriété — ni date, ni identifiant.
+ */
+(function () {
+  'use strict';
+
+  var racine = document.querySelector('[data-creneau-libere]');
+  if (!racine) return;
+  var API = (racine.dataset.api || 'https://api.luminose.fr').replace(/\/$/, '');
+
+  function $(selecteur) { return racine.querySelector(selecteur); }
+  function montrer(nom) {
+    Array.prototype.forEach.call(racine.querySelectorAll('[data-vue]'), function (v) {
+      v.hidden = v.dataset.vue !== nom;
+    });
+    var vue = racine.querySelector('[data-vue="' + nom + '"]');
+    var titre = vue && vue.querySelector('h1, h2');
+    if (titre) { titre.setAttribute('tabindex', '-1'); titre.focus({ preventScroll: true }); }
+  }
+  function ecrire(selecteur, texte) {
+    Array.prototype.forEach.call(racine.querySelectorAll(selecteur), function (el) { el.textContent = texte; });
+  }
+  function mesurer(nom) {
+    try { if (window.App && typeof window.App._mesurer === 'function') window.App._mesurer(nom); } catch (e) { /* jamais gênant */ }
+  }
+  // La barre du parcours : la seconde étape, remplie, une fois le rendez-vous déplacé.
+  function terminer() {
+    var traits = document.querySelectorAll('.res-parcours-trait');
+    var etapes = document.querySelectorAll('.res-parcours li');
+    Array.prototype.forEach.call(traits, function (t) { t.classList.add('est-fait'); });
+    Array.prototype.forEach.call(etapes, function (li, i) {
+      li.classList.remove('est-en-cours');
+      li.classList.add(i === etapes.length - 1 ? 'est-en-cours' : 'est-faite');
+    });
+  }
+
+  // « mardi 22 décembre à 14 h », « jeudi 17 décembre à 9 h 30 » — l'heure de Paris.
+  function quand(iso) {
+    var d = new Date(iso);
+    var p = {};
+    new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', weekday: 'long', day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit', hourCycle: 'h23' })
+      .formatToParts(d).forEach(function (x) { p[x.type] = x.value; });
+    var heure = Number(p.hour) + ' h' + (p.minute !== '00' ? ' ' + p.minute : '');
+    return p.weekday + ' ' + p.day + ' ' + p.month + ' à ' + heure;
+  }
+  function jourSeul(iso) {
+    return new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', weekday: 'long', day: 'numeric', month: 'long' }).format(new Date(iso));
+  }
+  function duree(min) {
+    var h = Math.floor(min / 60), m = min % 60;
+    if (!h) return m + ' minutes';
+    return h + ' h' + (m ? ' ' + String(m).padStart(2, '0') : '');
+  }
+
+  function appeler(chemin, corps) {
+    var abandon = new AbortController();
+    var delai = setTimeout(function () { abandon.abort(); }, 20000);
+    return fetch(API + chemin, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(corps),
+      signal: abandon.signal,
+      credentials: 'omit',
+    }).then(function (r) {
+      clearTimeout(delai);
+      return r.status === 200 ? r.json() : null;
+    }).catch(function () {
+      clearTimeout(delai);
+      return null;
+    });
+  }
+  function nouvelleCle() {
+    var alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-';
+    return Array.prototype.map.call(crypto.getRandomValues(new Uint8Array(32)), function (o) { return alphabet[o % 64]; }).join('');
+  }
+
+  var lu = /^#creneau=([A-Za-z0-9._-]{1,512})$/.exec(location.hash);
+  if (location.hash) history.replaceState(null, '', location.pathname);
+  // Un autre lien ouvert dans le même onglet ne recharge pas la page : on la recharge.
+  window.addEventListener('hashchange', function () { if (/^#creneau=/.test(location.hash)) location.reload(); });
+  mesurer('Créneau libéré — page ouverte');
+  if (!lu) { montrer('invalide'); return; }
+  var jeton = lu[1];
+  var actuel = null;
+
+  // Ce que dit la réponse, quel que soit l'appel : la lecture ou la confirmation.
+  function afficher(r, apresConfirmation) {
+    if (!r) return montrer('panne');
+    if (r.ok !== true) return montrer(r.motif === 'lien_invalide' ? 'invalide' : 'panne');
+    if (r.actuel) { actuel = r.actuel; ecrire('[data-actuel]', quand(r.actuel)); ecrire('[data-actuel-jour]', jourSeul(r.actuel)); }
+    if (r.lieu) ecrire('[data-lieu]', r.lieu);
+    if (r.etat === 'propose') {
+      ecrire('[data-propose]', quand(r.propose));
+      ecrire('[data-seance]', r.seance);
+      ecrire('[data-duree]', duree(r.duree_min));
+      var reglement = $('[data-reglement]');
+      if (r.paiement_url) { $('[data-paiement-lien]').href = r.paiement_url; reglement.hidden = false; } else reglement.hidden = true;
+      return montrer('propose');
+    }
+    if (r.etat === 'deplace') {
+      ecrire('[data-nouveau]', quand(r.nouveau));
+      terminer();
+      if (apresConfirmation) mesurer('Créneau libéré — confirmé');
+      return montrer('deplace');
+    }
+    if (r.etat === 'pris' || r.etat === 'expire' || r.etat === 'change') return montrer(r.etat);
+    montrer('panne');
+  }
+
+  var cle = null;
+  var bouton = $('[data-confirmer]');
+  bouton.addEventListener('click', function () {
+    if (bouton.disabled) return;
+    bouton.disabled = true;
+    bouton.classList.add('is-loading');
+    cle = cle || nouvelleCle();
+    appeler('/v1/creneau-libere/confirmer', { cle: cle, jeton: jeton }).then(function (r) {
+      bouton.disabled = false;
+      bouton.classList.remove('is-loading');
+      afficher(r, true);
+    });
+  });
+  $('[data-garder]').addEventListener('click', function (e) {
+    e.preventDefault();
+    if (actuel) ecrire('[data-actuel]', quand(actuel));
+    montrer('garde');
+  });
+
+  appeler('/v1/creneau-libere', { jeton: jeton }).then(function (r) { afficher(r, false); });
+})();
