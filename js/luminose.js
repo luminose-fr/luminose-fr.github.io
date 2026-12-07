@@ -84,13 +84,6 @@ var App = {
           formulaire_paiment: window.location.origin + "/respiration-holotropique/inscription-etape-2.html",
           confirmation_paiment: window.location.origin + "/respiration-holotropique/inscription-etape-3.html",
         },
-        paiement_confirme: {
-          // Ces deux URL sont volontairement présentes dans les deux environnements :
-          // c'est le paramètre « env » de la return_url (posée par Make à la création du
-          // payment intent) qui décide, et non le build Jekyll. Voir setupPaiementConfirme.
-          make_webhook_paiement_confirme_test: "https://hook.eu1.make.com/jsl8tzgu9bh5fli6v92v09i5okwn19sb", // TEST
-          make_webhook_paiement_confirme_live: "https://hook.eu1.make.com/shbft7f8lbheln3rkslehg5l3qpyhhcb", // LIVE
-        },
         futura_font: window.location.origin + "/fonts/5313918/55e6a203-1f50-4971-89d0-17ca0150f29d.woff",
       }
     };
@@ -116,7 +109,6 @@ var App = {
     this.setupClicAnnonce();
     this.setupFormPrefill();
     this.setupFormValidation();
-    this.setupPaiementConfirme();
     this.setupNewsletter();
     this.respiration.run();
   },
@@ -856,114 +848,8 @@ var App = {
 
   // Le paiement d'une journée et celui d'une séance passent par l'API de gestion depuis
   // le 02/12/2026 : js/paiement.js (inscription-etape-2.html, payer-seance.html). Les
-  // anciens appels aux webhooks Make et à Stripe depuis ce fichier sont retirés.
-
-  setupPaiementConfirme: function() {
-    const root = document.getElementById("paiement-confirme-root");
-    const page = document.getElementById("pg-paiement-confirme");
-    if (!root || !page) return;
-
-    const cfg = this._config.urls.paiement_confirme;
-    const isTest = (this.getParamFromCurrentPage("env") || "").trim().toLowerCase() === "test";
-    const webhook = isTest ? cfg.make_webhook_paiement_confirme_test : cfg.make_webhook_paiement_confirme_live;
-
-    const PC_VIEWS = ["pc-loader", "pc-success", "pc-pending", "pc-no-pi", "pc-error"];
-
-    const showOne = (id) => {
-      PC_VIEWS.forEach((viewId) => {
-        const el = document.getElementById(viewId);
-        if (el) el.classList.toggle("is-hidden", viewId !== id);
-      });
-    };
-
-    const fillError = (msg) => {
-      const msgEl = document.getElementById("pc-error-msg");
-      if (msgEl) msgEl.textContent = msg || "Une erreur s'est produite.";
-      showOne("pc-error");
-    };
-
-    const fillSuccess = (json) => {
-      const detailsEl = document.getElementById("pc-success-details");
-      if (detailsEl) {
-        const montant = json && json.montant != null ? json.montant + " €" : null;
-        detailsEl.textContent = montant ? "Montant réglé : " + montant + "." : "";
-      }
-      showOne("pc-success");
-    };
-
-    // Repère visuel : en environnement de test, on ne doit jamais confondre une
-    // confirmation d'essai avec un vrai règlement.
-    if (isTest) {
-      const h1 = page.querySelector("h1");
-      if (h1) {
-        const testTag = document.createElement("span");
-        testTag.className = "is-styled-tag ps-test-tag";
-        testTag.textContent = "Test";
-        h1.appendChild(document.createTextNode(" "));
-        h1.appendChild(testTag);
-      }
-    }
-
-    const paymentIntentId = (this.getParamFromCurrentPage("pi") || "").trim();
-
-    const verifierPaiement = () => {
-      if (!webhook) {
-        fillError("La vérification du paiement n'est pas encore configurée.");
-        return;
-      }
-      showOne("pc-loader");
-      const url = webhook + (webhook.indexOf("?") >= 0 ? "&" : "?") + "pi=" + encodeURIComponent(paymentIntentId);
-      // Make peut ne jamais répondre — scénario en erreur, ou module « Webhook response »
-      // placé trop loin dans le flux. Sans délai maximum, la requête ne rejette jamais et
-      // le client reste indéfiniment sur le loader.
-      const controller = new AbortController();
-      const delaiMax = window.setTimeout(() => controller.abort(), 20000);
-      fetch(url, { method: "GET", signal: controller.signal })
-        .then((res) => res.text().then((text) => ({ status: res.status, ok: res.ok, text })))
-        .then(({ status, ok, text }) => {
-          let json = null;
-          try {
-            json = JSON.parse(text);
-          } catch (e) {
-            throw new Error(ok ? "Réponse invalide du serveur." : "HTTP " + status);
-          }
-          if (!ok && !(json && json.response_type)) throw new Error("HTTP " + status);
-          switch (json && json.response_type) {
-            case "success":
-              fillSuccess(json);
-              break;
-            case "not_paid":
-            case "not_found":
-              showOne("pc-pending");
-              break;
-            default:
-              fillError("Réponse inattendue du serveur.");
-          }
-        })
-        .catch((err) => {
-          // Délai dépassé : le paiement a très probablement abouti côté Stancer, on ne
-          // montre donc pas une erreur mais l'écran d'attente, avec son bouton de reprise.
-          if (err && err.name === "AbortError") {
-            showOne("pc-pending");
-            return;
-          }
-          fillError(err && err.message ? err.message : "Erreur réseau ou serveur.");
-        })
-        .then(() => window.clearTimeout(delaiMax));
-    };
-
-    const retryIds = ["pc-pending-retry", "pc-error-retry"];
-    retryIds.forEach((id) => {
-      const el = document.getElementById(id);
-      if (el) el.addEventListener("click", verifierPaiement);
-    });
-
-    if (!paymentIntentId) {
-      showOne("pc-no-pi");
-      return;
-    }
-    verifierPaiement();
-  },
+  // anciens appels aux webhooks Make et à Stripe depuis ce fichier sont retirés, comme,
+  // le 07/12/2026, l'ancienne page de retour du paiement (paiement-confirme.html).
 
   _hasInputFieldError: function(field) {
       return field.classList.contains("is-danger");
