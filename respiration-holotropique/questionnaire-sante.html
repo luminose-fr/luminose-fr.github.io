@@ -6,6 +6,12 @@ sitemap: false
 balises: false
 ---
 
+{% comment %}
+  Le sur-titre (corrections du 07/12/2026) : celui du parcours quand le questionnaire
+  suit la réservation d'une séance de breathwork (l'adresse porte type=seance_breathwork,
+  posé par js/reservation-rdv.js) ; « Questionnaire de santé » quand la page s'ouvre
+  seule, depuis le lien reçu par e-mail.
+{% endcomment %}
 <section class="campagne-section campagne-etape res-section">
   <div class="campagne-conteneur">
     <div class="res-page">
@@ -14,4 +20,14 @@ balises: false
     </div>
   </div>
 </section>
+<script>
+  (function () {
+    if (new URLSearchParams(location.search).get('type') !== 'seance_breathwork') return;
+    var surtitre = document.querySelector('.res-surtitre');
+    if (!surtitre) return;
+    var texte = 'Séance de breathwork holotropique';
+    surtitre.firstElementChild.textContent = texte;
+    surtitre.title = texte;
+  })();
+</script>
 {% include reservation/scripts.html %}
