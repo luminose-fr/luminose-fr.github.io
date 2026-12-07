@@ -16,27 +16,44 @@ sitemap: false
       {% include reservation/parcours.html surtitre="Inscription" etape=3 libelles="Inscription|Paiement|Confirmation" avancement=100 %}
       <h1 class="res-titre-coche"><i class="icon icon-confirmation" aria-hidden="true"></i><span>Votre inscription est confirmée</span></h1>
       <div class="res-panneau res-fin-carte">
+        <p class="res-fin-date" data-si-stage hidden><strong data-stage></strong></p>
         <p>Vous allez recevoir un e-mail de confirmation.</p>
       </div>
       <div class="res-fin-suite">
         <h2>La suite</h2>
         <ol>
           <li>Une semaine avant le stage, vous recevez un rappel par e-mail, avec les détails pratiques.</li>
-          <li>S'il s'agit de <strong>votre premier breathwork holotropique avec moi</strong>, je vous appelle pour l'entretien préalable, d'environ 20&nbsp;minutes, par téléphone ou en visio.</li>
+          <li data-si-questionnaire hidden>S'il s'agit de <strong>votre premier breathwork holotropique avec moi</strong>, je vous appelle pour l'entretien préalable, d'environ 20&nbsp;minutes, par téléphone ou en visio.</li>
         </ol>
       </div>
       {% include reservation/fin.html %}
     </div>
   </div>
 </section>
+{% comment %}
+  Le stage, dans la carte et le sur-titre : l'évènement et sa date, gardés dans l'onglet
+  par la page du paiement (corrections du 07/12/2026). La ligne du premier breathwork
+  ne vaut que pour un stage qui demande le questionnaire de santé : le paiement garde
+  l'évènement, et la table ci-dessous dit lequel le demande. Sans l'évènement (un
+  paiement fait depuis le lien d'un e-mail), la ligne ne s'affiche pas.
+{% endcomment %}
+{% include reservation/stages-du-site.html %}
 <script>
-  // Le sur-titre : l'évènement et sa date, gardés dans l'onglet par la page du paiement.
   (function () {
-    var texte = null;
-    try { texte = sessionStorage.getItem('luminose_inscription_surtitre'); } catch (e) { texte = null; }
+    var sante = { {% for e in stages_site %}{% capture qs %}{% include reservation/stage-sante.html stage=e %}{% endcapture %}{% if qs contains "oui" %}{{ e.notion_page_id | jsonify }}: true, {% endif %}{% endfor %}"": false };
+    var texte = null, evenement = null;
+    try {
+      texte = sessionStorage.getItem('luminose_inscription_surtitre');
+      evenement = sessionStorage.getItem('luminose_inscription_evenement');
+    } catch (e) { texte = null; }
+    if (evenement && sante[evenement] === true) document.querySelector('[data-si-questionnaire]').hidden = false;
     var surtitre = document.querySelector('.res-surtitre');
-    if (!texte || !surtitre) return;
-    surtitre.firstElementChild.textContent = texte;
-    surtitre.title = texte;
+    if (!texte) return;
+    if (surtitre) {
+      surtitre.firstElementChild.textContent = texte;
+      surtitre.title = texte;
+    }
+    document.querySelector('[data-stage]').textContent = texte;
+    document.querySelector('[data-si-stage]').hidden = false;
   })();
 </script>

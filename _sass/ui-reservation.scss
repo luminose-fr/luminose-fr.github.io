@@ -1453,6 +1453,13 @@ $ciel-plein: linear-gradient(var(--ciel-haut), var(--ciel-haut)) fill 0 / 0 / 0 
       }
 
       &:last-child::after { display: none; }
+
+      // Une étape seule ne se numérote pas (corrections du 07/12/2026) : ni disque, ni fil.
+      &:only-child {
+        padding: 0;
+
+        &::before { content: none; }
+      }
     }
   }
 

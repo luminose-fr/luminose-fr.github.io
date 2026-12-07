@@ -454,6 +454,8 @@
         }
         reference = r.inscription;
         try { sessionStorage.removeItem(CLE_INSCRIPTION); } catch (e2) { /* rien à effacer */ }
+        // Le stage, pour la page de fin : elle y lit s'il demande le questionnaire de santé.
+        try { sessionStorage.setItem('luminose_inscription_evenement', evenement); } catch (e3) { /* la fin ne le dira pas */ }
         if (r.paiement.mode === 'aucun') return location.assign(racine.dataset.suite);
         ecrire('[data-montant]', euros(r.montant_centimes));
         if (r.paiement.mode === 'virement') {
