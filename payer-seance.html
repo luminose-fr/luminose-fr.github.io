@@ -48,7 +48,10 @@ balises: false
               <input class="input is-purple-bordered" id="ps-ville" name="ville" type="text" autocomplete="address-level2" required maxlength="80">
               <p class="help is-danger res-erreur">Indiquez votre ville.</p>
             </div>
-            <div class="res-champ">
+            {% comment %} Le pays : la France d'office. Pour une séance en présence, gestion le
+            dit (sur_place) et le champ se masque — la France part quand même ; à distance,
+            il reste (Florent, 07/12/2026). {% endcomment %}
+            <div class="res-champ" data-champ-pays>
               <label for="ps-pays">Pays</label>
               <div class="select">
                 <select class="is-purple-bordered" id="ps-pays" name="pays" autocomplete="country">

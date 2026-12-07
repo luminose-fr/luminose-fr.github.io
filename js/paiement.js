@@ -181,7 +181,12 @@
           ecrire('[data-montant]', euros(r.montant_centimes));
           if (r.paiement === 'recu') return montrer('deja-reglee');
           // La fiche n'a pas d'adresse : la facture en a besoin. Son envoi lance le paiement.
-          if (r.adresse_requise) return montrer('adresse');
+          if (r.adresse_requise) {
+            // En présence, le pays n'est pas demandé : la France, choisie d'office, part.
+            var champPays = $('[data-champ-pays]');
+            if (champPays && r.sur_place === true) { champPays.hidden = true; $('#ps-pays').value = 'FR'; }
+            return montrer('adresse');
+          }
           if (r.paiement === 'pret' && r.url_paiement) {
             montrer('pret');
             return integrer($('[data-cadre]'), r.url_paiement, $('[data-payer]'), verifierLeRetour, function () {
