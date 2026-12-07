@@ -6,22 +6,21 @@ sitemap: false
 balises: false
 ---
 {% comment %}
-  L'inscription à une journée de breathwork holotropique organisée sur le site : la date
+  L'inscription à un stage, avec le questionnaire de santé (un seul parcours, Florent,
+  07/12/2026 : stages/inscription.html en est la variante sans questionnaire). La date
   (déjà retenue quand on arrive de la page de l'évènement, ?notion_page_id=…), le
   questionnaire de santé, puis le paiement (inscription-etape-2.html). Le questionnaire
-  part vers gestion ; la journée choisie et l'identité restent dans l'onglet
+  part vers gestion ; le stage choisi et l'identité restent dans l'onglet
   (sessionStorage), le temps de passer au paiement — jamais dans l'adresse.
 {% endcomment %}
-{% assign journees = site.evenements | where_exp: "e", "e.date > site.time" | where_exp: "e", "e.category == 'respiration-holotropique'" | where_exp: "e", "e.nombre_places_libres > 0" | sort: "date" %}
-{% assign journees_site = "" | split: "" %}
-{% for e in journees %}{% if e.url_inscription == nil or e.url_inscription == "" %}{% assign journees_site = journees_site | push: e %}{% endif %}{% endfor %}
+{% include reservation/stages-du-site.html %}
 
 <section class="campagne-section campagne-etape res-section">
   <div class="campagne-conteneur">
     <div class="res-page">
-      {% if journees_site.size > 0 %}
+      {% if stages_site.size > 0 %}
       {% include reservation/parcours.html surtitre="Inscription" etape=1 libelles="Inscription|Paiement|Confirmation" %}
-      {% include reservation/questionnaire.html contexte="groupe" intitule="Stage de breathwork holotropique, en groupe." evenements=journees_site suite="/respiration-holotropique/inscription-etape-2.html" reel="oui" %}
+      {% include reservation/questionnaire.html contexte="groupe" intitule="Stage de breathwork holotropique, en groupe." intro_choix="Pour un stage avec du breathwork holotropique, l'inscription commence par le questionnaire de santé, obligatoire (moins de 5&nbsp;minutes). Pour les autres, vos coordonnées suffisent. Puis vient le paiement." evenements=stages_site suite="/respiration-holotropique/inscription-etape-2.html" reel="oui" %}
       {% else %}
       <h1>Inscription à un stage de breathwork holotropique</h1>
       <p>L'inscription est impossible pour l'instant&nbsp;: aucun stage n'est planifié.</p>
@@ -32,22 +31,6 @@ balises: false
     </div>
   </div>
 </section>
-{% if journees_site.size > 0 %}{% include reservation/scripts.html %}
-<script>
-  // Le questionnaire envoyé, le paiement (js/paiement.js) reprend la journée et l'identité.
-  var formulaire = document.querySelector('[data-questionnaire]');
-  if (formulaire) formulaire.addEventListener('res:envoye', function (e) {
-    var f = formulaire, v = function (n) { return f.elements[n] ? String(f.elements[n].value || '').trim() : ''; };
-    try {
-      sessionStorage.setItem('luminose_inscription', JSON.stringify({
-        evenement: v('notion_page_id'),
-        // Le sur-titre (l'évènement et sa date) : la page du paiement le reprend.
-        surtitre: (document.querySelector('.res-surtitre') || {}).title || null,
-        // La clé de l'envoi du questionnaire : gestion le rattache à l'inscription.
-        questionnaire_envoi: e.detail && e.detail.cle ? e.detail.cle : null,
-        identite: { prenom: v('coordonnees_participant[prenom]'), nom: v('coordonnees_participant[nom]'),
-          email: v('coordonnees_participant[email]'), telephone: v('coordonnees_participant[telephone]') },
-      }));
-    } catch (erreur) { /* sans stockage, la page de paiement demande de reprendre l'inscription */ }
-  });
-</script>{% endif %}
+{% if stages_site.size > 0 %}{% include reservation/scripts.html %}
+{% include reservation/inscription-suite.html sante="oui" autre="/stages/inscription.html" %}
+{% endif %}

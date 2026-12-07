@@ -1,0 +1,6 @@
+{% comment %}
+  « oui » si le stage demande le questionnaire de santé, « non » sinon. La case
+  « Questionnaire de santé » du stage (questionnaire_sante, publiée par Make) décide ;
+  tant qu'elle n'est pas publiée, un stage de breathwork holotropique le demande.
+  Paramètre : stage. Le même choix est fait dans _plugins/page_drop.rb.
+{% endcomment %}{% assign qs = include.stage.questionnaire_sante %}{% if qs == nil or qs == "" %}{% if include.stage.category == "respiration-holotropique" %}oui{% else %}non{% endif %}{% elsif qs == true or qs == "oui" or qs == "Oui" or qs == "true" %}oui{% else %}non{% endif %}

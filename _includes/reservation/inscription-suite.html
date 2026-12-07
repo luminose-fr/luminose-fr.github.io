@@ -1,0 +1,57 @@
+{% comment %}
+  Le script commun aux deux pages de l'inscription à un stage (un seul parcours,
+  Florent, 07/12/2026) : respiration-holotropique/inscription-etape-1.html, avec le
+  questionnaire de santé, et stages/inscription.html, sans lui.
+
+  1. L'aiguillage. Chaque date porte data-sante (« oui » : le stage demande le
+     questionnaire). Une date choisie qui n'est pas de cette page mène à l'autre, avec
+     la date retenue (?notion_page_id=…) : rien d'autre n'a encore été demandé.
+  2. Le passage au paiement. Le formulaire envoyé (res:envoye), la page du paiement
+     (js/paiement.js) reprend le stage, le sur-titre, l'identité et, s'il y en a un, la
+     clé de l'envoi du questionnaire — gardés dans l'onglet, jamais dans l'adresse.
+
+  Paramètres : sante (« oui » ou « non », ce que contient cette page) ; autre (l'adresse
+  de l'autre page).
+{% endcomment %}
+<script>
+  (function () {
+    var formulaire = document.querySelector('[data-questionnaire]');
+    if (!formulaire) return;
+    var ici = '{{ include.sante }}';
+    var autre = '{{ site.baseurl }}{{ include.autre }}';
+
+    // Une date déjà retenue (lien d'un évènement) qui n'est pas de cette page : l'autre.
+    var retenue = new URLSearchParams(location.search).get('notion_page_id');
+    var radios = formulaire.querySelectorAll('input[name="notion_page_id"][data-sante]');
+    for (var i = 0; i < radios.length; i++) {
+      if (retenue && radios[i].value === retenue && radios[i].dataset.sante !== ici) {
+        location.replace(autre + location.search);
+        return;
+      }
+    }
+
+    var ecranChoix = formulaire.querySelector('[data-ecran="journee"]');
+    var continuer = ecranChoix && ecranChoix.querySelector('[data-suivant]');
+    if (continuer) continuer.addEventListener('click', function (e) {
+      var choisie = ecranChoix.querySelector('input[name="notion_page_id"]:checked');
+      if (!choisie || !choisie.dataset.sante || choisie.dataset.sante === ici) return;
+      e.stopPropagation();
+      location.href = autre + '?notion_page_id=' + encodeURIComponent(choisie.value);
+    });
+
+    formulaire.addEventListener('res:envoye', function (e) {
+      var f = formulaire, v = function (n) { return f.elements[n] ? String(f.elements[n].value || '').trim() : ''; };
+      try {
+        sessionStorage.setItem('luminose_inscription', JSON.stringify({
+          evenement: v('notion_page_id'),
+          // Le sur-titre (l'évènement et sa date) : la page du paiement le reprend.
+          surtitre: (document.querySelector('.res-surtitre') || {}).title || null,
+          // La clé de l'envoi du questionnaire : gestion le rattache à l'inscription.
+          questionnaire_envoi: e.detail && e.detail.cle ? e.detail.cle : null,
+          identite: { prenom: v('coordonnees_participant[prenom]'), nom: v('coordonnees_participant[nom]'),
+            email: v('coordonnees_participant[email]'), telephone: v('coordonnees_participant[telephone]') },
+        }));
+      } catch (erreur) { /* sans stockage, la page de paiement demande de reprendre l'inscription */ }
+    });
+  })();
+</script>

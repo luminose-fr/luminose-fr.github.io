@@ -39,7 +39,7 @@ balises: false
           <div class="res-panneau">
             <p><strong>Modalités de paiement</strong></p>
             <ul>
-              <li>Prix du stage : <span class="is-styled-tag is-white">160€ TTC</span></li>
+              <li>Prix du stage : <span class="is-styled-tag is-white" data-prix-stage>160€ TTC</span></li>
               <li>La totalité du paiement s'effectue à l'avance. L'inscription ne sera validée qu'à réception du paiement.</li>
               <li>Le paiement s'effectue de préférence par CB (sur cette page). Vous pouvez également payer par virement.</li>
               <li><em>Note : le tarif inclut des collations et boissons mais n'inclut pas le déjeuner de midi.</em></li>
@@ -148,13 +148,13 @@ balises: false
 
       <div data-vue="sans-journee" hidden>
         <h1>Paiement</h1>
-        <p>Cette page fait suite au questionnaire d'inscription&nbsp;: le stage choisi n'y est plus.</p>
+        <p>Cette page fait suite à la première étape de l'inscription&nbsp;: le stage choisi n'y est plus.</p>
         <div class="res-actions"><a class="button is-primary" href="{{ site.baseurl }}/respiration-holotropique/inscription-etape-1.html">Reprendre l'inscription</a></div>
       </div>
 
       <div data-vue="sans-identite" hidden>
         <h1>Paiement</h1>
-        <p>Cette page fait suite au questionnaire d'inscription&nbsp;: vos coordonnées n'y sont plus.</p>
+        <p>Cette page fait suite à la première étape de l'inscription&nbsp;: vos coordonnées n'y sont plus.</p>
         <div class="res-actions"><a class="button is-primary" href="{{ site.baseurl }}/respiration-holotropique/inscription-etape-1.html">Reprendre l'inscription</a></div>
       </div>
 
@@ -167,4 +167,21 @@ balises: false
     </div>
   </div>
 </section>
+{% comment %}
+  Le prix affiché : celui du stage choisi (son « HTML Prix »), depuis que tous les stages
+  passent par ce paiement (Florent, 07/12/2026). Le montant payé, lui, vient toujours de
+  gestion. Sans prix publié pour ce stage, le texte écrit plus haut reste.
+{% endcomment %}
+{% include reservation/stages-du-site.html %}
+<script>
+  (function () {
+    var prix = { {% for e in stages_site %}{% assign p = e.html_prix | strip_html | strip %}{% if p != "" %}{{ e.notion_page_id | jsonify }}: {{ p | jsonify }}{% unless forloop.last %}, {% endunless %}{% endif %}{% endfor %} };
+    var garde = null;
+    try { garde = JSON.parse(sessionStorage.getItem('luminose_inscription') || 'null'); } catch (e) { garde = null; }
+    var zone = document.querySelector('[data-prix-stage]');
+    var texte = garde && garde.evenement && Object.prototype.hasOwnProperty.call(prix, garde.evenement) ? prix[garde.evenement] : null;
+    if (!zone || !texte) return;
+    zone.textContent = /\d/.test(texte) && !/TTC/.test(texte) ? texte + ' TTC' : texte;
+  })();
+</script>
 <script defer src="{{ site.baseurl }}/js/paiement.js?v={{ site.time | date: "%s" }}"></script>
