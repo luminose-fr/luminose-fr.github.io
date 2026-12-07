@@ -20,7 +20,7 @@ balises: false
     <div class="res-page">
       {% if stages_site.size > 0 %}
       {% include reservation/parcours.html surtitre="Inscription" etape=1 libelles="Inscription|Paiement|Confirmation" %}
-      {% include reservation/questionnaire.html contexte="groupe" intitule="Stage de breathwork holotropique, en groupe." intro_choix="Pour un stage avec du breathwork holotropique, l'inscription commence par le questionnaire de santé, obligatoire (moins de 5&nbsp;minutes). Pour les autres, vos coordonnées suffisent. Puis vient le paiement." evenements=stages_site suite="/respiration-holotropique/inscription-etape-2.html" reel="oui" %}
+      {% include reservation/questionnaire.html contexte="groupe" intitule="Stage de breathwork holotropique, en groupe." choix="non" evenements=stages_site suite="/respiration-holotropique/inscription-etape-2.html" reel="oui" %}
       {% else %}
       <h1>Inscription à un stage de breathwork holotropique</h1>
       <p>L'inscription est impossible pour l'instant&nbsp;: aucun stage n'est planifié.</p>

@@ -3,9 +3,9 @@
   Florent, 07/12/2026) : respiration-holotropique/inscription-etape-1.html, avec le
   questionnaire de santé, et stages/inscription.html, sans lui.
 
-  1. L'aiguillage. Chaque date porte data-sante (« oui » : le stage demande le
-     questionnaire). Une date choisie qui n'est pas de cette page mène à l'autre, avec
-     la date retenue (?notion_page_id=…) : rien d'autre n'a encore été demandé.
+  1. L'aiguillage. On arrive depuis la page du stage (?notion_page_id=…), dont le
+     bouton mène déjà à la bonne page. Un lien ancien ou recopié, vers l'autre : chaque
+     date porte data-sante (« oui » : le stage demande le questionnaire).
   2. Le passage au paiement. Le formulaire envoyé (res:envoye), la page du paiement
      (js/paiement.js) reprend le stage, le sur-titre, l'identité et, s'il y en a un, la
      clé de l'envoi du questionnaire — gardés dans l'onglet, jamais dans l'adresse.
@@ -29,15 +29,6 @@
         return;
       }
     }
-
-    var ecranChoix = formulaire.querySelector('[data-ecran="journee"]');
-    var continuer = ecranChoix && ecranChoix.querySelector('[data-suivant]');
-    if (continuer) continuer.addEventListener('click', function (e) {
-      var choisie = ecranChoix.querySelector('input[name="notion_page_id"]:checked');
-      if (!choisie || !choisie.dataset.sante || choisie.dataset.sante === ici) return;
-      e.stopPropagation();
-      location.href = autre + '?notion_page_id=' + encodeURIComponent(choisie.value);
-    });
 
     formulaire.addEventListener('res:envoye', function (e) {
       var f = formulaire, v = function (n) { return f.elements[n] ? String(f.elements[n].value || '').trim() : ''; };

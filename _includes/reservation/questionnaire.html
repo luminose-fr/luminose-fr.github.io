@@ -18,9 +18,10 @@
     « S'inscrire » porte déjà aujourd'hui), cette date est retenue et l'écran du choix
     est remplacé par un écran d'accueil qui la rappelle ;
   - intitule : pour un groupe ou une journée, la phrase qui la nomme ;
-  - intro_choix : pour un groupe, le texte sous « Choisissez votre stage », quand la
-    liste mêle des stages avec et sans questionnaire de santé (chaque date porte alors
-    data-sante, « oui » ou « non », que la page lit pour aiguiller).
+  - choix : « non » pour une inscription à un stage du site (Florent, 07/12/2026) : on
+    arrive depuis la page du stage, qui l'a déjà choisi. Sans stage retenu, l'écran du
+    choix renvoie à l'agenda au lieu de proposer des dates. Chaque date porte data-sante
+    (« oui » : le stage demande le questionnaire de santé), que la page lit pour aiguiller.
 
   La suite des écrans dépend des réponses (js/reservation.js) :
   - data-version : l'écran ou la question n'existe que dans cette version ;
@@ -103,8 +104,15 @@
   {% else %}
   {% capture deroule %}{% if avec_questionnaire %}L'inscription commence par le questionnaire de santé, obligatoire avant le stage (moins de 5&nbsp;minutes), puis le paiement.{% else %}L'inscription se fait en deux temps&nbsp;: vos coordonnées, puis le paiement.{% endif %}{% endcapture %}
   <section class="res-ecran" data-ecran="journee">
+    {% if include.choix == "non" %}
+    <h1 id="t-journee" tabindex="-1">Choisissez d'abord votre stage</h1>
+    <p class="res-intro">L'inscription se fait depuis la page du stage, dans l'agenda.</p>
+    <div class="res-actions"><a class="button is-primary" href="{{ site.baseurl }}/evenements.html">Voir l'agenda</a></div>
+    <div hidden>
+    {% else %}
     <h1 id="t-journee" tabindex="-1">Choisissez votre stage</h1>
-    <p class="res-intro">{% if include.intro_choix %}{{ include.intro_choix }}{% else %}{{ include.intitule }} {{ deroule }}{% endif %}</p>
+    <p class="res-intro">{{ include.intitule }} {{ deroule }}</p>
+    {% endif %}
     <div class="res-panneau">
       <div class="res-choix" data-requis role="radiogroup" aria-labelledby="t-journee">
         {% for e in include.evenements %}
@@ -123,13 +131,13 @@
         {% endif %}
         <div class="res-choix-option">
           <input class="is-checkradio" id="journee-{{ forloop.index }}" type="radio" name="notion_page_id" value="{{ e_id }}" data-libelle="{{ e_date }}, {{ e_heure }}"{% if e.notion_page_id %}{% capture e_sante %}{% include reservation/stage-sante.html stage=e %}{% endcapture %} data-titre="{{ e.title | escape }}" data-debut="{{ e.date | date_to_xmlschema }}" data-fin="{{ e.date_fin | date_to_xmlschema }}" data-sante="{{ e_sante | strip }}"{% endif %}>
-          {% if include.intro_choix and e.notion_page_id %}{% comment %} Des stages de toutes sortes : le nom d'abord, puis la date. {% endcomment %}<label for="journee-{{ forloop.index }}">{{ e.title }}<span class="res-choix-detail">{{ e_date }}, {{ e_heure }}{% if e_places and e_places != "" %} · {{ e_places }}{% endif %}</span></label>{% else %}<label for="journee-{{ forloop.index }}">{{ e_date }}<span class="res-choix-detail">{{ e_heure }}{% if e_places and e_places != "" %} · {{ e_places }}{% endif %}</span></label>{% endif %}
+          <label for="journee-{{ forloop.index }}">{{ e_date }}<span class="res-choix-detail">{{ e_heure }}{% if e_places and e_places != "" %} · {{ e_places }}{% endif %}</span></label>
         </div>
         {% endfor %}
         <p class="help is-danger res-erreur">Choisissez une date.</p>
       </div>
     </div>
-    {% include reservation/nav.html retour="non" %}
+    {% if include.choix == "non" %}</div>{% else %}{% include reservation/nav.html retour="non" %}{% endif %}
   </section>
   {% comment %} La date vient de la page de l'évènement : on dit pour quoi on s'inscrit et
   ce qui va suivre, au lieu de redemander la date. {% endcomment %}
