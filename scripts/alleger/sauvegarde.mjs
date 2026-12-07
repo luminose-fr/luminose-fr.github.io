@@ -39,6 +39,9 @@ export const MOTIFS = [
  * extérieur fait donc échouer la construction, en la nommant.
  */
 export const SANS_USAGE = [
+  // Le gabarit « essentiel » (_layouts/essentiel.html) : sa dernière page, payer-seance.html,
+  // a pris le gabarit des parcours (07/12/2026). Il reste, sans page.
+  'ciel-compact', 'clairiere-centree',
   // Composées par les gabarits Liquid (« evenement-{{ type }} ») : dès qu'un évènement de
   // ce type est publié, la classe est dans le HTML construit et ses règles restent d'elles-mêmes.
   'evenement-hypnose', 'evenement-meditation', 'evenement-respiration-holotropique',
