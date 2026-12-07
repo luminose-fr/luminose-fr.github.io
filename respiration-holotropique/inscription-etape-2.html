@@ -36,7 +36,7 @@ balises: false
       <form data-inscription novalidate onsubmit="return false">
         <div data-vue="coordonnees" hidden>
           <h1>Paiement</h1>
-          <div class="res-panneau">
+          <div class="res-panneau" data-conditions-stage>
             <p><strong>Modalités de paiement</strong></p>
             <ul>
               <li>Prix du stage : <span class="is-styled-tag is-white" data-prix-stage>160€ TTC</span></li>
@@ -171,15 +171,23 @@ balises: false
   Le prix affiché : celui du stage choisi (son « HTML Prix »), depuis que tous les stages
   passent par ce paiement (Florent, 07/12/2026). Le montant payé, lui, vient toujours de
   gestion. Sans prix publié pour ce stage, le texte écrit plus haut reste.
+
+  Les modalités de paiement et d'annulation dépendent du montant du stage (Florent,
+  07/12/2026) : celles du stage choisi (son « HTML Conditions », écrit par Florent, titres
+  et listes) remplacent tout le panneau. Sans elles, le texte écrit plus haut reste.
 {% endcomment %}
 {% include reservation/stages-du-site.html %}
 <script>
   (function () {
     var prix = { {% for e in stages_site %}{% assign p = e.html_prix | strip_html | strip %}{% if p != "" %}{{ e.notion_page_id | jsonify }}: {{ p | jsonify }}{% unless forloop.last %}, {% endunless %}{% endif %}{% endfor %} };
+    var conditions = { {% for e in stages_site %}{% assign c = e.html_conditions | strip %}{% if c != "" %}{{ e.notion_page_id | jsonify }}: {{ c | jsonify }}{% unless forloop.last %}, {% endunless %}{% endif %}{% endfor %} };
     var garde = null;
     try { garde = JSON.parse(sessionStorage.getItem('luminose_inscription') || 'null'); } catch (e) { garde = null; }
+    var a = function (table) { return garde && garde.evenement && Object.prototype.hasOwnProperty.call(table, garde.evenement) ? table[garde.evenement] : null; };
+    var panneau = document.querySelector('[data-conditions-stage]');
+    if (panneau && a(conditions)) panneau.innerHTML = a(conditions);
     var zone = document.querySelector('[data-prix-stage]');
-    var texte = garde && garde.evenement && Object.prototype.hasOwnProperty.call(prix, garde.evenement) ? prix[garde.evenement] : null;
+    var texte = a(prix);
     if (!zone || !texte) return;
     zone.textContent = /\d/.test(texte) && !/TTC/.test(texte) ? texte + ' TTC' : texte;
   })();
