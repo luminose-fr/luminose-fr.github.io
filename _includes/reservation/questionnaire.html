@@ -93,13 +93,13 @@
   <section class="res-ecran" data-ecran="accueil">
     <h1 tabindex="-1">Le questionnaire de santé</h1>
     <p>{{ include.intitule }}</p>
-    <p>Il est obligatoire avant la journée. Comptez moins de 5&nbsp;minutes. L'inscription se fait ensuite sur le site de l'organisateur.</p>
+    <p>Il est obligatoire avant le stage. Comptez moins de 5&nbsp;minutes. L'inscription se fait ensuite sur le site de l'organisateur.</p>
     {% include reservation/nav.html retour="non" libelle="Commencer" %}
   </section>
   {% else %}
-  {% capture deroule %}{% if avec_questionnaire %}L'inscription commence par le questionnaire de santé, obligatoire avant la journée (moins de 5&nbsp;minutes), puis le paiement.{% else %}L'inscription se fait en deux temps&nbsp;: vos coordonnées, puis le paiement.{% endif %}{% endcapture %}
+  {% capture deroule %}{% if avec_questionnaire %}L'inscription commence par le questionnaire de santé, obligatoire avant le stage (moins de 5&nbsp;minutes), puis le paiement.{% else %}L'inscription se fait en deux temps&nbsp;: vos coordonnées, puis le paiement.{% endif %}{% endcapture %}
   <section class="res-ecran" data-ecran="journee">
-    <h1 id="t-journee" tabindex="-1">Choisissez votre journée</h1>
+    <h1 id="t-journee" tabindex="-1">Choisissez votre stage</h1>
     <p class="res-intro">{{ include.intitule }} {{ deroule }}</p>
     <div class="res-panneau">
       <div class="res-choix" data-requis role="radiogroup" aria-labelledby="t-journee">
@@ -176,7 +176,7 @@
     <h1 tabindex="-1">Un rappel avant de répondre</h1>
     <p>Le breathwork holotropique peut impliquer des expériences intenses, et il n'est pas recommandé dans certaines situations de santé.</p>
     <p>Votre situation a pu changer depuis votre dernière séance&nbsp;: répondez selon ce qu'elle est aujourd'hui.</p>
-    <p>Les réponses aux questions suivantes sont destinées à m'aider à préparer {% if contexte == "seance" %}votre séance{% else %}la journée{% endif %} et resteront strictement confidentielles.</p>
+    <p>Les réponses aux questions suivantes sont destinées à m'aider à préparer {% if contexte == "seance" %}votre séance{% else %}le stage{% endif %} et resteront strictement confidentielles.</p>
     <p><button type="button" class="button is-white is-purple-bordered" data-deplier="texte-complet" data-libelle-ouvert="Masquer le texte complet" aria-expanded="false" aria-controls="texte-complet">Relire le texte complet</button></p>
     <div id="texte-complet" class="res-deplie" hidden>
       {% include reservation/avertissement.html %}
@@ -436,7 +436,7 @@
       <p>Vous pouvez à tout moment les consulter, les faire corriger ou les faire effacer en m'écrivant à <a href="mailto:florent@luminose.fr">florent@luminose.fr</a>. Le détail figure à l'article&nbsp;14 des <a href="/conditions-generales-de-vente.html" target="_blank" rel="noopener">conditions générales de vente</a>.</p>
     </div>
     {% if contexte == "groupe" %}
-    <p class="res-avant-envoi">Votre inscription est confirmée après relecture du questionnaire. Si je dois vous déconseiller la journée, vous êtes remboursé(e) en totalité.</p>
+    <p class="res-avant-envoi">Votre inscription est confirmée après relecture du questionnaire. Si je dois vous déconseiller le stage, vous êtes remboursé(e) en totalité.</p>
     {% endif %}
     {% include reservation/envoi.html %}
     {% include reservation/nav.html envoi="oui" libelle=bouton_envoi %}

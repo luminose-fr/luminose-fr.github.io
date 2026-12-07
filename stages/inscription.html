@@ -1,6 +1,6 @@
 ---
 layout: campagne
-title: "Inscription - Journée en groupe - Luminose"
+title: "Inscription - Stage en groupe - Luminose"
 section: evenements
 sitemap: false
 ---
@@ -21,8 +21,8 @@ sitemap: false
       {% include reservation/parcours.html surtitre="Inscription" etape=1 libelles="Inscription|Paiement|Confirmation" %}
       {% include reservation/questionnaire.html contexte="groupe" questionnaire="non" intitule="Méditation en groupe." evenements=journees_site suite="/maquettes/reservation/paiement.html?stage=sans-breathwork" reel="oui" %}
       {% else %}
-      <h1>Inscription à une journée</h1>
-      <p>L'inscription est impossible pour l'instant&nbsp;: aucune journée n'est ouverte sur le site.</p>
+      <h1>Inscription à un stage</h1>
+      <p>L'inscription est impossible pour l'instant&nbsp;: aucun stage n'est ouvert sur le site.</p>
       <div class="res-actions">
         <a class="button is-primary" href="{{ site.baseurl }}/evenements.html">Voir l'agenda</a>
       </div>

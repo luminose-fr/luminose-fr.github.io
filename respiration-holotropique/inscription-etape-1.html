@@ -1,6 +1,6 @@
 ---
 layout: campagne
-title: "Inscription - Journée de respiration holotropique - Luminose"
+title: "Inscription - Stage de respiration holotropique - Luminose"
 section: evenements
 sitemap: false
 balises: false
@@ -21,10 +21,10 @@ balises: false
     <div class="res-page">
       {% if journees_site.size > 0 %}
       {% include reservation/parcours.html surtitre="Inscription" etape=1 libelles="Inscription|Paiement|Confirmation" %}
-      {% include reservation/questionnaire.html contexte="groupe" intitule="Journée de breathwork holotropique, en groupe." evenements=journees_site suite="/respiration-holotropique/inscription-etape-2.html" reel="oui" %}
+      {% include reservation/questionnaire.html contexte="groupe" intitule="Stage de breathwork holotropique, en groupe." evenements=journees_site suite="/respiration-holotropique/inscription-etape-2.html" reel="oui" %}
       {% else %}
-      <h1>Inscription à une journée de breathwork holotropique</h1>
-      <p>L'inscription est impossible pour l'instant&nbsp;: aucune journée n'est planifiée.</p>
+      <h1>Inscription à un stage de breathwork holotropique</h1>
+      <p>L'inscription est impossible pour l'instant&nbsp;: aucun stage n'est planifié.</p>
       <div class="res-actions">
         <a class="button is-primary" href="{{ site.baseurl }}/evenements.html">Voir l'agenda</a>
       </div>

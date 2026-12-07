@@ -1,6 +1,6 @@
 ---
 layout: campagne
-title: "Paiement - Journée de respiration holotropique - Luminose"
+title: "Paiement - Stage de respiration holotropique - Luminose"
 section: evenements
 sitemap: false
 balises: false
@@ -39,7 +39,7 @@ balises: false
           <div class="res-panneau">
             <p><strong>Modalités de paiement</strong></p>
             <ul>
-              <li>Prix de la journée d'atelier : <span class="is-styled-tag is-white">160€ TTC</span></li>
+              <li>Prix du stage : <span class="is-styled-tag is-white">160€ TTC</span></li>
               <li>La totalité du paiement s'effectue à l'avance. L'inscription ne sera validée qu'à réception du paiement.</li>
               <li>Le paiement s'effectue de préférence par CB (sur cette page). Vous pouvez également payer par virement.</li>
               <li><em>Note : le tarif inclut des collations et boissons mais n'inclut pas le déjeuner de midi.</em></li>
@@ -67,7 +67,7 @@ balises: false
                      autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Entrez votre code promo">
               <button type="button" class="button is-primary is-outlined" data-appliquer-code>Appliquer</button>
             </div>
-            <p class="help is-danger" data-code-erreur hidden>Ce code n'est pas valable pour cette journée.</p>
+            <p class="help is-danger" data-code-erreur hidden>Ce code n'est pas valable pour ce stage.</p>
             <p class="help res-code-ok" data-code-ok hidden role="status"></p>
           </div>
           <div class="res-actions">
@@ -76,7 +76,7 @@ balises: false
           <details class="res-deplie">
             <summary>Payer par virement</summary>
             <p>Voici le RIB pour effectuer votre virement.</p>
-            <p>Merci de préciser votre <strong>nom, prénom et la date de la journée</strong> dans le champ "objet" du virement.</p>
+            <p>Merci de préciser votre <strong>nom, prénom et la date du stage</strong> dans le champ "objet" du virement.</p>
             <blockquote>
               <p>IBAN : FR76 1695 8000 0197 1534 2917 716</p>
               <p>BIC/SWIFT : QNTOFRP1XXX</p>
@@ -110,7 +110,7 @@ balises: false
 
       <div data-vue="virement" hidden>
         <h1>Votre place est gardée</h1>
-        <p>Je vous envoie par e-mail les coordonnées bancaires pour votre virement de <strong data-montant></strong>. Merci de préciser votre <strong>nom, prénom et la date de la journée</strong> dans l'objet du virement.</p>
+        <p>Je vous envoie par e-mail les coordonnées bancaires pour votre virement de <strong data-montant></strong>. Merci de préciser votre <strong>nom, prénom et la date du stage</strong> dans l'objet du virement.</p>
         <p>Dès réception, je vous confirme votre inscription. Si vous préférez finalement payer par carte, le lien est dans l'e-mail.</p>
       </div>
 
@@ -121,7 +121,7 @@ balises: false
 
       <div data-vue="invalide" hidden>
         <h1>Ce lien ne permet plus de payer</h1>
-        <p>La journée est passée, ou votre inscription a changé. Écrivez-moi à <a href="mailto:florent@luminose.fr?subject=Inscription journée">florent@luminose.fr</a> et je vous réponds rapidement.</p>
+        <p>Le stage est passé, ou votre inscription a changé. Écrivez-moi à <a href="mailto:florent@luminose.fr?subject=Inscription stage">florent@luminose.fr</a> et je vous réponds rapidement.</p>
       </div>
 
       <div data-vue="verification" role="status" hidden>
@@ -131,24 +131,24 @@ balises: false
 
       <div data-vue="attente" hidden>
         <h1>La confirmation n'est pas encore arrivée</h1>
-        <p>Si votre compte a été débité, tout est en ordre de votre côté&nbsp;: votre inscription vous sera confirmée par e-mail. En cas de doute, écrivez-moi à <a href="mailto:florent@luminose.fr?subject=Inscription journée">florent@luminose.fr</a>.</p>
+        <p>Si votre compte a été débité, tout est en ordre de votre côté&nbsp;: votre inscription vous sera confirmée par e-mail. En cas de doute, écrivez-moi à <a href="mailto:florent@luminose.fr?subject=Inscription stage">florent@luminose.fr</a>.</p>
       </div>
 
       <div data-vue="echoue" hidden>
         <h1>Le paiement n'a pas abouti</h1>
-        <p>Votre place reste gardée. Vous pouvez réessayer maintenant&nbsp;; vous recevrez aussi par e-mail un lien pour payer plus tard, par carte ou par virement. Une question&nbsp;? <a href="mailto:florent@luminose.fr?subject=Inscription journée">florent@luminose.fr</a>.</p>
+        <p>Votre place reste gardée. Vous pouvez réessayer maintenant&nbsp;; vous recevrez aussi par e-mail un lien pour payer plus tard, par carte ou par virement. Une question&nbsp;? <a href="mailto:florent@luminose.fr?subject=Inscription stage">florent@luminose.fr</a>.</p>
         <div class="res-actions"><button type="button" class="button is-primary" data-reessayer>Réessayer le paiement</button></div>
       </div>
 
       <div data-vue="complet" hidden>
-        <h1>La journée est complète</h1>
-        <p>La dernière place vient d'être prise. Vous pouvez choisir une autre date, ou m'écrire à <a href="mailto:florent@luminose.fr?subject=Inscription journée">florent@luminose.fr</a> pour être prévenu(e) d'un désistement.</p>
+        <h1>Le stage est complet</h1>
+        <p>La dernière place vient d'être prise. Vous pouvez choisir une autre date, ou m'écrire à <a href="mailto:florent@luminose.fr?subject=Inscription stage">florent@luminose.fr</a> pour être prévenu(e) d'un désistement.</p>
         <div class="res-actions"><a class="button is-primary" href="{{ site.baseurl }}/evenements.html">Voir l'agenda</a></div>
       </div>
 
       <div data-vue="sans-journee" hidden>
         <h1>Paiement</h1>
-        <p>Cette page fait suite au questionnaire d'inscription&nbsp;: la journée choisie n'y est plus.</p>
+        <p>Cette page fait suite au questionnaire d'inscription&nbsp;: le stage choisi n'y est plus.</p>
         <div class="res-actions"><a class="button is-primary" href="{{ site.baseurl }}/respiration-holotropique/inscription-etape-1.html">Reprendre l'inscription</a></div>
       </div>
 
@@ -160,7 +160,7 @@ balises: false
 
       <div data-vue="panne" hidden>
         <h1>Le paiement est momentanément indisponible</h1>
-        <p>Réessayez dans quelques minutes. Si le problème persiste, appelez-moi au <a href="tel:+33637332655">06&nbsp;37&nbsp;33&nbsp;26&nbsp;55</a> ou écrivez-moi à <a href="mailto:florent@luminose.fr?subject=Inscription journée">florent@luminose.fr</a>.</p>
+        <p>Réessayez dans quelques minutes. Si le problème persiste, appelez-moi au <a href="tel:+33637332655">06&nbsp;37&nbsp;33&nbsp;26&nbsp;55</a> ou écrivez-moi à <a href="mailto:florent@luminose.fr?subject=Inscription stage">florent@luminose.fr</a>.</p>
       </div>
 
       <noscript><p>Le paiement demande JavaScript. Vous pouvez aussi payer par virement, ou m'écrire à <a href="mailto:florent@luminose.fr">florent@luminose.fr</a>.</p></noscript>

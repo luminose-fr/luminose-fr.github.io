@@ -338,7 +338,7 @@
         boutonCode.disabled = false;
         boutonCode.classList.remove('is-loading');
         if (!r) { erreurCode.textContent = 'Le code ne peut pas être vérifié pour l’instant. Réessayez dans un moment.'; erreurCode.hidden = false; return; }
-        erreurCode.textContent = 'Ce code n’est pas valable pour cette journée.';
+        erreurCode.textContent = 'Ce code n’est pas valable pour ce stage.';
         if (r.ok !== true) { erreurCode.hidden = false; return; }
         codeApplique = r.code;
         okCode.textContent = 'Code ' + r.code + ' appliqué : −' + euros(r.reduction_centimes) + '. '
