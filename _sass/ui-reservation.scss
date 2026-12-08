@@ -1513,6 +1513,32 @@ $ciel-plein: linear-gradient(var(--ciel-haut), var(--ciel-haut)) fill 0 / 0 / 0 
     > .res-champ-civilite { grid-column: 1 / -1; }
     > .res-champ-civilite > .select { max-width: 10rem; }
   }
+
+  // Retenu par Florent le 08/12/2026 : la civilité, le prénom et le
+  // nom sur une ligne (une colonne courte, deux égales) ; l'e-mail et le téléphone sur la
+  // suivante. Sans :has(), la mise en page d'au-dessus reste.
+  .res-section .res-page .res-coordonnees:has(> .res-champ-civilite:first-child) {
+    grid-template-columns: 7rem repeat(2, minmax(0, 1fr));
+
+    > .res-champ-civilite { grid-column: 1; }
+    > .res-champ-civilite > .select,
+    > .res-champ-civilite select { max-width: none; width: 100%; }
+    > .res-champ:nth-child(4) { grid-column: 1 / 3; }
+    > .res-champ:nth-child(5) { grid-column: 3; }
+  }
+
+  // La date de naissance et la profession sur une ligne (Florent, 08/12/2026).
+  .res-section .res-page [data-ecran="vous"] > .res-panneau {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 16px;
+    align-items: end;
+
+    > .res-champ { margin-bottom: 0; }
+    // La civilité, quand elle y passe (le prénom vient de la réservation) : seule sur sa ligne.
+    > .res-champ-civilite { grid-column: 1 / -1; margin-bottom: 1rem; }
+    > .res-champ-civilite > .select { max-width: 10rem; }
+  }
 }
 
 @include mixins.tablet {
