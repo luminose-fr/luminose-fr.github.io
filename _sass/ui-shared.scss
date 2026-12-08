@@ -163,12 +163,17 @@ textarea.is-purple-bordered {
 
   &:hover { border-color: var(--trait-champ); }
 
+  // Le focus : la lueur diffuse (Florent, 08/12/2026). Pas d'anneau : le contour reste
+  // à 1 px, prend la couleur du focus, et une ombre floue l'entoure. Un champ en erreur
+  // garde son contour d'alerte (plus bas) ; la lueur s'y ajoute.
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+  @media (prefers-reduced-motion: reduce) { transition: none; }
+
   &:focus,
   &:focus-visible {
-    border-color: var(--fort);
-    box-shadow: none;
-    outline: 2px solid var(--fort);
-    outline-offset: 3px;
+    border-color: var(--focus-trait);
+    box-shadow: var(--focus-lueur);
+    outline: none;
   }
 
   &.is-danger,

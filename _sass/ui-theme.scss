@@ -46,6 +46,10 @@
   --sur-fort: #FFFFFF;
   // Le libellé d'un bouton plein : la couleur du sol ; sur le ciel et la nuit, l'encre.
   --sur-plein: #{v.$clair-fond};
+  // Le focus d'un champ (Florent, 08/12/2026) : un contour d'1 px à la couleur du bas du
+  // ciel, et une lueur diffuse.
+  --focus-trait: #6A4696;
+  --focus-lueur: 0 2px 16px rgba(106, 70, 150, 0.32);
   --voile: rgba(26, 15, 41, 0.45);
   // La clairière, pour ce qui y revient depuis le ciel (une carte posée sur le ciel).
   --clairiere-fond: #{v.$clair-fond};
@@ -59,6 +63,8 @@
   --clairiere-etiquette: #{v.$clair-etiquette};
   --clairiere-alerte: #{v.$clair-alerte};
   --clairiere-sur-fort: #FFFFFF;
+  --clairiere-focus-trait: #6A4696;
+  --clairiere-focus-lueur: 0 2px 16px rgba(106, 70, 150, 0.32);
   // Ce que le thème ne change pas : l'encre du ciel et de la nuit.
   --ivoire: #{v.$ivoire};
   --lavande: #{v.$lavande};
@@ -91,6 +97,9 @@
   --alerte: #{v.$sombre-alerte};
   --sur-fort: #{v.$sombre-fond};
   --sur-plein: #{v.$sombre-fond};
+  // Le focus d'un champ : la lavande de la nuit.
+  --focus-trait: #C3ABE0;
+  --focus-lueur: 0 2px 16px rgba(195, 171, 224, 0.42);
   --voile: rgba(9, 5, 15, 0.62);
   --clairiere-fond: #{v.$sombre-fond};
   --clairiere-surface: #{v.$sombre-surface};
@@ -103,6 +112,8 @@
   --clairiere-etiquette: #{v.$sombre-etiquette};
   --clairiere-alerte: #{v.$sombre-alerte};
   --clairiere-sur-fort: #{v.$sombre-fond};
+  --clairiere-focus-trait: #C3ABE0;
+  --clairiere-focus-lueur: 0 2px 16px rgba(195, 171, 224, 0.42);
 }
 
 // L'encre du ciel et de la nuit, la même dans les deux thèmes.
@@ -117,6 +128,9 @@
   --encart: rgba(251, 239, 227, 0.08);
   --etiquette: rgba(251, 239, 227, 0.14);
   --alerte: #{v.$sombre-alerte};
+  // Le focus d'un champ sur le ciel ou la nuit : la lavande du ciel, dans les deux thèmes.
+  --focus-trait: #E4D6F4;
+  --focus-lueur: 0 2px 16px rgba(228, 214, 244, 0.42);
   color: var(--texte);
 }
 
@@ -143,6 +157,8 @@
   --alerte: var(--clairiere-alerte);
   --sur-fort: var(--clairiere-sur-fort);
   --sur-plein: var(--clairiere-fond);
+  --focus-trait: var(--clairiere-focus-trait);
+  --focus-lueur: var(--clairiere-focus-lueur);
   color: var(--texte);
 }
 
