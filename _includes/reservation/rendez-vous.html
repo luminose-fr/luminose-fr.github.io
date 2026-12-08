@@ -144,16 +144,7 @@
       libellé (« … du parent », lu par les lecteurs d'écran). {% endcomment %}
     <p class="res-intro" id="t-enfant"><strong>L'enfant</strong></p>
     <div class="res-panneau res-coordonnees" role="group" aria-labelledby="t-enfant">
-      <div class="res-champ res-champ-court res-champ-civilite" data-requis>
-        <label for="rdv-civilite">Civilité<span class="is-sr-only"> de l'enfant</span></label>
-        <div class="select"><select class="is-purple-bordered" id="rdv-civilite" name="identite[civilite]">
-          <option value=""></option>
-          <option value="Mme">Mme</option>
-          <option value="M.">M.</option>
-          <option value="Autre">Autre</option>
-        </select></div>
-        <p class="help is-danger res-erreur">Choisissez une civilité.</p>
-      </div>
+      {% include reservation/civilite.html id="rdv-civilite" name="identite[civilite]" precision="de l'enfant" %}
       <div class="res-champ" data-requis>
         <label for="rdv-prenom">Prénom<span class="is-sr-only"> de l'enfant</span></label>
         <input class="input is-purple-bordered" id="rdv-prenom" type="text" name="identite[prenom]">
@@ -172,16 +163,7 @@
     </div>
     <p class="res-intro res-intro-suite" id="t-parent"><strong>Son parent</strong></p>
     <div class="res-panneau res-coordonnees" role="group" aria-labelledby="t-parent">
-      <div class="res-champ res-champ-court res-champ-civilite" data-requis>
-        <label for="rdv-parent-civilite">Civilité<span class="is-sr-only"> du parent</span></label>
-        <div class="select"><select class="is-purple-bordered" id="rdv-parent-civilite" name="reponses[civilite-parent]">
-          <option value=""></option>
-          <option value="Mme">Mme</option>
-          <option value="M.">M.</option>
-          <option value="Autre">Autre</option>
-        </select></div>
-        <p class="help is-danger res-erreur">Choisissez une civilité.</p>
-      </div>
+      {% include reservation/civilite.html id="rdv-parent-civilite" name="reponses[civilite-parent]" precision="du parent" %}
       <div class="res-champ" data-requis>
         <label for="rdv-parent-prenom">Prénom<span class="is-sr-only"> du parent</span></label>
         <input class="input is-purple-bordered" id="rdv-parent-prenom" type="text" name="reponses[prenom-parent]" autocomplete="given-name">
@@ -210,16 +192,7 @@
         07/12/2026) : elle part avec la réservation, et gestion la pose sur la fiche. Quand la
         suite est le questionnaire de santé, celui-ci la reprend sans la redemander
         (invitee_civilite, js/reservation-rdv.js). Pour un enfant, la sienne et celle de son parent (plus haut). {% endcomment %}
-      <div class="res-champ res-champ-court res-champ-civilite" data-requis>
-        <label for="rdv-civilite">Civilité</label>
-        <div class="select"><select class="is-purple-bordered" id="rdv-civilite" name="identite[civilite]" autocomplete="honorific-prefix">
-          <option value=""></option>
-          <option value="Mme">Mme</option>
-          <option value="M.">M.</option>
-          <option value="Autre">Autre</option>
-        </select></div>
-        <p class="help is-danger res-erreur">Choisissez une civilité.</p>
-      </div>
+      {% include reservation/civilite.html id="rdv-civilite" name="identite[civilite]" %}
       <div class="res-champ" data-requis>
         <label for="rdv-prenom">Prénom</label>
         <input class="input is-purple-bordered" id="rdv-prenom" type="text" name="identite[prenom]" autocomplete="given-name">

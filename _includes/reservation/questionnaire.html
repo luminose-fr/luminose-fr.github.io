@@ -255,16 +255,7 @@
       porte déjà le prénom et le nom, qui ne sont pas redemandés ici, js/reservation.js la
       remet en tête de « À propos de vous ».
       {% endcomment %}
-      <div class="res-champ res-champ-court res-champ-civilite" data-requis data-civilite>
-        <label for="genre">Civilité</label>
-        <div class="select"><select class="is-purple-bordered" id="genre" name="coordonnees_participant[genre]" autocomplete="honorific-prefix">
-          <option value=""></option>
-          <option value="Mme">Mme</option>
-          <option value="M.">M.</option>
-          <option value="Autre">Autre</option>
-        </select></div>
-        <p class="help is-danger res-erreur">Choisissez une civilité.</p>
-      </div>
+      {% include reservation/civilite.html id="genre" name="coordonnees_participant[genre]" repere="oui" %}
       <div class="res-champ" data-requis data-identite="prenom">
         <label for="prenom">Prénom</label>
         <input class="input is-purple-bordered" id="prenom" type="text" name="coordonnees_participant[prenom]" autocomplete="given-name">
@@ -391,16 +382,7 @@
     {% comment %} La même carte que « Vos coordonnées » : la civilité sur sa ligne, puis deux
     colonnes à partir de 769 px, une seule sur téléphone (Florent, 03/12/2026). {% endcomment %}
     <div class="res-panneau res-coordonnees">
-      <div class="res-champ res-champ-court res-champ-civilite" data-requis>
-        <label for="pc-genre">Civilité</label>
-        <div class="select"><select class="is-purple-bordered" id="pc-genre" name="coordonnees_secours[genre]">
-          <option value=""></option>
-          <option value="Mme">Mme</option>
-          <option value="M.">M.</option>
-          <option value="Autre">Autre</option>
-        </select></div>
-        <p class="help is-danger res-erreur">Choisissez une civilité.</p>
-      </div>
+      {% include reservation/civilite.html id="pc-genre" name="coordonnees_secours[genre]" %}
       <div class="res-champ" data-requis>
         <label for="pc-prenom">Prénom</label>
         <input class="input is-purple-bordered" id="pc-prenom" type="text" name="coordonnees_secours[prenom]" autocomplete="off">

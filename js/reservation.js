@@ -465,14 +465,14 @@
   function placerLaCivilite() {
     if (blocCivilite && civiliteConnue) {
       blocCivilite.hidden = true;
-      blocCivilite.querySelector('select').value = reservation.civilite;
+      tous('input', blocCivilite).forEach(function (r) { r.checked = r.value === reservation.civilite; });
     }
     if (!blocCivilite || !carteVous) return;
     var ecranIdentite = carteIdentite.closest('[data-ecran]');
     var aCote = blocPrenom && !blocPrenom.hidden && !('inactif' in ecranIdentite.dataset) && version() === 'complet';
     if (aCote) {
       if (blocCivilite.nextElementSibling !== blocPrenom) carteIdentite.insertBefore(blocCivilite, blocPrenom);
-      blocCivilite.querySelector('select').disabled = false;
+      tous('input', blocCivilite).forEach(function (r) { r.disabled = false; });
     } else if (carteVous.firstElementChild !== blocCivilite) {
       carteVous.insertBefore(blocCivilite, carteVous.firstElementChild);
     }

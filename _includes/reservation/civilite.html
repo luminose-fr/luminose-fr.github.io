@@ -1,0 +1,24 @@
+{% comment %}
+  La civilité en trois pilules (Florent, 08/12/2026) : « Mme », « M. », « Autre ».
+  Un vrai groupe de boutons radio : le fieldset et sa légende, trois boutons masqués à
+  l'œil mais présents, chacun dans l'étiquette qui porte sa pilule. Tab entre dans le
+  groupe, les flèches changent de choix. Le groupe porte aussi role="radiogroup" et son
+  nom (la légende), comme les autres groupes de réponses des parcours : js/reservation.js
+  y pose l'erreur, et une réponse envoyée part avec la légende pour question.
+
+  Le nom du champ et les valeurs envoyées sont ceux de l'ancienne liste.
+
+  Paramètres : id (préfixe des identifiants), name (le nom du champ), precision (dite
+  aux lecteurs d'écran après « Civilité », par exemple « du parent ») ; repere (« oui » :
+  le bloc porte data-civilite, que js/reservation.js déplace dans le questionnaire).
+{% endcomment %}
+{%- assign civ_valeurs = "Mme,M.,Autre" | split: "," -%}
+<fieldset class="res-champ res-champ-civilite" data-requis{% if include.repere == "oui" %} data-civilite{% endif %} role="radiogroup" aria-labelledby="{{ include.id }}-legende">
+  <legend id="{{ include.id }}-legende">Civilité{% if include.precision %}<span class="is-sr-only"> {{ include.precision }}</span>{% endif %}</legend>
+  <div class="res-civilite">
+    {%- for civ in civ_valeurs %}
+    <label class="res-civilite-choix" for="{{ include.id }}-{{ forloop.index }}"><input id="{{ include.id }}-{{ forloop.index }}" type="radio" name="{{ include.name }}" value="{{ civ }}"><span>{{ civ }}</span></label>
+    {%- endfor %}
+  </div>
+  <p class="help is-danger res-erreur">Choisissez une civilité.</p>
+</fieldset>
