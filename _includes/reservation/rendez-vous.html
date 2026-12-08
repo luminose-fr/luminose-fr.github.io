@@ -136,12 +136,80 @@
   {% comment %} ——— Les coordonnées ——— {% endcomment %}
   <section class="res-ecran" data-ecran="identite">
     <h1 tabindex="-1">{% if pour_qui == "enfant" %}L'enfant et son parent{% else %}Vos coordonnées{% endif %}</h1>
+    {% if pour_qui == "enfant" %}
+    {% comment %} Une séance enfant (Florent, 08/12/2026) : deux cartes, l'enfant puis son
+      parent, chacun avec sa civilité, son prénom et son nom. L'identité de la réservation est
+      celle de l'enfant (sa civilité va sur sa fiche) ; l'e-mail et le téléphone sont ceux du
+      parent. La civilité, le prénom et le nom du parent partent comme réponses, avec leur
+      libellé (« … du parent », lu par les lecteurs d'écran). {% endcomment %}
+    <p class="res-intro" id="t-enfant"><strong>L'enfant</strong></p>
+    <div class="res-panneau res-coordonnees" role="group" aria-labelledby="t-enfant">
+      <div class="res-champ res-champ-court res-champ-civilite" data-requis>
+        <label for="rdv-civilite">Civilité<span class="is-sr-only"> de l'enfant</span></label>
+        <div class="select"><select class="is-purple-bordered" id="rdv-civilite" name="identite[civilite]">
+          <option value=""></option>
+          <option value="Mme">Mme</option>
+          <option value="M.">M.</option>
+          <option value="Autre">Autre</option>
+        </select></div>
+        <p class="help is-danger res-erreur">Choisissez une civilité.</p>
+      </div>
+      <div class="res-champ" data-requis>
+        <label for="rdv-prenom">Prénom<span class="is-sr-only"> de l'enfant</span></label>
+        <input class="input is-purple-bordered" id="rdv-prenom" type="text" name="identite[prenom]">
+        <p class="help is-danger res-erreur">Indiquez le prénom de l'enfant.</p>
+      </div>
+      <div class="res-champ" data-requis>
+        <label for="rdv-nom">Nom<span class="is-sr-only"> de l'enfant</span></label>
+        <input class="input is-purple-bordered" id="rdv-nom" type="text" name="identite[nom]">
+        <p class="help is-danger res-erreur">Indiquez le nom de l'enfant.</p>
+      </div>
+      <div class="res-champ res-champ-court" data-requis>
+        <label for="rdv-age">Âge<span class="is-sr-only"> de l'enfant</span></label>
+        <input class="input is-purple-bordered" id="rdv-age" type="text" inputmode="numeric" name="reponses[age-enfant]">
+        <p class="help is-danger res-erreur">Indiquez l'âge de l'enfant.</p>
+      </div>
+    </div>
+    <p class="res-intro res-intro-suite" id="t-parent"><strong>Son parent</strong></p>
+    <div class="res-panneau res-coordonnees" role="group" aria-labelledby="t-parent">
+      <div class="res-champ res-champ-court res-champ-civilite" data-requis>
+        <label for="rdv-parent-civilite">Civilité<span class="is-sr-only"> du parent</span></label>
+        <div class="select"><select class="is-purple-bordered" id="rdv-parent-civilite" name="reponses[civilite-parent]">
+          <option value=""></option>
+          <option value="Mme">Mme</option>
+          <option value="M.">M.</option>
+          <option value="Autre">Autre</option>
+        </select></div>
+        <p class="help is-danger res-erreur">Choisissez une civilité.</p>
+      </div>
+      <div class="res-champ" data-requis>
+        <label for="rdv-parent-prenom">Prénom<span class="is-sr-only"> du parent</span></label>
+        <input class="input is-purple-bordered" id="rdv-parent-prenom" type="text" name="reponses[prenom-parent]" autocomplete="given-name">
+        <p class="help is-danger res-erreur">Indiquez le prénom du parent.</p>
+      </div>
+      <div class="res-champ" data-requis>
+        <label for="rdv-parent-nom">Nom<span class="is-sr-only"> du parent</span></label>
+        <input class="input is-purple-bordered" id="rdv-parent-nom" type="text" name="reponses[nom-parent]" autocomplete="family-name">
+        <p class="help is-danger res-erreur">Indiquez le nom du parent.</p>
+      </div>
+      <div class="res-champ" data-requis>
+        <label for="rdv-email">E-mail<span class="is-sr-only"> du parent</span></label>
+        <input class="input is-purple-bordered" id="rdv-email" type="email" name="identite[email]" autocomplete="email" data-format="email">
+        <p class="help is-danger res-erreur">Indiquez une adresse e-mail valide.</p>
+      </div>
+      <div class="res-champ" data-requis>
+        <label for="rdv-telephone">Téléphone portable<span class="is-sr-only"> du parent</span></label>
+        <p class="help" id="rdv-telephone-aide">Pour le rappel par SMS.</p>
+        <input class="input is-purple-bordered" id="rdv-telephone" type="tel" name="identite[telephone]" autocomplete="tel" data-format="telephone" aria-describedby="rdv-telephone-aide">
+        <p class="help is-danger res-erreur">Indiquez un numéro de téléphone valide.</p>
+      </div>
+    </div>
+    {% else %}
     <div class="res-panneau res-coordonnees">
       {% comment %} La civilité, près du prénom, dans toutes les coordonnées (Florent,
         07/12/2026) : elle part avec la réservation, et gestion la pose sur la fiche. Quand la
         suite est le questionnaire de santé, celui-ci la reprend sans la redemander
-        (invitee_civilite, js/reservation-rdv.js). Pas pour un enfant. {% endcomment %}
-      {% if pour_qui != "enfant" %}
+        (invitee_civilite, js/reservation-rdv.js). Pour un enfant, la sienne et celle de son parent (plus haut). {% endcomment %}
       <div class="res-champ res-champ-court res-champ-civilite" data-requis>
         <label for="rdv-civilite">Civilité</label>
         <div class="select"><select class="is-purple-bordered" id="rdv-civilite" name="identite[civilite]" autocomplete="honorific-prefix">
@@ -152,41 +220,29 @@
         </select></div>
         <p class="help is-danger res-erreur">Choisissez une civilité.</p>
       </div>
-      {% endif %}
       <div class="res-champ" data-requis>
-        <label for="rdv-prenom">{% if pour_qui == "enfant" %}Prénom de l'enfant{% else %}Prénom{% endif %}</label>
-        <input class="input is-purple-bordered" id="rdv-prenom" type="text" name="identite[prenom]"{% unless pour_qui == "enfant" %} autocomplete="given-name"{% endunless %}>
-        <p class="help is-danger res-erreur">Indiquez {% if pour_qui == "enfant" %}le prénom de l'enfant{% else %}votre prénom{% endif %}.</p>
+        <label for="rdv-prenom">Prénom</label>
+        <input class="input is-purple-bordered" id="rdv-prenom" type="text" name="identite[prenom]" autocomplete="given-name">
+        <p class="help is-danger res-erreur">Indiquez votre prénom.</p>
       </div>
       <div class="res-champ" data-requis>
-        <label for="rdv-nom">{% if pour_qui == "enfant" %}Nom de l'enfant{% else %}Nom{% endif %}</label>
-        <input class="input is-purple-bordered" id="rdv-nom" type="text" name="identite[nom]"{% unless pour_qui == "enfant" %} autocomplete="family-name"{% endunless %}>
-        <p class="help is-danger res-erreur">Indiquez {% if pour_qui == "enfant" %}le nom de l'enfant{% else %}votre nom{% endif %}.</p>
-      </div>
-      {% if pour_qui == "enfant" %}
-      <div class="res-champ res-champ-court" data-requis>
-        <label for="rdv-age">Âge de l'enfant</label>
-        <input class="input is-purple-bordered" id="rdv-age" type="text" inputmode="numeric" name="reponses[age-enfant]">
-        <p class="help is-danger res-erreur">Indiquez l'âge de l'enfant.</p>
+        <label for="rdv-nom">Nom</label>
+        <input class="input is-purple-bordered" id="rdv-nom" type="text" name="identite[nom]" autocomplete="family-name">
+        <p class="help is-danger res-erreur">Indiquez votre nom.</p>
       </div>
       <div class="res-champ" data-requis>
-        <label for="rdv-parent">Prénom et nom du parent</label>
-        <input class="input is-purple-bordered" id="rdv-parent" type="text" name="reponses[parent]" autocomplete="name">
-        <p class="help is-danger res-erreur">Indiquez le prénom et le nom du parent.</p>
-      </div>
-      {% endif %}
-      <div class="res-champ" data-requis>
-        <label for="rdv-email">{% if pour_qui == "enfant" %}E-mail du parent{% else %}E-mail{% endif %}</label>
+        <label for="rdv-email">E-mail</label>
         <input class="input is-purple-bordered" id="rdv-email" type="email" name="identite[email]" autocomplete="email" data-format="email">
         <p class="help is-danger res-erreur">Indiquez une adresse e-mail valide.</p>
       </div>
       <div class="res-champ" data-requis>
-        <label for="rdv-telephone">{% if pour_qui == "enfant" %}Téléphone portable du parent{% else %}Téléphone portable{% endif %}</label>
+        <label for="rdv-telephone">Téléphone portable</label>
         <p class="help" id="rdv-telephone-aide">Pour le rappel par SMS.</p>
         <input class="input is-purple-bordered" id="rdv-telephone" type="tel" name="identite[telephone]" autocomplete="tel" data-format="telephone" aria-describedby="rdv-telephone-aide">
         <p class="help is-danger res-erreur">Indiquez un numéro de téléphone valide.</p>
       </div>
     </div>
+    {% endif %}
     {% if type == "rencontre" %}
     <div class="res-panneau res-panneau-suite">
       <p class="res-intro" id="t-mode">Comment préférez-vous échanger&nbsp;?</p>

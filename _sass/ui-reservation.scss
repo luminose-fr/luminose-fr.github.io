@@ -162,6 +162,8 @@ body:has(.res-parcours-traits) { overflow-x: clip; }
 
 // Le paragraphe qui suit le titre : la consigne de l'écran.
 .res-intro { margin-bottom: 1.5rem; }
+// Le titre d'un second groupe de champs sur le même écran (l'enfant, puis son parent).
+.res-intro-suite { margin-top: 2.25rem; }
 
 // Un texte déplié par un bouton, et une étiquette posée au-dessus d'un titre.
 .res-deplie { margin-top: 1rem; }
