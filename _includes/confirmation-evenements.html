@@ -1,16 +1,4 @@
-{% assign evenements_meditation_ou_hypnose = evenements_futurs | where_exp: "evenement", "evenement.category == 'meditation' or evenement.category == 'hypnose'" %}
-{% assign evenements_respiration_holotropique = evenements_futurs | where: "category", "respiration-holotropique" %}
-{% if evenements_respiration_holotropique.size >= 1 %}
-    {% if evenements_meditation_ou_hypnose.size >= 1 %}
-        {% assign evenements_affiches = "" | split: ',' %}
-        {% assign evenements_affiches = evenements_affiches | push: evenements_meditation_ou_hypnose.first | push: evenements_respiration_holotropique.first %}
-        {% assign evenements_affiches = evenements_affiches | sort: date %}
-    {% else %}
-        {% assign evenements_affiches = evenements_respiration_holotropique %}
-    {% endif %}
-{% else %}
-    {% assign evenements_affiches = evenements_meditation_ou_hypnose %}
-{% endif %}
+{% include evenements-proposes.html %}
 
 {% comment %}
   Les évènements à venir, sous la carte d'une confirmation (gabarit des parcours) :

@@ -51,6 +51,23 @@ module FrenchDates
         capitalize(DAYS[day_number]) + ' ' + day + ' ' + capitalize(MONTHS[month]) + ' ' + year
     end
 
+    MOIS_ABREGES = {"01" => "janv.", "02" => "févr.", "03" => "mars",
+            "04" => "avr.", "05" => "mai", "06" => "juin",
+            "07" => "juil.", "08" => "août", "09" => "sept.",
+            "10" => "oct.", "11" => "nov.", "12" => "déc."}
+
+    # Le mois abrégé d'une date : « janv. » (la liste des évènements d'une fin de parcours).
+    def moisAbrege(date)
+        MOIS_ABREGES[time(date).strftime("%m")]
+    end
+
+    # L'heure en texte : « 9 h 30 », « 10 h ».
+    def heureTexte(date)
+        date = time(date)
+        minutes = date.strftime("%M")
+        date.strftime("%-H") + ' h' + (minutes == '00' ? '' : ' ' + minutes)
+    end
+
     def heure(date)
         #date = date.to_s.split('+')[0]
         time(date).strftime("%H:%M")

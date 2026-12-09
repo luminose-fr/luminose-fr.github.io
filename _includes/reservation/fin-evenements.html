@@ -1,0 +1,22 @@
+{% comment %}
+  Les évènements à venir, sous une fin de parcours (proposition D, Florent, 09/12/2026) :
+  une liste compacte, qui ne ressemble pas à la carte de la confirmation. Un seul cadre
+  au trait, sans fond ni ombre ; une ligne par évènement, un lien entier : le jour et le
+  mois abrégé, le titre seul (sans la catégorie), l'horaire et le lieu, un chevron.
+  Puis « Tout l'agenda ». Deux évènements au plus, choisis comme pour la newsletter
+  (evenements-proposes.html).
+{% endcomment %}
+{% include evenements-proposes.html %}
+<div class="res-fin-evenements">
+  <h2>Les prochains évènements en groupe</h2>
+  <ul>
+    {%- for evenement in evenements_affiches limit:2 %}
+    <li><a class="res-fin-evenement" href="{{ evenement.url }}">
+      <span class="res-fin-evenement-date"><span class="res-fin-evenement-jour">{{ evenement.date | date: "%-d" }}</span> <span class="res-fin-evenement-mois">{{ evenement.date | moisAbrege }}</span></span>
+      <span class="res-fin-evenement-texte"><span class="res-fin-evenement-titre">{{ evenement.title }}</span> <span class="res-fin-evenement-detail">de {{ evenement.date | heureTexte }} à {{ evenement.date_fin | heureTexte }} · {{ evenement.ville }}</span></span>
+      <span class="res-chevron" aria-hidden="true"></span>
+    </a></li>
+    {%- endfor %}
+  </ul>
+  <p class="res-fin-agenda"><a href="{{ site.baseurl }}/evenements.html">Tout l'agenda</a></p>
+</div>
