@@ -1573,6 +1573,9 @@ $ciel-plein: linear-gradient(var(--ciel-haut), var(--ciel-haut)) fill 0 / 0 / 0 
       min-height: 44px;
     }
   }
+
+  // Juste sous la carte, qu'elle clôt (proposition D, 09/12/2026).
+  .res-fin-sortie.res-fin-sortie-carte { margin-top: 0.75rem; }
 }
 
 // =====================================================================

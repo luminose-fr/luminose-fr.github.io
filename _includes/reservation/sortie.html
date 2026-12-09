@@ -2,5 +2,6 @@
   La sortie d'un parcours fini, ou arrêté (corrections du 07/12/2026) : un lien vers
   l'accueil du site. Les fins l'ont par reservation/fin.html ; les états d'une page à
   plusieurs vues (un lien qui ne vaut plus, une panne) la posent dans leur vue.
+  Paramètre : classe (une classe de plus, par exemple celle de la sortie collée à la carte).
 {% endcomment %}
-<p class="res-fin-sortie"><a href="{{ site.baseurl }}/">Revenir à l'accueil du site</a></p>
+<p class="res-fin-sortie{% if include.classe %} {{ include.classe }}{% endif %}"><a href="{{ site.baseurl }}/">Revenir à l'accueil du site</a></p>
