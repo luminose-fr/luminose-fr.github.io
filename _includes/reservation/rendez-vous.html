@@ -147,17 +147,17 @@
       {% include reservation/civilite.html id="rdv-civilite" name="identite[civilite]" precision="de l'enfant" %}
       <div class="res-champ" data-requis>
         <label for="rdv-prenom">Prénom<span class="is-sr-only"> de l'enfant</span></label>
-        <input class="input is-purple-bordered" id="rdv-prenom" type="text" name="identite[prenom]">
+        <input class="input is-purple-bordered" id="rdv-prenom" type="text" name="identite[prenom]" autocomplete="off">
         <p class="help is-danger res-erreur">Indiquez le prénom de l'enfant.</p>
       </div>
       <div class="res-champ" data-requis>
         <label for="rdv-nom">Nom<span class="is-sr-only"> de l'enfant</span></label>
-        <input class="input is-purple-bordered" id="rdv-nom" type="text" name="identite[nom]">
+        <input class="input is-purple-bordered" id="rdv-nom" type="text" name="identite[nom]" autocomplete="off">
         <p class="help is-danger res-erreur">Indiquez le nom de l'enfant.</p>
       </div>
       <div class="res-champ res-champ-court" data-requis>
         <label for="rdv-age">Âge<span class="is-sr-only"> de l'enfant</span></label>
-        <input class="input is-purple-bordered" id="rdv-age" type="text" inputmode="numeric" name="reponses[age-enfant]">
+        <input class="input is-purple-bordered" id="rdv-age" type="text" inputmode="numeric" name="reponses[age-enfant]" autocomplete="off">
         <p class="help is-danger res-erreur">Indiquez l'âge de l'enfant.</p>
       </div>
     </div>
@@ -242,12 +242,12 @@
     <div class="res-panneau">
       <div class="res-champ" data-requis>
         <label for="rdv-q1">Qu'est-ce qui vous amène à vouloir entamer un travail thérapeutique en ce moment&nbsp;?</label>
-        <textarea class="textarea is-purple-bordered" id="rdv-q1" name="reponses[1]" rows="4"></textarea>
+        <textarea class="textarea is-purple-bordered" id="rdv-q1" name="reponses[1]" rows="4" autocomplete="off"></textarea>
         <p class="help is-danger res-erreur">Dites-m'en quelques mots.</p>
       </div>
       <div class="res-champ" data-requis>
         <label for="rdv-q2">Avez-vous déjà exploré d'autres approches et qu'attendez-vous de différent dans notre future collaboration&nbsp;?</label>
-        <textarea class="textarea is-purple-bordered" id="rdv-q2" name="reponses[2]" rows="4"></textarea>
+        <textarea class="textarea is-purple-bordered" id="rdv-q2" name="reponses[2]" rows="4" autocomplete="off"></textarea>
         <p class="help is-danger res-erreur">Dites-m'en quelques mots.</p>
       </div>
     </div>
