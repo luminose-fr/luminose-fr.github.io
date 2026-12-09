@@ -489,6 +489,96 @@
     }
   }
 
+  // ——— Commander l'Oracle (lot 7 de gestion, 09/12/2026) ———
+  // Les coordonnées et l'adresse de livraison partent à POST /v1/oracle/commande : gestion
+  // fixe le montant (le prix réglé dans la console, port compris), garde la commande et crée
+  // le paiement chez Stancer. Payé, POST /v1/oracle/etat jusqu'à « recu », puis la page de
+  // confirmation (data-suite). Au retour d'une page Stancer ouverte en entier :
+  // ?retour=stancer#<référence>. Une clé par envoi : un double clic rend la même commande.
+  function oracle() {
+    var form = $('[data-commande]');
+    var bouton = $('[data-continuer]');
+    var reference = null;
+    var cle = null;
+
+    function sonder() {
+      return appeler('/v1/oracle/etat', { commande: reference }).then(function (e) { return e && e.ok ? e.paiement : null; });
+    }
+    function verifier() {
+      montrer('verification');
+      var essais = 0;
+      (function encore() {
+        appeler('/v1/oracle/etat', { commande: reference }).then(function (r) {
+          if (r && r.ok === true && r.paiement === 'recu') return location.assign(racine.dataset.suite);
+          if (r && r.ok === true && r.paiement === 'echoue') return montrer('echoue');
+          if (!r || r.ok !== true) return montrer('panne');
+          essais += 1;
+          if (essais >= 20) return montrer('attente');
+          attendre(3000).then(encore);
+        });
+      })();
+    }
+
+    var luRetour = /^#([A-Za-z0-9_-]{16,64})$/.exec(location.hash);
+    if (luRetour && new URLSearchParams(location.search).get('retour') === 'stancer') {
+      history.replaceState(null, '', location.pathname);
+      reference = luRetour[1];
+      verifier();
+    } else {
+      montrer('coordonnees');
+    }
+    var reessayerVerification = $('[data-reessayer-verification]');
+    if (reessayerVerification) reessayerVerification.addEventListener('click', verifier);
+
+    function valide() {
+      var ok = true;
+      Array.prototype.forEach.call(form.querySelectorAll('[data-requis]'), function (bloc) {
+        var champ = bloc.querySelector('input');
+        var vide = champ.value.trim() === '';
+        var bon = champ.checkValidity() && (!vide || bloc.hasAttribute('data-facultatif'));
+        bloc.classList.toggle('est-en-erreur', !bon);
+        if (!bon && ok) { champ.focus(); ok = false; }
+      });
+      return ok;
+    }
+
+    function envoyer() {
+      if (bouton.disabled || !valide()) return;
+      bouton.disabled = true;
+      bouton.classList.add('is-loading');
+      cle = cle || nouvelleCleSeance();
+      var f = form.elements;
+      appeler('/v1/oracle/commande', {
+        cle: cle,
+        prenom: f.prenom.value.trim(),
+        nom: f.nom.value.trim(),
+        email: f.email.value.trim(),
+        telephone: f.telephone.value.trim() || null,
+        adresse: f.adresse.value.trim(),
+        complement: f.complement.value.trim() || null,
+        code_postal: f.code_postal.value.trim(),
+        ville: f.ville.value.trim(),
+        pays: f.pays.value,
+        quantite: 1,
+        site_web: f.site_web.value,
+      }).then(function (r) {
+        bouton.disabled = false;
+        bouton.classList.remove('is-loading');
+        if (!r || r.ok !== true) { cle = null; return montrer('panne'); }
+        reference = r.commande;
+        if (r.paiement === 'recu') return location.assign(racine.dataset.suite);
+        ecrire('[data-montant]', euros(r.montant_centimes));
+        montrer('carte');
+        integrer($('[data-cadre]'), r.url_paiement, $('[data-payer-repli]'), verifier, sonder);
+      });
+    }
+    form.addEventListener('submit', function (e) { e.preventDefault(); envoyer(); });
+    // Après un paiement manqué : la même clé rend la même commande, et un nouvel essai.
+    var reessayer = $('[data-reessayer]');
+    if (reessayer) reessayer.addEventListener('click', function () { if (cle) { montrer('coordonnees'); envoyer(); } else montrer('coordonnees'); });
+  }
+
   if (racine.dataset.paiement === 'seance') seance();
   else if (racine.dataset.paiement === 'inscription') inscription();
+  else if (racine.dataset.paiement === 'oracle') oracle();
 })();
