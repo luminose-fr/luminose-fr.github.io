@@ -1545,6 +1545,24 @@ $ciel-plein: linear-gradient(var(--ciel-haut), var(--ciel-haut)) fill 0 / 0 / 0 
     }
   }
 
+  // La confirmation tient dans une seule carte (proposition D, Florent, 09/12/2026) : la
+  // date, le message, un filet, puis « La suite », son titre en Futura Medium, petit.
+  // Les étapes gardent leurs disques et leur fil.
+  .res-fin-carte > .res-fin-suite {
+    margin-top: 1.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--trait);
+
+    h2 {
+      margin: 0 0 1rem;
+      font-family: v.$family-medium;
+      font-style: normal;
+      font-size: 1rem;
+      line-height: 1.4;
+      color: var(--fort);
+    }
+  }
+
   // La seule sortie : un lien, souligné comme tout lien d'un texte, 44 px au doigt.
   .res-fin-sortie {
     margin-top: 2.5rem;
