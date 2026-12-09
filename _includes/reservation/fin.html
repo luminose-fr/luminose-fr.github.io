@@ -8,7 +8,12 @@
 {% include reservation/sortie.html classe="res-fin-sortie-carte" %}
 {% if include.evenements == "oui" and site.evenements %}
   {% assign evenements_futurs = site.evenements | where_exp: "evenements", "evenements.date_fin > site.time" %}
-  {% if evenements_futurs.size >= 1 %}{% include confirmation-evenements.html %}{% endif %}
+  {% if evenements_futurs.size >= 1 %}
+  {% comment %} Le repère : un filet, interrompu par l'étoile à quatre branches. Il marque
+    le passage de la confirmation à la proposition (proposition D, 09/12/2026). {% endcomment %}
+  <div class="res-fin-repere" aria-hidden="true"><span></span></div>
+  {% include confirmation-evenements.html %}
+  {% endif %}
 {% endif %}
 {% comment %}
   La date d'un rendez-vous, dans la carte : elle vient de l'adresse (event_start_time),

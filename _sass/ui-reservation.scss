@@ -1576,6 +1576,34 @@ $ciel-plein: linear-gradient(var(--ciel-haut), var(--ciel-haut)) fill 0 / 0 / 0 
 
   // Juste sous la carte, qu'elle clôt (proposition D, 09/12/2026).
   .res-fin-sortie.res-fin-sortie-carte { margin-top: 0.75rem; }
+
+  // Le repère qui marque le passage aux évènements (proposition D, 09/12/2026) : 56 px
+  // d'air, un filet sur la largeur de la colonne, interrompu au centre par l'étoile à
+  // quatre branches, puis 30 px d'air. Décoratif.
+  .res-fin-repere {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin: 3.5rem 0 1.875rem;
+
+    &::before,
+    &::after {
+      content: "";
+      flex: 1;
+      border-top: 1px solid var(--trait);
+    }
+
+    > span {
+      flex: none;
+      width: 14px;
+      height: 14px;
+      background-color: var(--texte);
+      opacity: 0.7;
+      clip-path: v.$etoile;
+    }
+  }
+
+  .res-fin-repere + .confirmation-evenements { margin-top: 0; }
 }
 
 // =====================================================================
