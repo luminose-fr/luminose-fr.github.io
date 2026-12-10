@@ -533,6 +533,8 @@
     function valide() {
       var ok = true;
       Array.prototype.forEach.call(form.querySelectorAll('[data-requis]'), function (bloc) {
+        // L'adresse de facturation repliée ne compte pas.
+        if (bloc.closest('[hidden]')) { bloc.classList.remove('est-en-erreur'); return; }
         var champ = bloc.querySelector('input');
         var vide = champ.value.trim() === '';
         var bon = champ.checkValidity() && (!vide || bloc.hasAttribute('data-facultatif'));
@@ -541,6 +543,12 @@
       });
       return ok;
     }
+
+    // Une adresse de facturation différente : ses champs apparaissent, et deviennent requis.
+    var autre = form.elements.facturation_autre;
+    var facturation = $('[data-facturation]');
+    autre.addEventListener('change', function () { facturation.hidden = !autre.checked; });
+    facturation.hidden = !autre.checked;
 
     function envoyer() {
       if (bouton.disabled || !valide()) return;
@@ -559,6 +567,14 @@
         code_postal: f.code_postal.value.trim(),
         ville: f.ville.value.trim(),
         pays: f.pays.value,
+        facturation: autre.checked ? {
+          nom: f.f_nom.value.trim() || null,
+          adresse: f.f_adresse.value.trim(),
+          complement: f.f_complement.value.trim() || null,
+          code_postal: f.f_code_postal.value.trim(),
+          ville: f.f_ville.value.trim(),
+          pays: f.f_pays.value,
+        } : null,
         quantite: 1,
         site_web: f.site_web.value,
       }).then(function (r) {

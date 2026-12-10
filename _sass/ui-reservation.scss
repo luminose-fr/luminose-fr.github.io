@@ -298,6 +298,7 @@ body:has(.res-parcours-traits) { overflow-x: clip; }
 .res-panneau + p { margin-top: 1rem; }
 // Un intertitre après un panneau (la commande de l'Oracle, 09/12/2026) : il s'en détache.
 .res-panneau + h2 { margin-top: 2rem; }
+.res-panneau + [data-facturation] > h2 { margin-top: 2rem; }
 
 // --- Les champs : ceux du site (.input, .select, .textarea en .is-purple-bordered) ---
 // Seule la mise en place est d'ici : le libellé au-dessus du champ, jamais dedans.
