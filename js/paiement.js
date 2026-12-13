@@ -165,11 +165,38 @@
   }
 
   // ——— Payer une séance ———
+  // Un lien d'avant le paiement par gestion (payer-seance.html?email=…, dans des e-mails
+  // déjà envoyés) : le script de tête a retiré l'adresse e-mail de l'adresse de la page et
+  // l'a rangée pour elle (_includes/head.html). Elle ne sert plus : on l'efface de l'onglet,
+  // sans l'afficher ni l'envoyer, et la page le dit. L'état de l'historique s'en souvient,
+  // pour qu'un rechargement dise la même chose.
+  function ancienLien() {
+    var recu = !!(window.luminoseParametres && Object.prototype.hasOwnProperty.call(window.luminoseParametres, 'email'));
+    if (recu) delete window.luminoseParametres.email;
+    try {
+      var cle = 'luminose_parametres:' + location.pathname;
+      var ranges = JSON.parse(sessionStorage.getItem(cle) || 'null');
+      if (ranges && Object.prototype.hasOwnProperty.call(ranges, 'email')) {
+        recu = true;
+        delete ranges.email;
+        if (Object.keys(ranges).length) sessionStorage.setItem(cle, JSON.stringify(ranges));
+        else sessionStorage.removeItem(cle);
+      }
+    } catch (e) { /* sans stockage, rien n'y a été rangé */ }
+    return recu || !!(history.state && history.state.ancienLien);
+  }
+
   function seance() {
     var lu = /^#paiement=([A-Za-z0-9._-]{1,512})$/.exec(location.hash);
     var retour = new URLSearchParams(location.search).get('retour') === 'stancer';
+    var ancien = ancienLien();
     if (location.hash || retour) history.replaceState(null, '', location.pathname);
     var jeton = lu ? lu[1] : null;
+    if (!jeton && ancien && !retour) {
+      history.replaceState({ ancienLien: true }, '', location.pathname);
+      montrer('ancien-lien');
+      return;
+    }
     if (!jeton) { montrer(retour ? 'retour-sans-jeton' : 'sans-lien'); return; }
 
     function refus(reponse) {

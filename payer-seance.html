@@ -134,6 +134,16 @@ balises: false
           {% include reservation/sortie.html %}
         </div>
 
+        {% comment %} Un lien d'avant le paiement par gestion (payer-seance.html?email=…), encore
+          dans des e-mails déjà envoyés : il ne peut plus servir. L'adresse e-mail n'est ni
+          affichée, ni envoyée : le script de tête l'a retirée de l'adresse, js/paiement.js
+          l'efface de l'onglet. {% endcomment %}
+        <div data-vue="ancien-lien" hidden>
+          <h1>Ce lien n'est plus valable</h1>
+          <p>Ce lien de paiement date de l'ancien site. Pour régler votre séance, appelez-moi ou envoyez-moi un SMS au <a href="tel:+33637332655">06&nbsp;37&nbsp;33&nbsp;26&nbsp;55</a>&nbsp;: je vous envoie un nouveau lien.</p>
+          {% include reservation/sortie.html %}
+        </div>
+
         <div data-vue="invalide" hidden>
           <h1>Ce lien n'est plus valable</h1>
           <p>La séance a peut-être changé, ou le lien est trop ancien. Écrivez-moi à <a href="mailto:florent@luminose.fr?subject=Paiement séance">florent@luminose.fr</a> et je vous en envoie un nouveau.</p>

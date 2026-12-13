@@ -5,7 +5,11 @@
 
   1. L'aiguillage. On arrive depuis la page du stage (?notion_page_id=…), dont le
      bouton mène déjà à la bonne page. Un lien ancien ou recopié, vers l'autre : chaque
-     date porte data-sante (« oui » : le stage demande le questionnaire).
+     date porte data-sante (« oui » : le stage demande le questionnaire). L'identifiant
+     se lit dans window.luminoseParametres : le script de tête l'a déjà retiré de
+     l'adresse. Un identifiant qu'aucun stage proposé ne porte (le lien d'un ancien
+     e-mail, un stage passé) : l'écran du choix dit que le lien n'est plus valable, et
+     mène à l'agenda.
   2. Le passage au paiement. Le formulaire envoyé (res:envoye), la page du paiement
      (js/paiement.js) reprend le stage, le sur-titre, l'identité et, s'il y en a un, la
      clé de l'envoi du questionnaire — gardés dans l'onglet, jamais dans l'adresse.
@@ -21,13 +25,26 @@
     var autre = '{{ site.baseurl }}{{ include.autre }}';
 
     // Une date déjà retenue (lien d'un évènement) qui n'est pas de cette page : l'autre.
-    var retenue = new URLSearchParams(location.search).get('notion_page_id');
+    var recus = window.luminoseParametres || {};
+    var retenue = String(recus.notion_page_id || new URLSearchParams(location.search).get('notion_page_id') || '');
     var radios = formulaire.querySelectorAll('input[name="notion_page_id"][data-sante]');
+    var connue = false;
     for (var i = 0; i < radios.length; i++) {
-      if (retenue && radios[i].value === retenue && radios[i].dataset.sante !== ici) {
-        location.replace(autre + location.search);
+      if (!retenue || radios[i].value !== retenue) continue;
+      connue = true;
+      if (radios[i].dataset.sante !== ici) {
+        var versLAutre = new URL(autre, location.origin);
+        new URLSearchParams(location.search).forEach(function (valeur, nom) { versLAutre.searchParams.set(nom, valeur); });
+        versLAutre.searchParams.set('notion_page_id', retenue);
+        location.replace(versLAutre.pathname + versLAutre.search);
         return;
       }
+    }
+    if (retenue && !connue) {
+      var titre = document.getElementById('t-journee');
+      var consigne = titre && titre.parentNode.querySelector('.res-intro');
+      if (titre) titre.textContent = 'Ce lien n\'est plus valable';
+      if (consigne) consigne.textContent = 'Ce stage n\'est plus ouvert aux inscriptions. Les prochains stages sont dans l\'agenda\u00a0: l\'inscription se fait depuis la page de chacun.';
     }
 
     formulaire.addEventListener('res:envoye', function (e) {
