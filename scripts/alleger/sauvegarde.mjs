@@ -13,10 +13,6 @@
 
 /** Des classes exactes. */
 export const CLASSES = [
-  // Posées par le script de Calendly sur la fenêtre de rendez-vous qu'il ouvre ;
-  // _sass/ui-shared.scss les ajuste.
-  'calendly-overlay',
-  'calendly-popup',
   // Posée par le script de reCAPTCHA sur son badge ; le site le masque.
   'grecaptcha-badge',
   // L'état sombre forcé par classe. Aucune bascule ne le pose aujourd'hui ;

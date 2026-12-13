@@ -6,7 +6,7 @@
 // dessiner le calendrier du mois et les heures du jour choisi, tenir le récapitulatif à
 // jour, et dire quoi faire quand le créneau vient d'être pris.
 //
-// Le modèle est celui de Calendly (Florent, 26/11) : les jours libres ressortent dans le
+// Le modèle est celui des agendas en ligne (Florent, 26/11) : les jours libres ressortent dans le
 // mois ; un jour choisi montre ses heures ; une heure choisie fait apparaître « Suivant »
 // à côté d'elle. Sur téléphone, les heures prennent la place du calendrier.
 //

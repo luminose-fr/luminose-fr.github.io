@@ -13,7 +13,7 @@
  *
  * Rendu stable : animations et transitions neutralisées, images à chargement
  * différé forcées, tout appel hors du serveur local bloqué (polices distantes,
- * Calendly, Tag Manager, YouTube), le choix de cookies fixé.
+ * Tag Manager, YouTube), le choix de cookies fixé.
  *
  * Aucune capture ni rapport dans un dépôt : la sortie est refusée si elle est dans
  * un arbre git. Le rapport (rapport.md, et une image de chaque écart) y est écrit.
@@ -157,7 +157,7 @@ const charger = async (page, url) => {
 /**
  * Chaque état : comment savoir s'il existe sur la page, et comment le rejouer.
  * `parGabarit` : l'état vient du gabarit, il se rejoue sur une page par gabarit.
- * Ceux qui demandent le réseau (la fenêtre Calendly chargée) ne sont pas rejouables.
+ * Ceux qui demandent le réseau (un paiement, un envoi réel) ne sont pas rejouables.
  */
 const ETATS = [
   // Le bouton « Menu » de l'en-tête pour téléphone (et celui d'avant le 29/11/2026).
@@ -187,7 +187,6 @@ const ETATS = [
   { nom: 'focus-lien', parGabarit: true, existe: 'a', zone: 'element', jouer: (p) => p.evaluate(() => { const a = [...document.querySelectorAll('main a, .content a')].find((x) => x.offsetParent); a?.scrollIntoView({ block: 'center' }); a?.focus({ focusVisible: true }); }) },
 ];
 export const ETATS_NON_REJOUABLES = [
-  'la fenêtre Calendly chargée (elle demande le réseau de Calendly)',
   'le paiement d’un stage et d’une séance (ils demandent Stripe et les webhooks)',
   'les messages de réussite d’un formulaire (ils demandent un envoi réel)',
   'le lecteur de breathwork en cours de lecture (il demande l’audio et le temps qui passe)',

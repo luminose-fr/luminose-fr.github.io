@@ -76,12 +76,15 @@
            ne déclare pas GA4.
 
         2. Aucune donnée personnelle ne reste dans l'adresse : Mixpanel, GA4 et le
-           Pixel Meta la lisent. Les paramètres personnels (liens Calendly, liens
-           envoyés par e-mail…) sont retirés de l'adresse et rangés pour la page :
-           dans window.luminoseParametres, et dans sessionStorage sous la clé
-           « luminose_parametres:<chemin> », que relit _parametrePrive.
-           utm_content est retiré lui aussi, sans être rangé : après une réservation,
-           Calendly y renvoie le clic d'annonce (gclid:…), et le site ne le lit jamais.
+           Pixel Meta la lisent. Les paramètres personnels (ceux des liens envoyés
+           par e-mail, anciens comme récents) sont retirés de l'adresse et rangés pour
+           la page : dans window.luminoseParametres, et dans sessionStorage sous la clé
+           « luminose_parametres:<chemin> », que relit _parametrePrive. Le retrait se
+           fait ici, mais après que le navigateur a demandé la page : un paramètre
+           personnel est déjà parti avec cette demande, et le site n'en met donc
+           jamais dans ses propres liens.
+           utm_content est retiré lui aussi, sans être rangé : d'anciens liens de
+           réservation y portent un clic d'annonce (gclid:…), et le site ne le lit jamais.
 
         3. Les traces publicitaires (Google Ads, Meta) sont effacées à chaque page tant
            que le visiteur n'a pas accepté : jusqu'aux publications GTM des 14 et

@@ -6,7 +6,7 @@
 // Le principe : UN sujet par écran. Chaque écran tient en quatre éléments, dans cet
 // ordre, et rien d'autre : la barre du parcours, un titre, le contenu, les boutons.
 // Ce qui a déjà été dit (la date réservée, l'avertissement, les coordonnées saisies
-// dans Calendly) n'est pas répété sur les écrans suivants.
+// à la réservation) n'est pas répété sur les écrans suivants.
 //
 // LA RÈGLE DE CETTE FEUILLE : elle ne dessine rien que le site dessine déjà.
 // Titres, textes, liens, boutons, champs, aides, erreurs, étiquettes et radios portent
@@ -18,7 +18,7 @@
 // Les actions sont des boutons ; les liens restent au texte courant.
 //
 // UNE EXCEPTION, décidée par Florent le 26/11/2026 : le choix du créneau reprend le
-// modèle de Calendly — un calendrier du mois, puis les heures du jour. Le calendrier
+// modèle des agendas en ligne — un calendrier du mois, puis les heures du jour. Le calendrier
 // est donc un quatrième élément propre à cette feuille ; il se dessine avec les
 // couleurs du panneau, et les heures restent des boutons du site.
 // ============================================
@@ -502,7 +502,7 @@ body:has(.res-parcours-traits) { overflow-x: clip; }
 .res-actions { flex-direction: column; }
 
 // --- Prendre un rendez-vous : le calendrier, les heures, le récapitulatif ---
-// Le modèle de Calendly : les jours libres ressortent dans le mois ; un jour choisi
+// Le modèle des agendas en ligne : les jours libres ressortent dans le mois ; un jour choisi
 // montre ses heures ; une heure choisie fait apparaître « Suivant » à côté d'elle.
 // Sur téléphone, les heures prennent la place du calendrier (data-vue, posé par
 // js/reservation-rdv.js) ; à partir de la tablette, elles viennent à sa droite.

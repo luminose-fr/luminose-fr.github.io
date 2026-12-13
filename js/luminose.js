@@ -105,7 +105,6 @@ var App = {
     this.setupCookiesModal();
     this.setupNavigation();
     this.setupSocialLinks();
-    this.setupButtonConfirmationQuestionnaireSante();
     this.setupClicAnnonce();
     this.setupFormPrefill();
     this.setupFormValidation();
@@ -486,34 +485,6 @@ var App = {
   },
 
 
-
-  setupButtonConfirmationQuestionnaireSante: function() {
-    if (document.querySelector('.is-questionnaire-sante') !== null) {
-      // Les coordonnées données à Calendly préremplissent le questionnaire, sans passer
-      // par l'adresse : le lien du bouton reste sans paramètre.
-      var coordonnees = {};
-      var correspondances = {
-        invitee_first_name: 'coordonnees_participant[prenom]',
-        invitee_last_name: 'coordonnees_participant[nom]',
-        invitee_email: 'coordonnees_participant[email]',
-        text_reminder_number: 'coordonnees_participant[telephone]'
-      };
-      Object.entries(correspondances).forEach(([parametre, champ]) => {
-        var valeur = this._parametrePrive(parametre);
-        if (valeur !== '') coordonnees[champ] = valeur;
-      });
-      if (Object.keys(coordonnees).length === 0) return;
-      document.querySelectorAll('.is-questionnaire-sante').forEach((bouton) => {
-        var chemin = new URL(bouton.href).pathname;
-        this._preparerParametres(chemin, coordonnees);
-        // Ouvert dans un nouvel onglet (Ctrl+clic, clic molette, appui long), le questionnaire
-        // n'a pas ce sessionStorage : au geste sur le bouton, on passe aussi par localStorage.
-        ['pointerdown', 'click'].forEach((evenement) => {
-          bouton.addEventListener(evenement, () => this._transmettreParametres(chemin, coordonnees));
-        });
-      });
-    }
-  },
 
   // Paramètres personnels : le script de tête (_includes/head.html) les retire de
   // l'adresse et les range pour la page, dans window.luminoseParametres et dans
@@ -928,8 +899,8 @@ var App = {
   },
   
   // --- Ancien questionnaire de la découverte du breathwork ---
-  // Il menait au calendrier Calendly, retiré : la découverte passe désormais par
-  // js/reservation.js. Reste l'envoi de l'ancien formulaire (setupButtonConfirmationQuestionnaireSante).
+  // Il menait à l'ancien agenda de rendez-vous, retiré : la découverte passe désormais par
+  // js/reservation.js. Reste l'envoi de l'ancien formulaire (setupFormValidation).
   _CLE_DECOUVERTE: 'luminose_decouverte_coordonnees',
 
   _passerAuRendezVous: function(etapeSuivante, formData) {

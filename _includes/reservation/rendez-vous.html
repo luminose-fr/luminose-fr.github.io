@@ -1,5 +1,5 @@
 {% comment %}
-  Prendre un rendez-vous, sans Calendly : le créneau, les coordonnées, puis une
+  Prendre un rendez-vous sur le site : le créneau, les coordonnées, puis une
   vérification avant de confirmer. Un sujet par écran, comme le questionnaire, et le
   même moteur d'écrans (js/reservation.js) ; js/reservation-rdv.js y ajoute le calendrier.
 
@@ -72,7 +72,7 @@
   <input type="text" name="site_web" value="" class="is-hidden" tabindex="-1" autocomplete="off" aria-hidden="true">
 
   {% comment %} ——— Le créneau : un calendrier du mois, puis les heures du jour choisi ———
-  Le modèle est celui de Calendly, que les personnes connaissent (Florent, 26/11) : les
+  Le modèle est celui des agendas en ligne, que les personnes connaissent (Florent, 26/11) : les
   jours libres ressortent dans le mois ; un jour choisi montre ses heures ; une heure
   choisie fait apparaître « Suivant » à côté d'elle. Sur téléphone, les heures prennent
   la place du calendrier ; à partir de la tablette, elles viennent à sa droite. {% endcomment %}
