@@ -86,4 +86,9 @@ export const SANS_USAGE = [
   // remplacées le 02/12/2026 par le paiement Stancer de js/paiement.js.
   'payer-seance-form', 'coupon-container', 'titre', 'ps-seance-email', 'field-body', 'is-horizontal',
   'modal-card', 'modal-card-head', 'modal-card-title', 'modal-card-body', 'modal-close', 'is-info',
+  // Employées par les seules maquettes (maquettes/), que la publication exclut depuis le
+  // 13/12/2026 : l'étiquette au-dessus d'un titre, et la date, les étapes et l'encart
+  // des confirmations maquettées.
+  'res-avant-titre', 'confirmation-date', 'confirmation-suite-bloc', 'confirmation-suite',
+  'confirmation-encart',
 ];

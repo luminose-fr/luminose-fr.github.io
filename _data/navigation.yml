@@ -25,11 +25,6 @@ menu:
     adresse: "/ateliers-stages.html"
     sections: [ateliers, evenements]
     sous_menu: ateliers
-  # RECETTE SEULEMENT (Florent, 28/11/2026) : les écrans des parcours de réservation
-  # plus rares. À retirer avant la publication.
-  - titre: "Parcours rares"
-    adresse: "/maquettes/reservation/"
-    sections: [maquette-entete]
 
 # Le second groupe : en haut à droite à partir de 769 px, sous le premier dans le menu
 # pour téléphone.

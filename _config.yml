@@ -39,7 +39,8 @@ exclude: [
           "Gemfile.lock",
           "CLAUDE.md",
           "TODO",
-          "scripts"
+          "scripts",
+          "maquettes"
          ]
 
 plugins:
