@@ -1,41 +1,32 @@
 ---
-layout: default
+layout: campagne
 title: Confirmation d'achat - L’Oracle de mes ressources
+section: reservation
 sitemap: false
 ---
-
-<section class="section article confirmation">
-  <div class="container">
-	<div class="content">
-	  <div class="columns is-centered">
-		<div class="column is-12-mobile is-7-tablet is-6-desktop is-5-widescreen is-5-fullhd ">
-		  <div class="purple-border">
-			  <div class="block has-text-centered">
-		  		<div class="illustration"><i class="icon icon-confirmation"></i></div>
-		  		<h1>Merci pour votre achat !</h1>
-		  		<p>Un paiement en faveur de Luminose apparaîtra sur votre relevé.</p>
-			  </div>
-		  	<div class="columns light-bg">
-		  		<div class="column is-3 is-hidden-mobile">
-					{% img_optimized "contenus/oracle-ressources-premiere.jpg" alt="Oracle de mes ressources (première de couverture)" %}
-		  		</div>
-		  		<div class="column is-9">
-					<div class="columns is-gapless is-mobile">
-						<div class="column is-9">L'Oracle de mes ressources</div>
-						<div class="column is-3">27,00 €</div>
-					</div>
-					<div class="columns is-gapless is-mobile">
-						<div class="column is-9">Frais de port</div>
-						<div class="column is-3">8,00 €</div>
-					</div>
-					<div class="columns is-gapless is-mobile border-top-white">
-						<div class="column is-9">Total payé</div>
-						<div class="column is-3">35,00 €</div>
-					</div>
-		  		</div>
-	      	</div>
-		</div>
-	  </div>
-	</div>
+{% comment %}
+  La fin de la commande de l'Oracle, après le paiement vérifié par gestion
+  (outils/oracle/commande.html, js/paiement.js). Une fin de parcours, comme les autres
+  (corrections du 06/12/2026) : la barre remplie, le titre à la coche, la carte,
+  « La suite », une seule sortie. Rien n'y est écrit en dur : le montant et la quantité
+  sont dans l'e-mail de confirmation (modèle oracle_confirmation de gestion).
+  Même adresse qu'avant : les déclencheurs de mesure qui la visent restent valables.
+{% endcomment %}
+<section class="campagne-section campagne-etape res-section">
+  <div class="campagne-conteneur">
+    <div class="res-page res-fin">
+      {% include reservation/parcours.html surtitre="L’Oracle de mes ressources" etape=3 libelles="Livraison|Paiement|Confirmation" avancement=100 %}
+      <h1 class="res-titre-coche"><i class="icon icon-confirmation" aria-hidden="true"></i><span>Votre commande est confirmée</span></h1>
+      <div class="res-panneau res-fin-carte">
+        <p>Merci pour votre achat. Vous allez recevoir un e-mail de confirmation, avec le montant payé et l'adresse de livraison.</p>
+        <div class="res-fin-suite">
+          <h2>La suite</h2>
+          <ol>
+            <li>Je vous envoie L’Oracle de mes ressources par Colissimo, à l'adresse que vous avez indiquée.</li>
+          </ol>
+        </div>
+      </div>
+      {% include reservation/fin.html %}
+    </div>
   </div>
 </section>
