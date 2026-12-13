@@ -403,23 +403,37 @@
   });
 
   // La réservation a abouti : la page suivante reçoit de quoi dire ce qui est réservé.
-  // MAQUETTE : le questionnaire relit encore les paramètres que Calendly lui passait ;
-  // à l'intégration, il recevra le jeton de la réponse de gestion après le « # », et
-  // l'identité par l'onglet — plus rien de personnel dans l'adresse.
+  // Dans l'adresse : la date et le type, rien de personnel ; après le « # », la référence
+  // du questionnaire de cette séance, que gestion vient de rendre. L'identité, quand la
+  // suite est le questionnaire (transmettre), passe par l'onglet (sessionStorage), pour
+  // cette page-là seulement : le questionnaire la reprend à l'arrivée et l'efface aussitôt
+  // (js/reservation.js). Elle n'est jamais dans une adresse demandée au serveur.
+  var CLE_IDENTITE = 'luminose_reservation_identite';
   form.addEventListener('res:envoye', function (e) {
     var suite = new URL(e.detail.suite, location.origin);
-    // Réservée chez gestion : la référence du questionnaire de cette séance voyage après le #.
     if (form.dataset.reference) suite.hash = 'r=' + form.dataset.reference;
     suite.searchParams.set('event_start_time', heureCochee());
     suite.searchParams.set('type', type);
     if (form.dataset.transmettreIdentite === 'oui') {
-      suite.searchParams.set('invitee_uuid', 'maquette-' + type);
-      suite.searchParams.set('invitee_first_name', form.elements['identite[prenom]'].value.trim());
-      suite.searchParams.set('invitee_last_name', form.elements['identite[nom]'].value.trim());
-      suite.searchParams.set('invitee_email', form.elements['identite[email]'].value.trim());
-      suite.searchParams.set('text_reminder_number', form.elements['identite[telephone]'].value.trim());
-      // La civilité, demandée ici pour que le questionnaire ne la redemande pas.
-      if (form.elements['identite[civilite]']) suite.searchParams.set('invitee_civilite', form.elements['identite[civilite]'].value);
+      var lire = function (nom) { return form.elements[nom] ? String(form.elements[nom].value || '').trim() : ''; };
+      try {
+        sessionStorage.setItem(CLE_IDENTITE, JSON.stringify({
+          page: suite.pathname,
+          // Quinze minutes pour l'ouvrir : au-delà, l'identité n'est plus reprise.
+          expire: Date.now() + 15 * 60 * 1000,
+          valeurs: {
+            // Un repère de cette réservation (ni la référence de gestion, ni un nom) : le
+            // brouillon du questionnaire lui reste attaché.
+            invitee_uuid: type + '-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10),
+            invitee_first_name: lire('identite[prenom]'),
+            invitee_last_name: lire('identite[nom]'),
+            invitee_email: lire('identite[email]'),
+            text_reminder_number: lire('identite[telephone]'),
+            // La civilité, demandée ici pour que le questionnaire ne la redemande pas.
+            invitee_civilite: lire('identite[civilite]')
+          }
+        }));
+      } catch (erreur) { /* sans stockage, le questionnaire redemande l'identité */ }
     }
     e.detail.suite = suite.pathname + suite.search + suite.hash;
   });

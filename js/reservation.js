@@ -1,12 +1,15 @@
 // Questionnaire de santé, un sujet par écran (_includes/reservation/questionnaire.html).
 //
 // Ce que la page reçoit :
-// - de Calendly, en redirigeant : l'identifiant de la réservation (invitee_uuid), le
-//   prénom, le nom, l'e-mail, le téléphone des rappels — retirés de l'adresse par
-//   head.html, lus ici dans window.luminoseParametres, à l'arrivée seulement ;
-// - d'un e-mail de rappel : l'identifiant de la réservation et la date, rien d'autre ;
-// - de la page d'un évènement : son identifiant (notion_page_id) ;
-// - la date de la réservation (event_start_time), qui reste dans l'adresse.
+// - de la réservation qui précède (js/reservation-rdv.js), par l'onglet : un repère de la
+//   réservation (invitee_uuid), le prénom, le nom, l'e-mail, le téléphone et la civilité —
+//   repris à l'arrivée seulement, puis effacés ; jamais par l'adresse ;
+// - d'un lien de gestion (e-mail, ou la réservation qui précède) : la référence du
+//   questionnaire, après le « # » ; la page demande à gestion si ce lien vaut encore
+//   (_includes/reservation/lien-questionnaire.html) ;
+// - de la page d'un évènement : son identifiant (notion_page_id), que le script de tête
+//   retire de l'adresse et range dans window.luminoseParametres ;
+// - la date de la réservation (event_start_time) et son type, qui restent dans l'adresse.
 //
 // Ce qu'elle garde : les réponses, dans l'onglet (sessionStorage), le temps de la
 // saisie — un téléphone recharge volontiers une page quittée un instant pour chercher
@@ -85,7 +88,21 @@
   }
 
   // ——— Qui arrive, et d'où ———
-  var recus = window.luminoseParametres || {};
+  var recus = {};
+  Object.keys(window.luminoseParametres || {}).forEach(function (cle) { recus[cle] = window.luminoseParametres[cle]; });
+  // L'identité que la réservation qui précède a laissée pour cette page (js/reservation-rdv.js) :
+  // reprise une fois, effacée aussitôt. Elle ne passe jamais par l'adresse.
+  var depuisLaReservation = false;
+  try {
+    var laissee = JSON.parse(sessionStorage.getItem('luminose_reservation_identite') || 'null');
+    sessionStorage.removeItem('luminose_reservation_identite');
+    if (laissee && laissee.page === location.pathname && laissee.expire > Date.now() && laissee.valeurs) {
+      ['invitee_uuid', 'invitee_first_name', 'invitee_last_name', 'invitee_email', 'text_reminder_number', 'invitee_civilite'].forEach(function (cle) {
+        if (laissee.valeurs[cle]) recus[cle] = String(laissee.valeurs[cle]);
+      });
+      depuisLaReservation = true;
+    }
+  } catch (e) { /* sans stockage, l'identité est demandée */ }
   var adresse = new URLSearchParams(location.search);
   // Le lien d'un questionnaire (envoyé par gestion) porte sa référence après le # :
   // lue une fois, retirée aussitôt de l'adresse et de l'historique, gardée en mémoire
@@ -338,10 +355,10 @@
   }
 
   // ——— Les coordonnées que la réservation porte déjà ne sont pas redemandées ———
-  // Après une réservation Calendly, le nom et l'e-mail ne sont jamais demandés : la
-  // séance les porte, et Make rattache le questionnaire par l'identifiant. Seul le
-  // téléphone peut manquer (la personne n'a pas voulu de rappel par SMS).
-  // Sans identifiant — lien nu, inscription à une journée — tout est demandé.
+  // Juste après une réservation sur le site, le nom et l'e-mail ne sont jamais demandés :
+  // la séance les porte, et gestion rattache le questionnaire par sa référence. Seul le
+  // téléphone peut manquer.
+  // Sans repère de réservation — lien d'un e-mail, inscription à une journée — tout est demandé.
   var identite = ecranNomme('identite')[0];
   if (identite && (contexte === 'seance' || contexte === 'decouverte')) {
     var aDemander = 0;
@@ -351,7 +368,7 @@
       var connu = !!reservation[cle] && !erreurDe(bloc);
       if (connu || (reservation.uuid && cle !== 'telephone')) {
         bloc.hidden = true;
-        // Un champ resté vide n'est pas envoyé : Make lit l'identité sur la séance.
+        // Un champ resté vide n'est pas envoyé : gestion lit l'identité sur la séance.
         if (!connu) champ.disabled = true;
       } else {
         aDemander += 1;
@@ -957,22 +974,82 @@
     avancer();
   });
 
-  // ——— Départ ———
-  ecrans.forEach(function (ecran) { ecran.hidden = true; });
-  appliquerVersion();
-  var suiteDeDepart = actifs();
-  if (!suiteDeDepart.length) return;
-  var depart = suiteDeDepart[0];
-  if (brouillon && brouillon.ecran) {
-    // Page rechargée : on reprend à l'écran quitté, sans dépasser le premier écran qui
-    // ne serait plus en règle.
-    var voulu = ecranNomme(brouillon.ecran).filter(function (e) { return estActif(e); })[0];
-    for (var i = 0; voulu && i < suiteDeDepart.length; i += 1) {
-      depart = suiteDeDepart[i];
-      if (depart === voulu || !verifier(depart, false)) break;
+  // ——— L'état du lien, avant de rien montrer ———
+  // Ouvert par un lien de gestion (#r=…), le questionnaire demande d'abord si ce lien vaut
+  // encore (_includes/reservation/lien-questionnaire.html) : la référence seule, dans le
+  // corps. Rend 'valable', 'deja_rempli', 'revoque', 'expire', 'lien_invalide', ou null
+  // quand on ne sait pas (panne, refus 'ferme', 'trop_de_demandes', 'invalide', délai) :
+  // le questionnaire s'affiche alors, comme avant. Juste après une réservation sur le
+  // site, rien n'est demandé : le lien vient d'être fait.
+  var zoneLien = document.querySelector('[data-lien-questionnaire]');
+  function etatDuLien() {
+    if (!reference || !zoneLien || zoneLien.dataset.verifier !== 'oui' || !form.dataset.api || depuisLaReservation || rendezVous) {
+      return Promise.resolve(null);
     }
+    var abandon = new AbortController();
+    var delai = setTimeout(function () { abandon.abort(); }, 8000);
+    return fetch(form.dataset.api.replace(/\/$/, '') + '/v1/questionnaires/lien/etat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ reference: reference }),
+      signal: abandon.signal,
+      credentials: 'omit',
+    }).then(function (r) {
+      return r.status === 200 ? r.json() : null;
+    }).then(function (r) {
+      clearTimeout(delai);
+      if (r && r.ok === true && ['valable', 'deja_rempli', 'revoque', 'expire'].indexOf(r.etat) >= 0) return r.etat;
+      if (r && r.ok === false && r.motif === 'lien_invalide') return 'lien_invalide';
+      return null;
+    }).catch(function () {
+      clearTimeout(delai);
+      return null;
+    });
   }
-  if (history.state && typeof history.state.rang === 'number') rang = history.state.rang;
-  montrer(depart, 1, true);
-  noter(history.state);
+
+  function montrerEtatDuLien(etat) {
+    var nom = etat === 'deja_rempli' ? 'deja_rempli' : 'plus_valable';
+    var bloc = zoneLien.querySelector('[data-lien-etat="' + nom + '"]');
+    // Le brouillon d'une séance dont le lien ne vaut plus n'a plus de raison d'être.
+    oublier();
+    form.hidden = true;
+    bloc.hidden = false;
+    var titre = bloc.querySelector('h1');
+    if (titre) titre.focus({ preventScroll: true });
+  }
+
+  // ——— Départ ———
+  function demarrer() {
+    form.hidden = false;
+    ecrans.forEach(function (ecran) { ecran.hidden = true; });
+    appliquerVersion();
+    var suiteDeDepart = actifs();
+    if (!suiteDeDepart.length) return;
+    var depart = suiteDeDepart[0];
+    if (brouillon && brouillon.ecran) {
+      // Page rechargée : on reprend à l'écran quitté, sans dépasser le premier écran qui
+      // ne serait plus en règle.
+      var voulu = ecranNomme(brouillon.ecran).filter(function (e) { return estActif(e); })[0];
+      for (var i = 0; voulu && i < suiteDeDepart.length; i += 1) {
+        depart = suiteDeDepart[i];
+        if (depart === voulu || !verifier(depart, false)) break;
+      }
+    }
+    if (history.state && typeof history.state.rang === 'number') rang = history.state.rang;
+    montrer(depart, 1, true);
+    noter(history.state);
+  }
+
+  ecrans.forEach(function (ecran) { ecran.hidden = true; });
+  if (reference && zoneLien && zoneLien.dataset.verifier === 'oui' && !depuisLaReservation && !rendezVous) {
+    // Rien ne s'affiche tant que l'état n'est pas connu : un lien révoqué ne dit jamais
+    // « Votre séance est réservée ».
+    form.hidden = true;
+    etatDuLien().then(function (etat) {
+      if (etat && etat !== 'valable') montrerEtatDuLien(etat);
+      else demarrer();
+    });
+  } else {
+    demarrer();
+  }
 })();

@@ -17,6 +17,7 @@ balises: false
     <div class="res-page">
       {% include reservation/parcours.html surtitre="Questionnaire de santé" etape=2 libelles="Rendez-vous|Questionnaire|Confirmation" %}
       {% include reservation/questionnaire.html contexte="seance" suite="/rendez-vous/questionnaire-recu.html" reel="oui" %}
+      {% include reservation/lien-questionnaire.html %}
     </div>
   </div>
 </section>
