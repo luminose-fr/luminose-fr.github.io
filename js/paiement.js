@@ -40,6 +40,27 @@
   var API = (racine.dataset.api || 'https://api.luminose.fr').replace(/\/$/, '');
 
   function $(selecteur) { return racine.querySelector(selecteur); }
+
+  // ——— La mesure (Mixpanel), comme les étapes des parcours (js/reservation.js) ———
+  // Par la fonction de mesure du site (App._mesurer, js/luminose.js), qui nettoie les
+  // adresses et ne part qu'en production. Trois évènements : « Inscription envoyée » (la
+  // place gardée par gestion), « Paiement commencé » (la page de Stancer ouverte),
+  // « Paiement abouti » (le paiement vérifié par gestion). Ce qui part : le parcours
+  // (paiement : une séance ; inscription : un stage ; oracle : la commande de l'Oracle) et
+  // le mode de l'inscription (carte, virement, aucun). Jamais un montant, un libellé, un
+  // nom, une date, un jeton ni une référence.
+  var PARCOURS = { seance: 'paiement', inscription: 'inscription', oracle: 'oracle' };
+  var parcoursMesure = PARCOURS[racine.dataset.paiement] || 'paiement';
+  function mesurer(nom, proprietes) {
+    var tout = { parcours: parcoursMesure };
+    Object.keys(proprietes || {}).forEach(function (cle) { tout[cle] = proprietes[cle]; });
+    function envoyer() {
+      try { if (window.App && typeof window.App._mesurer === 'function') window.App._mesurer(nom, tout); } catch (e) { /* la mesure ne gêne jamais le paiement */ }
+    }
+    // Ce script peut tourner avant le démarrage de js/luminose.js : on l'attend.
+    if (window.App && window.App._config && window.App._config.environment) envoyer();
+    else document.addEventListener('DOMContentLoaded', envoyer);
+  }
   function montrer(nom) {
     Array.prototype.forEach.call(racine.querySelectorAll('[data-vue]'), function (v) {
       v.hidden = v.dataset.vue !== nom;
@@ -110,6 +131,7 @@
   var STANCER = 'https://payment.stancer.com';
   function integrer(cadre, url, repli, apres, sonder) {
     repli.href = url;
+    mesurer('Paiement commencé');
     // Un téléphone — écran étroit ou pointeur grossier, jamais le seul user-agent : la page
     // de Stancer en plein écran, plus lisible que dans une fenêtre (choix de Florent,
     // 02/12/2026). Stancer ramène ici (?retour=stancer, le jeton ou la référence après le
@@ -217,6 +239,7 @@
         appeler('/v1/paiement-seance/etat', { jeton: jeton }).then(function (r) {
           if (!r || r.ok !== true) return refus(r);
           if (r.paiement === 'recu') {
+            mesurer('Paiement abouti');
             ecrire('[data-montant-paye]', euros(r.montant_centimes));
             // La carte dit la séance : son libellé est déjà là si la page l'a ouverte ; au
             // retour d'une page Stancer ouverte en entier, gestion le redonne (la séance
@@ -480,6 +503,7 @@
           return montrer('panne');
         }
         reference = r.inscription;
+        mesurer('Inscription envoyée', { mode: ['carte', 'virement', 'aucun'].indexOf(r.paiement && r.paiement.mode) >= 0 ? r.paiement.mode : 'carte' });
         try { sessionStorage.removeItem(CLE_INSCRIPTION); } catch (e2) { /* rien à effacer */ }
         // Le stage, pour la page de fin : elle y lit s'il demande le questionnaire de santé.
         try { sessionStorage.setItem('luminose_inscription_evenement', evenement); } catch (e3) { /* la fin ne le dira pas */ }
@@ -505,7 +529,7 @@
       var essais = 0;
       (function encore() {
         appeler('/v1/inscriptions/etat', { inscription: reference }).then(function (r) {
-          if (r && r.ok === true && r.paiement === 'recu') return location.assign(racine.dataset.suite);
+          if (r && r.ok === true && r.paiement === 'recu') { mesurer('Paiement abouti'); return location.assign(racine.dataset.suite); }
           if (r && r.ok === true && r.paiement === 'echoue') return montrer('echoue');
           if (!r || r.ok !== true) return montrer('panne');
           essais += 1;
@@ -536,7 +560,7 @@
       var essais = 0;
       (function encore() {
         appeler('/v1/oracle/etat', { commande: reference }).then(function (r) {
-          if (r && r.ok === true && r.paiement === 'recu') return location.assign(racine.dataset.suite);
+          if (r && r.ok === true && r.paiement === 'recu') { mesurer('Paiement abouti'); return location.assign(racine.dataset.suite); }
           if (r && r.ok === true && r.paiement === 'echoue') return montrer('echoue');
           if (!r || r.ok !== true) return montrer('panne');
           essais += 1;

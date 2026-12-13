@@ -96,7 +96,8 @@
            14/10/2026, sont effacées quel que soit le choix.
 
         4. window.luminosePage donne à la mesure (setupMesure dans js/luminose.js) la
-           section et la catégorie de la page.
+           section et la catégorie de la page, et dit si la page refuse les balises
+           (« balises: false ») : le signal de réservation n'en part jamais.
       {% endcomment %}
       try {
         window.luminoseConsentementAccepte = {
@@ -199,7 +200,7 @@
       } catch (e) { /* les traces restent jusqu'à la page suivante */ }
 
       try {
-        window.luminosePage = { section: {{ page.section | jsonify }}, categorie: {{ page.category | jsonify }} };
+        window.luminosePage = { section: {{ page.section | jsonify }}, categorie: {{ page.category | jsonify }}, balises: {% if page.balises == false %}false{% else %}true{% endif %} };
       } catch (e) { window.luminosePage = {}; }
     </script>
   

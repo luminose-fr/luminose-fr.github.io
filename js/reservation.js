@@ -77,6 +77,7 @@
   var minuterie = null;
   var enEnvoi = false;
   var envoye = false;
+  var numeroCommande = null;
 
   // ——— Ce qui reste dans l'onglet pendant la saisie ———
   var CLE = 'luminose_questionnaire:' + location.pathname;
@@ -718,10 +719,11 @@
       envoye = true;
       clearTimeout(enregistrementPrevu);
       oublier();
-      // Un vrai rendez-vous pris : le signal pour Tag Manager, puis la suite — au plus une
-      // seconde plus tard, qu'il ait répondu ou non (App.signalerReservation).
+      // Un vrai rendez-vous pris : le signal pour Tag Manager (un premier échange seulement),
+      // puis la suite — au plus une seconde plus tard, qu'il ait répondu ou non
+      // (App.signalerReservation).
       if (rendezVous && reel && !maquette && window.App && typeof window.App.signalerReservation === 'function') {
-        window.App.signalerReservation(form.dataset.type, function () { location.href = depart.suite; });
+        window.App.signalerReservation(form.dataset.type, numeroCommande, function () { location.href = depart.suite; });
       } else {
         location.href = depart.suite;
       }
@@ -750,7 +752,12 @@
     }).then(function (reponse) {
       clearTimeout(delai);
       mesurerLaReponse(reponse);
-      if (reponse && reponse.ok === true && rendezVous) form.dataset.reference = reponse.reference;
+      if (reponse && reponse.ok === true && rendezVous) {
+        form.dataset.reference = reponse.reference;
+        // Le numéro de commande d'un premier échange (gestion le rend pour rencontre et
+        // rencontre_breathwork) : pour la balise de secours seulement, jamais gardé.
+        numeroCommande = typeof reponse.numeroDeCommande === 'string' ? reponse.numeroDeCommande : null;
+      }
       // Le créneau n'est plus disponible (pris entre-temps, ou sorti de la fenêtre) : un refus,
       // pas une panne — la page le dit et fait choisir une autre heure.
       if (reponse && reponse.ok === false && (reponse.motif === 'creneau_pris' || reponse.motif === 'hors_fenetre')) {

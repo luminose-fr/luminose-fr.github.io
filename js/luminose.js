@@ -630,16 +630,23 @@ var App = {
     } catch (e) { return null; }
   },
 
-  // --- Le signal de réservation pour Tag Manager ---
-  // À la réservation réussie, la page pousse { event: 'rendez_vous_reserve', type_rdv } —
-  // rien d'autre : ni référence, ni date, ni identité. Avec l'accord du visiteur seulement :
-  // sans lui, aucune balise publicitaire n'a à le lire. Puis « partir » : dès que Tag Manager
-  // a traité l'évènement (eventCallback), ou au bout d'une seconde au plus. Tag Manager
-  // absent de la page (développement, recette, page à « balises: false », script bloqué
-  // avant d'être demandé) : on part tout de suite. Jamais la suite ne dépend de lui.
+  // --- Le signal de réservation pour Tag Manager (la balise de secours) ---
+  // La conversion principale part de gestion (conversion hors ligne) ; celle-ci la double,
+  // et Google Ads les dédoublonne par le numéro de commande. À la réservation réussie d'un
+  // premier échange seulement (TYPES_CONVERSION : l'échange, et la découverte du breathwork),
+  // la page pousse { event: 'rendez_vous_reserve', type_rdv, numero_commande } — rien
+  // d'autre : ni référence du questionnaire, ni date, ni identité. numero_commande est
+  // l'identifiant opaque de la séance que gestion rend (numeroDeCommande), le même que celui
+  // de sa conversion hors ligne ; absent de la réponse, l'évènement part sans lui. Une séance
+  // ne pousse rien. Avec l'accord du visiteur seulement, et jamais depuis une page à
+  // « balises: false » (window.luminosePage.balises) : Tag Manager peut y être injecté hors du
+  // site. Puis « partir » : dès que Tag Manager a traité l'évènement (eventCallback), ou au
+  // bout d'une seconde au plus. Tag Manager absent de la page (développement, recette, script
+  // bloqué avant d'être demandé) : on part tout de suite. Jamais la suite ne dépend de lui.
   _ATTENTE_BALISES: 1000, // ms
+  _TYPES_CONVERSION: ['rencontre', 'rencontre_breathwork'],
 
-  signalerReservation: function(typeRdv, partir) {
+  signalerReservation: function(typeRdv, numeroCommande, partir) {
     var parti = false;
     var une = function() {
       if (parti) return;
@@ -647,15 +654,20 @@ var App = {
       partir();
     };
     try {
+      if (this._TYPES_CONVERSION.indexOf(typeRdv) < 0) return une();
+      if (window.luminosePage && window.luminosePage.balises === false) return une();
       if (this._getCookie(this._COOKIE_CONSENTEMENT) !== 'accepte') return une();
+      var signal = { event: 'rendez_vous_reserve', type_rdv: typeRdv };
+      if (typeof numeroCommande === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(numeroCommande)) signal.numero_commande = numeroCommande;
       var balises = document.querySelector('script[src*="googletagmanager.com/gtm.js"]');
       window.dataLayer = window.dataLayer || [];
       if (balises === null) {
-        window.dataLayer.push({ event: 'rendez_vous_reserve', type_rdv: typeRdv });
+        window.dataLayer.push(signal);
         return une();
       }
       setTimeout(une, this._ATTENTE_BALISES);
-      window.dataLayer.push({ event: 'rendez_vous_reserve', type_rdv: typeRdv, eventCallback: function() { une(); } });
+      signal.eventCallback = function() { une(); };
+      window.dataLayer.push(signal);
     } catch (e) {
       une();
     }
