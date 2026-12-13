@@ -15,6 +15,11 @@
 export const CLASSES = [
   // Posée par le script de reCAPTCHA sur son badge ; le site le masque.
   'grecaptcha-badge',
+  // Les listes d'évènements (l'agenda, les pages d'un évènement) : composées seulement quand
+  // un évènement est à venir. Agenda vide (après le retrait des stages d'essai, entre deux
+  // stages), ses règles — qui portent aussi .jour et .payer-seance — seraient retirées, et
+  // la construction de production s'arrêterait.
+  'liste-evenements',
   // L'état sombre forcé par classe. Aucune bascule ne le pose aujourd'hui ;
   // _sass/ui-dark.scss et ui-campagne.scss l'ont prévu, il reste prêt.
   'theme-dark',
@@ -90,4 +95,10 @@ export const SANS_USAGE = [
   // Le titre et la carte de l'ancienne confirmation de la lettre d'information, qui a pris
   // la forme commune des fins de parcours (13/12/2026) ; les maquettes les emploient encore.
   'confirmation-titre', 'confirmation-carte',
+  // Écrits seulement quand un stage est à venir : les évènements sous une fin de parcours
+  // (reservation/fin.html), et la phrase qui précède l'envoi d'une inscription. Agenda vide,
+  // ils manquent au HTML ; ils reviennent, avec leurs règles, dès qu'un stage est publié.
+  'res-fin-repere', 'res-fin-evenements', 'res-fin-evenement', 'res-fin-evenement-date',
+  'res-fin-evenement-jour', 'res-fin-evenement-mois', 'res-fin-evenement-texte',
+  'res-fin-evenement-titre', 'res-fin-evenement-detail', 'res-fin-agenda', 'res-avant-envoi',
 ];

@@ -33,3 +33,22 @@ fi
 
 bundle exec jekyll build "$@"
 node scripts/alleger/alleger.mjs "$destination"
+
+# La construction de production ne publie aucun stage d'essai (_evenements/essai-*, posés
+# pour les essais en recette ; leur retrait : scripts/retirer-essais.sh). La recette, elle,
+# les garde : sa construction passe _config.recette.yml en second (_recette/construire.sh),
+# et n'est pas contrôlée ici.
+case " $* " in
+  *_config.recette.yml*) ;;
+  *)
+    if [ "${JEKYLL_ENV:-}" = "production" ]; then
+      essais=$(grep -rlE 'evenements/[^"]*/essai-[^"]*\.html|value="essai-' "$destination" --include='*.html' 2>/dev/null || true)
+      if [ -n "$essais" ] || ls "$destination"/evenements/*/essai-* >/dev/null 2>&1; then
+        echo "Des stages d'essai sont dans la construction de production :" >&2
+        { ls -1 "$destination"/evenements/*/essai-* 2>/dev/null; echo "$essais"; } | sed '/^$/d' | sed 's/^/  /' >&2
+        echo "Les retirer d'abord : ./scripts/retirer-essais.sh. La publication est arrêtée." >&2
+        exit 1
+      fi
+    fi
+    ;;
+esac
