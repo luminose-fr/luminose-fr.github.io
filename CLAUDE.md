@@ -5,7 +5,7 @@ Il prime sur toute habitude ou convention générale. En cas de doute : demander
 
 ## Contexte
 
-Site Jekyll de **Luminose**, la pratique de **Florent Jaouali, psychopraticien transpersonnel** à Villefranche-de-Lauragais (31). Pratique : clarification verbale, hypnose, méditation, breathwork holotropique — dans le cadre de parcours d'accompagnement (pas de séances ponctuelles).
+Site Jekyll de **Luminose**, la pratique de **Florent Jaouali, thérapeute** à Villefranche-de-Lauragais (31). Pratique : clarification verbale, hypnose, méditation, breathwork holotropique — dans le cadre de parcours d'accompagnement (pas de séances ponctuelles).
 
 Un chantier de refonte progressive est en cours. Chaque étape fait l'objet d'un brief séparé fourni par Florent. Ne pas anticiper les étapes suivantes.
 
@@ -13,7 +13,7 @@ Un chantier de refonte progressive est en cours. Chaque étape fait l'objet d'un
 
 ## Identité et positionnement
 
-- L'identité de Florent est **« psychopraticien transpersonnel »**. Ne jamais le désigner comme « hypnothérapeute » dans les contenus rédigés (H1, corps de texte, signatures). L'hypnose est un outil et un mot-clé de recherche, pas une identité.
+- L'identité de Florent est **« thérapeute »** (décision de Florent du 13/12/2026 ; il était auparavant « psychopraticien transpersonnel », titre qui ne s'emploie plus). Ne jamais le désigner comme « hypnothérapeute » dans les contenus rédigés (H1, corps de texte, signatures). L'hypnose est un outil et un mot-clé de recherche, pas une identité.
 - Le mot « hypnose » reste légitime et souhaitable dans les `title`, `meta description` et URL des pages concernées (référencement).
 - Le modèle est le **parcours** : premier échange offert de 20 minutes, puis accompagnement dans la durée. Aucun contenu ne doit présenter les séances comme un produit à l'unité.
 - **Une exception, décidée par Florent le 06/10/2026** : une séance de découverte du breathwork holotropique, sans suite, est possible — toujours après le questionnaire de santé et l'échange de 20 minutes. Elle a sa landing de campagne, `respiration-holotropique/decouverte.html` (layout `campagne`, sans navigation), puis trois étapes : `decouverte-rendez-vous.html` (le rendez-vous, pris sur le site, type `rencontre_breathwork`), `decouverte-questionnaire.html` (le questionnaire de santé), `decouverte-confirmation.html`.
@@ -34,7 +34,7 @@ Termes en usage : *échange*, *entretien préalable*, *accompagnement*, *parcour
 - Les trois libellés d'entrée du rendez-vous (« Rendez-vous » dans l'en-tête pour téléphone, « Prendre un rendez-vous » sur les boutons, « Prendre rendez-vous » en titre de l'aiguillage) ne sont pas tranchés : ne pas les changer.
 
 ### Règle du sujet grammatical (vocabulaire médical)
-Florent est psychopraticien, pas professionnel de santé. Par rigueur et conformité, le site ne doit jamais le présenter comme accomplissant un acte médical. Les termes comme *diagnostic*, *cabinet*, *clinique* ne sont pas interdits, mais leur sujet grammatical doit toujours être un professionnel de santé ou rester générique.
+Florent est thérapeute, pas professionnel de santé. Par rigueur et conformité, le site ne doit jamais le présenter comme accomplissant un acte médical. Les termes comme *diagnostic*, *cabinet*, *clinique* ne sont pas interdits, mais leur sujet grammatical doit toujours être un professionnel de santé ou rester générique.
 - À éviter : « mon cabinet », « je diagnostique », « ma clinique ».
 - Correct : « diagnostiqué par un professionnel de santé », « en séance, à Villefranche-de-Lauragais », « mon espace d'accompagnement », « la question que se posent les cliniciens ».
 
