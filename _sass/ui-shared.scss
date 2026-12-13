@@ -1012,8 +1012,7 @@ body:has(.confirmation-parcours) {
   .confirmation-encart { margin-top: 2.25rem; }
 
   .content .confirmation-suite-bloc h2,
-  .content .confirmation-encart h2,
-  .content .confirmation-evenements h2 { margin: 0 0 1.25rem; font-size: 1.5rem; }
+  .content .confirmation-encart h2 { margin: 0 0 1.25rem; font-size: 1.5rem; }
 
   .content ol.confirmation-suite {
     counter-reset: etape;
@@ -1057,15 +1056,6 @@ body:has(.confirmation-parcours) {
 
       &:last-child::after { display: none; }
     }
-  }
-
-  .confirmation-evenements { margin-top: 3rem; }
-
-  .content .confirmation-evenements h3 {
-    margin: -0.75rem 0 0;
-    font-family: v.$family-sans-serif;
-    font-size: 1.125rem;
-    color: var(--texte);
   }
 }
 

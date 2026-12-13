@@ -1,32 +1,26 @@
 ---
-layout: default
+layout: campagne
 title: Confirmation d'inscription à la newsletter
-layout_remove_florent: true
-layout_remove_newsletter: true
+section: reservation
 sitemap: false
 ---
-{% if site.evenements %}
-  {% assign evenements_futurs = site.evenements | where_exp: "evenements", "evenements.date_fin > site.time" %}
-{% endif %}
-{% if evenements_futurs.size >= 1 %}
-  {% assign contient_evenements_futurs = true %}
-  {% assign purple_border_extra_css_class = "with-push-confirmation" %}
-{% else %} 
-  {% assign columns_extra_css_class = "is-centered" %}
-{% endif %}  
-<section class="section article confirmation confirmation-parcours">
-  <div class="container">
-    <div class="content">
-      <div class="confirmation-colonne">
-        <h1 class="confirmation-titre"><i class="icon icon-confirmation" aria-hidden="true"></i> Vous êtes inscrit !</h1>
-        <div class="confirmation-carte">
-          <p>Votre inscription à la newsletter a bien été prise en compte.</p>
-          <p>Merci.</p>
-        </div>
+{% comment %}
+  La fin de l'inscription à la lettre d'information. Une fin de parcours, comme les
+  autres (corrections du 06/12/2026 ; proposition D du 09/12) : le titre à la coche,
+  la carte, puis « Revenir à l'accueil » et les prochains évènements en groupe
+  (reservation/fin.html). Pas de barre : l'inscription tient en une seule étape.
+  Même adresse qu'avant : les liens et les déclencheurs de mesure qui la visent restent
+  valables.
+{% endcomment %}
+<section class="campagne-section campagne-etape res-section">
+  <div class="campagne-conteneur">
+    <div class="res-page res-fin">
+      <h1 class="res-titre-coche"><i class="icon icon-confirmation" aria-hidden="true"></i><span>Vous êtes inscrit !</span></h1>
+      <div class="res-panneau res-fin-carte">
+        <p>Votre inscription à la newsletter a bien été prise en compte.</p>
+        <p>Merci.</p>
       </div>
-      {% if contient_evenements_futurs %}
-        {% include confirmation-evenements.html %}
-      {% endif %}
+      {% include reservation/fin.html evenements="oui" %}
     </div>
   </div>
 </section>

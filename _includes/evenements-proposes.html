@@ -2,8 +2,8 @@
   Les évènements à proposer après une confirmation (evenements_futurs, donné par la
   page) : le prochain de méditation ou d'hypnose et le prochain de breathwork, dans
   l'ordre des dates ; à défaut, ceux de la seule famille qui en a. Donne
-  evenements_affiches. Employé par confirmation-evenements.html (la newsletter) et
-  reservation/fin-evenements.html (les fins de parcours).
+  evenements_affiches. Employé par reservation/fin-evenements.html (les fins de parcours,
+  la lettre d'information comprise).
 {%- endcomment -%}
 {% assign evenements_meditation_ou_hypnose = evenements_futurs | where_exp: "evenement", "evenement.category == 'meditation' or evenement.category == 'hypnose'" %}
 {% assign evenements_respiration_holotropique = evenements_futurs | where: "category", "respiration-holotropique" %}

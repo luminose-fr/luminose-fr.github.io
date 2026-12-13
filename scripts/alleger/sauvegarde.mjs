@@ -49,7 +49,7 @@ export const SANS_USAGE = [
   // Les formulaires d'inscription et de paiement d'avant la refonte.
   'amount-input', 'inscription-rapide', 'with-push-confirmation',
   // Le panneau des évènements à venir des anciennes confirmations (_includes/push-confirmation.html),
-  // remplacé par _includes/confirmation-evenements.html ; seul un bandeau inemployé l'inclut encore.
+  // remplacé par les évènements des fins de parcours ; seul un bandeau inemployé l'inclut encore.
   'push-confirmation',
   // Le titre à coche des anciennes confirmations (h1.icon-text) : la dernière, la fin de
   // l'inscription à une journée, a pris la forme des parcours (06/12/2026).
@@ -87,4 +87,7 @@ export const SANS_USAGE = [
   // des confirmations maquettées.
   'res-avant-titre', 'confirmation-date', 'confirmation-suite-bloc', 'confirmation-suite',
   'confirmation-encart',
+  // Le titre et la carte de l'ancienne confirmation de la lettre d'information, qui a pris
+  // la forme commune des fins de parcours (13/12/2026) ; les maquettes les emploient encore.
+  'confirmation-titre', 'confirmation-carte',
 ];

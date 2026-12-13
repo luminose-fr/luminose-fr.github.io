@@ -1484,18 +1484,9 @@ $ciel-plein: linear-gradient(var(--ciel-haut), var(--ciel-haut)) fill 0 / 0 / 0 
     color: var(--fort);
   }
 
-  .res-fin-suite,
-  .confirmation-evenements { margin-top: 2.25rem; }
+  .res-fin-suite { margin-top: 2.25rem; }
 
-  .res-fin-suite h2,
-  .confirmation-evenements h2 { margin: 0 0 1.25rem; font-size: 1.5rem; }
-
-  .confirmation-evenements h3 {
-    margin: -0.75rem 0 0;
-    font-family: v.$family-sans-serif;
-    font-size: 1.125rem;
-    color: var(--texte);
-  }
+  .res-fin-suite h2 { margin: 0 0 1.25rem; font-size: 1.5rem; }
 
   .res-fin-suite ol {
     counter-reset: etape;
