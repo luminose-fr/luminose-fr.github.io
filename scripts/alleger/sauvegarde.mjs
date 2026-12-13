@@ -47,6 +47,9 @@ export const SANS_USAGE = [
   'evenement-hypnose', 'evenement-meditation', 'evenement-respiration-holotropique',
   // Le calendrier des évènements (mois, année) et son bouton, absents des pages actuelles.
   'annee', 'mois-annee', 'bt-evenements',
+  // Le filet du récapitulatif de l'ancienne confirmation de l'Oracle, qui a pris la forme
+  // commune des fins de parcours (13/12/2026).
+  'border-top-white',
   // Les formulaires d'inscription et de paiement d'avant la refonte.
   'amount-input', 'inscription-rapide', 'with-push-confirmation',
   // Le panneau des évènements à venir des anciennes confirmations (_includes/push-confirmation.html),
