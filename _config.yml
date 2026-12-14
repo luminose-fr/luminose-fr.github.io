@@ -23,9 +23,10 @@ permalink: /blog/:categories/:title:output_ext
 
 # Le questionnaire de santé ouvert par son lien (#r=…) demande à gestion l'état du lien
 # avant de s'afficher (POST /v1/questionnaires/lien/etat, _includes/reservation/lien-questionnaire.html).
-# À passer à true quand cette route de gestion est déployée, en recette puis en production :
-# sans elle, la page garde le comportement d'avant (le questionnaire s'affiche toujours).
-questionnaire_lien_etat: false
+# Activée le 14/12/2026, la route étant déployée en recette. Tant qu'elle ne l'est pas en
+# production, la page y garde le comportement d'avant : sans réponse de gestion, le
+# questionnaire s'affiche toujours. À false, rien n'est demandé.
+questionnaire_lien_etat: true
 
 collections:
   evenements:
