@@ -1870,3 +1870,11 @@ $ciel-plein: linear-gradient(var(--ciel-haut), var(--ciel-haut)) fill 0 / 0 / 0 
   .res-code-ok { margin-top: 0.5rem; color: var(--fort); font-size: 0.9375rem; font-weight: 600; }
   .help.is-danger { margin-top: 0.5rem; }
 }
+
+// Le créneau ou la place gardés quinze minutes (js/blocage.js, 15/12/2026) : une ligne
+// discrète sous le choix, sur l'accueil du questionnaire et avant l'envoi.
+.res-garde {
+  margin: 0.75rem 0 1rem;
+  font-size: 0.9rem;
+  color: var(--res-titre);
+}

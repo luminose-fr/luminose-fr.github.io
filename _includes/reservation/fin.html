@@ -21,6 +21,11 @@
 {% endcomment %}
 <script>
   (function () {
+    // Le rendez-vous et son questionnaire sont partis ensemble (?reserve=oui, 15/12/2026) :
+    // le titre dit ce qui compte, le rendez-vous réservé ; ouvert après le lien d'un
+    // e-mail, il garde « Votre questionnaire est bien arrivé ».
+    var titre = document.querySelector('[data-titre-reserve]');
+    if (titre && new URLSearchParams(location.search).get('reserve') === 'oui') titre.textContent = titre.dataset.titreReserve;
     var zone = document.querySelector('[data-fin-date]');
     if (!zone) return;
     var debut = new URLSearchParams(location.search).get('event_start_time');

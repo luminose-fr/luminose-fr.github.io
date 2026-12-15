@@ -29,6 +29,23 @@
   var contexte = form.dataset.contexte || 'seance';
   var rendezVous = form.hasAttribute('data-rendez-vous');
 
+  // ——— Une inscription complète, ou rien (Florent, 15/12/2026) ———
+  // Quand le questionnaire de santé suit le rendez-vous (data-transmettre-identite), la
+  // page du rendez-vous n'envoie rien : elle laisse la réservation dans l'onglet
+  // (luminose_reservation_en_attente), et c'est la page du questionnaire qui envoie les
+  // deux ensemble, en un seul POST /v1/reservation. Gestion n'enregistre ainsi jamais un
+  // rendez-vous sans son questionnaire. Le créneau, lui, est gardé quinze minutes dès
+  // qu'il est choisi (js/blocage.js) : personne d'autre ne le prend pendant ce temps.
+  var CLE_ATTENTE = 'luminose_reservation_en_attente';
+  var differe = rendezVous && form.dataset.transmettreIdentite === 'oui';
+  var enAttente = null;
+  if (!rendezVous) {
+    try {
+      var lueEnAttente = JSON.parse(sessionStorage.getItem(CLE_ATTENTE) || 'null');
+      if (lueEnAttente && lueEnAttente.page === location.pathname && lueEnAttente.reservation && lueEnAttente.retour) enAttente = lueEnAttente;
+    } catch (e) { /* sans stockage, le questionnaire part seul, comme avant */ }
+  }
+
   // ——— La mesure des étapes (Mixpanel) ———
   // Tout passe par la fonction de mesure du site (App._mesurer, js/luminose.js), qui
   // nettoie les adresses et ne part qu'en production. Ce qui part : le parcours, le type de
@@ -114,9 +131,23 @@
     reference = marque[1];
     try { history.replaceState(history.state, '', location.pathname + location.search); } catch (e) { /* l'adresse garde le jeton ; il ne part nulle part ailleurs */ }
   }
+  // Le lien d'un e-mail (une séance posée dans gestion) : le questionnaire part seul, pour
+  // cette séance-là, jamais joint à une réservation restée dans l'onglet.
+  if (reference) enAttente = null;
+  tous(enAttente ? '[data-sans-attente]' : '[data-si-attente]').forEach(function (el) { el.parentNode.removeChild(el); });
+  if (enAttente) {
+    // Le bouton du dernier écran réserve : il le dit.
+    tous('[data-ecran] .res-nav [type="submit"]').forEach(function (b) { b.textContent = 'Confirmer le rendez-vous'; });
+    if (window.LuminoseBlocage && enAttente.jusqua) {
+      tous('[data-rdv-garde]').forEach(function (el, i) {
+        window.LuminoseBlocage.afficher(el, enAttente.jusqua, 'Ce créneau', i === 0 ? function () { mesurerEtape('Blocage expiré', { quoi: 'creneau' }); } : null);
+      });
+    }
+  }
   var entree = (window.performance && performance.getEntriesByType && performance.getEntriesByType('navigation')[0]) || {};
   // Rechargement, ou retour par l'historique : c'est la même personne, sur la même page.
-  var retourSurLaPage = entree.type === 'reload' || entree.type === 'back_forward';
+  // Ou retour depuis le questionnaire, le créneau pris entre-temps (js/reservation-rdv.js).
+  var retourSurLaPage = entree.type === 'reload' || entree.type === 'back_forward' || form.dataset.reprise === 'oui';
   var arrivee = {
     uuid: recus.invitee_uuid || '',
     prenom: recus.invitee_first_name || '',
@@ -649,6 +680,7 @@
     return actifs().filter(function (e) { return !verifier(e, false); })[0] || null;
   }
 
+  var questionnaireDuStage = null;
   function envoyer() {
     if (enEnvoi) return;
     var enDefaut = premierEcranEnDefaut();
@@ -706,27 +738,83 @@
       // La page peut compléter l'adresse de la suite (res:envoye) avant qu'on n'y parte.
       // `cle` : la clé de l'envoi, que l'inscription à une journée renvoie à gestion pour
       // lui rattacher ce questionnaire — elle ne dit rien de la personne.
-      var depart = { suite: form.dataset.suite, cle: reel ? envoiId.replace(/[^A-Za-z0-9_-]/g, '').slice(0, 64) : null };
+      var depart = { suite: form.dataset.suite, cle: reel && contexte !== 'groupe' ? envoiId.replace(/[^A-Za-z0-9_-]/g, '').slice(0, 64) : null, questionnaire: questionnaireDuStage };
+      // Revenu d'un créneau pris : le même repère qu'au premier passage, pour que le
+      // questionnaire retrouve ses réponses.
+      var precedente = null;
+      if (differe) {
+        try { precedente = JSON.parse(sessionStorage.getItem(CLE_ATTENTE) || 'null'); } catch (e) { precedente = null; }
+        depart.repere = precedente && precedente.retour === location.pathname && precedente.repere ? precedente.repere : nouvelIdentifiant();
+      }
       // La date du rendez-vous suit jusqu'à la fin du parcours, qui la montre dans sa
       // carte (06/12/2026) : une date, rien de personnel.
       var debutReserve = adresse.get('event_start_time');
       if (debutReserve && (contexte === 'seance' || contexte === 'decouverte') && depart.suite) {
         var versLaFin = new URL(depart.suite, location.origin);
         versLaFin.searchParams.set('event_start_time', debutReserve);
+        if (enAttente) versLaFin.searchParams.set('reserve', 'oui');
         depart.suite = versLaFin.pathname + versLaFin.search + versLaFin.hash;
       }
       form.dispatchEvent(new CustomEvent('res:envoye', { detail: depart }));
+      if (differe && reel) {
+        // Rien n'est encore réservé : la réservation attend le questionnaire, dans l'onglet.
+        // Le brouillon de cette page reste, pour y revenir (retour, créneau pris).
+        var versLaSuite = new URL(depart.suite, location.origin);
+        try {
+          sessionStorage.setItem(CLE_ATTENTE, JSON.stringify({
+            page: versLaSuite.pathname,
+            retour: location.pathname,
+            repere: depart.repere || null,
+            reservation: laReservation(),
+            jusqua: form.dataset.jusqua || null,
+          }));
+        } catch (e) { /* sans stockage, la page du questionnaire renvoie au rendez-vous */ }
+        clearTimeout(enregistrementPrevu);
+        enregistrer();
+        location.href = depart.suite;
+        return;
+      }
       envoye = true;
       clearTimeout(enregistrementPrevu);
       oublier();
+      if (enAttente) {
+        // Réservé : la réservation en attente et le brouillon du rendez-vous ont fait leur temps.
+        try {
+          sessionStorage.removeItem(CLE_ATTENTE);
+          sessionStorage.removeItem('luminose_questionnaire:' + enAttente.retour);
+          sessionStorage.removeItem('luminose_blocage:' + enAttente.retour);
+        } catch (e) { /* rien à effacer */ }
+      }
       // Un vrai rendez-vous pris : le signal pour Tag Manager (un premier échange seulement),
       // puis la suite — au plus une seconde plus tard, qu'il ait répondu ou non
       // (App.signalerReservation).
-      if (rendezVous && reel && !maquette && window.App && typeof window.App.signalerReservation === 'function') {
-        window.App.signalerReservation(form.dataset.type, numeroCommande, function () { location.href = depart.suite; });
+      var typeReserve = rendezVous ? form.dataset.type : enAttente ? enAttente.reservation.type : '';
+      if (typeReserve && reel && !maquette && window.App && typeof window.App.signalerReservation === 'function') {
+        window.App.signalerReservation(typeReserve, numeroCommande, function () { location.href = depart.suite; });
       } else {
         location.href = depart.suite;
       }
+    }
+
+    // L'inscription à un stage : rien ne part ici non plus. Le questionnaire, s'il y en a
+    // un, attend dans l'onglet et part joint à l'inscription, de la page du paiement
+    // (_includes/reservation/inscription-suite.html, js/paiement.js).
+    if (contexte === 'groupe' && reel) {
+      questionnaireDuStage = null;
+      if (valeur('version') !== 'aucune') {
+        questionnaireDuStage = versLeContrat();
+        delete questionnaireDuStage.reference;
+        delete questionnaireDuStage.evenement;
+        delete questionnaireDuStage.site_web;
+        delete questionnaireDuStage.identite;
+      }
+      return issue('ok');
+    }
+
+    // Le rendez-vous suivi du questionnaire : rien ne part ici (voir CLE_ATTENTE).
+    if (differe && reel) {
+      mesurerEtape('Rendez-vous — vers le questionnaire');
+      return issue('ok');
     }
 
     if (!reel) {
@@ -741,10 +829,11 @@
     // contrat à corriger, pas une saisie à reprendre.
     var abandon = new AbortController();
     var delai = setTimeout(function () { abandon.abort(); }, 30000);
-    fetch(form.dataset.api.replace(/\/$/, '') + (rendezVous ? '/v1/reservation' : '/v1/questionnaires'), {
+    var avecLaReservation = rendezVous || !!enAttente;
+    fetch(form.dataset.api.replace(/\/$/, '') + (avecLaReservation ? '/v1/reservation' : '/v1/questionnaires'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(rendezVous ? laReservation() : versLeContrat()),
+      body: JSON.stringify(rendezVous ? laReservation() : enAttente ? laReservationJointe() : versLeContrat()),
       signal: abandon.signal,
       credentials: 'omit',
     }).then(function (r) {
@@ -752,7 +841,7 @@
     }).then(function (reponse) {
       clearTimeout(delai);
       mesurerLaReponse(reponse);
-      if (reponse && reponse.ok === true && rendezVous) {
+      if (reponse && reponse.ok === true && avecLaReservation) {
         form.dataset.reference = reponse.reference;
         // Le numéro de commande d'un premier échange (gestion le rend pour rencontre et
         // rencontre_breathwork) : pour la balise de secours seulement, jamais gardé.
@@ -761,6 +850,7 @@
       // Le créneau n'est plus disponible (pris entre-temps, ou sorti de la fenêtre) : un refus,
       // pas une panne — la page le dit et fait choisir une autre heure.
       if (reponse && reponse.ok === false && (reponse.motif === 'creneau_pris' || reponse.motif === 'hors_fenetre')) {
+        if (enAttente) return revenirAuCreneau();
         envoiId = nouvelIdentifiant();
         return issue('pris');
       }
@@ -772,10 +862,36 @@
     });
   }
 
+  // Le créneau a été pris pendant le questionnaire (sa garde avait expiré) : retour au
+  // choix du créneau, coordonnées et réponses gardées dans l'onglet ; le questionnaire
+  // les retrouvera au retour.
+  function revenirAuCreneau() {
+    enregistrer();
+    try { sessionStorage.setItem('luminose_reprendre_rdv', enAttente.retour); } catch (e) { /* le rendez-vous repart de zéro */ }
+    location.href = enAttente.retour;
+  }
+
+  // Ce que la page qui porte le formulaire veut mesurer (le créneau gardé, sa garde échue).
+  form.addEventListener('res:mesure', function (e) {
+    if (e.detail && e.detail.nom) mesurerEtape(e.detail.nom, e.detail.proprietes || {});
+  });
+
   // La réponse de l'API, mesurée : une réussite, un refus et son motif, ou une panne
   // (« indisponible » : pas de réponse, une erreur du serveur, un refus hors de la liste).
   function mesurerLaReponse(reponse) {
     var reussi = !!reponse && reponse.ok === true;
+    if (enAttente) {
+      // Le rendez-vous et son questionnaire, partis ensemble : les deux étapes à la fois.
+      if (reussi) {
+        mesurerEtape('Questionnaire envoyé');
+        var modeJoint = enAttente.reservation.mode || MODES[enAttente.reservation.type] || '';
+        mesurerEtape('Rendez-vous réservé', modeJoint ? { mode: modeJoint } : {});
+        return;
+      }
+      var motifJoint = reponse && ['creneau_pris', 'hors_fenetre', 'invalide'].indexOf(reponse.motif) >= 0 ? reponse.motif : 'indisponible';
+      mesurerEtape('Réservation refusée', { motif: motifJoint });
+      return;
+    }
     if (!rendezVous) {
       mesurerEtape(reussi ? 'Questionnaire envoyé' : 'Questionnaire — envoi en échec');
       return;
@@ -858,6 +974,22 @@
     if (provenance) envoi.provenance = provenance;
     if (form.elements.conditions && form.elements.conditions.checked) envoi.conditions = { acceptees: true, version: 1 };
     if (form.elements.liste_attente) envoi.liste_attente = !!form.elements.liste_attente.checked;
+    // Le créneau gardé (js/reservation-rdv.js) : gestion le rend à l'envoi.
+    if (/^[A-Za-z0-9_-]{16,64}$/.test(form.dataset.blocage || '')) envoi.blocage = form.dataset.blocage;
+    return envoi;
+  }
+
+  // La réservation laissée par la page du rendez-vous, et ce questionnaire joint : un seul
+  // envoi. Le questionnaire joint ne porte ni référence, ni évènement, ni champ piège
+  // (packages/contrat, questionnaireJoint) ; l'identité est celle de la réservation.
+  function laReservationJointe() {
+    var envoi = JSON.parse(JSON.stringify(enAttente.reservation));
+    var q = versLeContrat();
+    delete q.reference;
+    delete q.evenement;
+    delete q.site_web;
+    delete q.identite;
+    envoi.questionnaire = q;
     return envoi;
   }
 

@@ -36,6 +36,8 @@ balises: false
       <form data-inscription novalidate onsubmit="return false">
         <div data-vue="coordonnees" hidden>
           <h1>Paiement</h1>
+          {% comment %} La place gardée depuis l'étape 1 (js/blocage.js, 15/12/2026). {% endcomment %}
+          <p class="help res-garde" data-place-garde aria-live="polite" hidden></p>
           <div class="res-panneau" data-conditions-stage>
             <p><strong>Modalités de paiement</strong></p>
             <ul>
@@ -210,4 +212,5 @@ balises: false
     zone.textContent = /\d/.test(texte) && !/TTC/.test(texte) ? texte + ' TTC' : texte;
   })();
 </script>
+<script defer src="{{ site.baseurl }}/js/blocage.js?v={{ site.time | date: "%s" }}"></script>
 <script defer src="{{ site.baseurl }}/js/paiement.js?v={{ site.time | date: "%s" }}"></script>

@@ -10,9 +10,12 @@
      l'adresse. Un identifiant qu'aucun stage proposé ne porte (le lien d'un ancien
      e-mail, un stage passé) : l'écran du choix dit que le lien n'est plus valable, et
      mène à l'agenda.
-  2. Le passage au paiement. Le formulaire envoyé (res:envoye), la page du paiement
-     (js/paiement.js) reprend le stage, le sur-titre, l'identité et, s'il y en a un, la
-     clé de l'envoi du questionnaire — gardés dans l'onglet, jamais dans l'adresse.
+  2. La place gardée (15/12/2026, js/blocage.js) : dès que le stage est connu, gestion la
+     garde quinze minutes ; la page le dit, et le jeton suit jusqu'au paiement.
+  3. Le passage au paiement. Le formulaire envoyé (res:envoye), la page du paiement
+     (js/paiement.js) reprend le stage, le sur-titre, l'identité, la place gardée et, s'il
+     y en a un, le questionnaire, qui part joint à l'inscription — une inscription
+     complète, ou rien. Gardés dans l'onglet, jamais dans l'adresse.
 
   Paramètres : sante (« oui » ou « non », ce que contient cette page) ; autre (l'adresse
   de l'autre page).
@@ -47,6 +50,58 @@
       if (consigne) consigne.textContent = 'Ce stage n\'est plus ouvert aux inscriptions. Les prochains stages sont dans l\'agenda\u00a0: l\'inscription se fait depuis la page de chacun.';
     }
 
+    // ——— La place gardée quinze minutes ———
+    var CLE_PLACE = 'luminose_blocage_place';
+    var place = null;
+    try { place = JSON.parse(sessionStorage.getItem(CLE_PLACE) || 'null'); } catch (e) { place = null; }
+    if (place && !(new Date(place.jusqua).getTime() > Date.now())) place = null;
+    var textes = formulaire.querySelectorAll('[data-place-garde]');
+    function montrer() {
+      Array.prototype.forEach.call(textes, function (el, i) {
+        el.classList.remove('is-danger');
+        window.LuminoseBlocage.afficher(el, place ? place.jusqua : '', 'Cette place', i === 0 ? function () {
+          formulaire.dispatchEvent(new CustomEvent('res:mesure', { detail: { nom: 'Blocage expiré', proprietes: { quoi: 'place' } } }));
+        } : null);
+      });
+    }
+    function direComplet() {
+      Array.prototype.forEach.call(textes, function (el) {
+        el.textContent = 'Ce stage est complet\u00a0: il n\'y reste plus de place.';
+        el.classList.add('is-danger');
+        el.hidden = false;
+      });
+    }
+    function garderLaPlace(evenement) {
+      if (!window.LuminoseBlocage || !formulaire.dataset.api || !evenement) return;
+      if (place && place.evenement === evenement) return montrer();
+      var corps = { evenement: evenement };
+      if (place) corps.remplace = place.blocage;
+      window.LuminoseBlocage.garder(formulaire.dataset.api, '/v1/inscriptions/blocage', corps, function (r) {
+        if (r && r.ok === true) {
+          place = { blocage: r.blocage, jusqua: r.jusqua, evenement: evenement };
+          try { sessionStorage.setItem(CLE_PLACE, JSON.stringify(place)); } catch (e) { /* un rechargement redemandera */ }
+          montrer();
+          formulaire.dispatchEvent(new CustomEvent('res:mesure', { detail: { nom: 'Créneau gardé', proprietes: { quoi: 'place' } } }));
+          return;
+        }
+        place = null;
+        try { sessionStorage.removeItem(CLE_PLACE); } catch (e) { /* rien à effacer */ }
+        if (r && r.ok === false && r.motif === 'journee_complete') direComplet(); else montrer();
+      });
+    }
+    // Ce script tourne avant js/blocage.js et le moteur d'écrans (chargés en defer) : la
+    // première demande attend qu'ils soient là.
+    function auDepart() {
+      var choisie = formulaire.querySelector('input[name="notion_page_id"]:checked');
+      if (choisie) garderLaPlace(choisie.value);
+      else if (retenue && connue) garderLaPlace(retenue);
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', auDepart);
+    else auDepart();
+    formulaire.addEventListener('change', function (e) {
+      if (e.target.name === 'notion_page_id' && e.target.checked) garderLaPlace(e.target.value);
+    });
+
     formulaire.addEventListener('res:envoye', function (e) {
       var f = formulaire, v = function (n) { return f.elements[n] ? String(f.elements[n].value || '').trim() : ''; };
       try {
@@ -54,8 +109,11 @@
           evenement: v('notion_page_id'),
           // Le sur-titre (l'évènement et sa date) : la page du paiement le reprend.
           surtitre: (document.querySelector('.res-surtitre') || {}).title || null,
-          // La clé de l'envoi du questionnaire : gestion le rattache à l'inscription.
-          questionnaire_envoi: e.detail && e.detail.cle ? e.detail.cle : null,
+          // Le questionnaire, joint à l'inscription quand elle partira (packages/contrat,
+          // questionnaireJoint) ; et la place gardée, que gestion rend à l'inscription.
+          questionnaire: e.detail && e.detail.questionnaire ? e.detail.questionnaire : null,
+          blocage: place && place.evenement === v('notion_page_id') ? place.blocage : null,
+          jusqua: place && place.evenement === v('notion_page_id') ? place.jusqua : null,
           identite: { civilite: v('coordonnees_participant[genre]'), prenom: v('coordonnees_participant[prenom]'), nom: v('coordonnees_participant[nom]'),
             email: v('coordonnees_participant[email]'), telephone: v('coordonnees_participant[telephone]') },
         }));

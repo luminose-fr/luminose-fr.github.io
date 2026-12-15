@@ -142,6 +142,8 @@
     }
     Promise.all(tranches.map(function (t) {
       var adresse = base + '/v1/reservation/creneaux?type=' + encodeURIComponent(type) + '&du=' + t[0] + '&au=' + t[1];
+      // Le créneau que la personne se garde déjà reste dans sa liste (page rechargée, retour).
+      if (form.dataset.blocage) adresse += '&blocage=' + encodeURIComponent(form.dataset.blocage);
       return fetch(adresse, { credentials: 'omit' }).then(function (r) { return r.status === 200 ? r.json() : null; });
     })).then(function (reponses) {
       if (reponses.some(function (r) { return !r || r.ok !== true; })) return suite(null);
@@ -161,9 +163,18 @@
   // Lu tout de suite : le moteur d'écrans, en démarrant, réécrit le brouillon avec les
   // champs présents — et les heures n'y sont pas encore. Même règle que lui : on ne
   // reprend un brouillon qu'après un rechargement ou un retour par l'historique.
+  // Le questionnaire renvoie ici quand le créneau a été pris pendant qu'on le remplissait
+  // (luminose_reprendre_rdv, 15/12/2026) : c'est la même personne, elle retrouve ses réponses.
+  var reprise = false;
+  try {
+    reprise = sessionStorage.getItem('luminose_reprendre_rdv') === location.pathname;
+    sessionStorage.removeItem('luminose_reprendre_rdv');
+  } catch (e) { /* sans stockage, rien à reprendre */ }
+  // Le moteur d'écrans (js/reservation.js) reprend alors son brouillon, comme après un rechargement.
+  if (reprise) form.dataset.reprise = 'oui';
   var garde = (function () {
     var entree = (window.performance && performance.getEntriesByType && performance.getEntriesByType('navigation')[0]) || {};
-    if (entree.type !== 'reload' && entree.type !== 'back_forward') return {};
+    if (entree.type !== 'reload' && entree.type !== 'back_forward' && !reprise) return {};
     try {
       var b = JSON.parse(sessionStorage.getItem('luminose_questionnaire:' + location.pathname) || 'null');
       return (b && b.reponses) || {};
@@ -379,7 +390,60 @@
     erreurHeure.textContent = erreurHeure.dataset.defaut;
     direUneErreur('');
     ecrireLeRecapitulatif();
+    if (e.target.checked) garderLeCreneau(e.target.value);
   });
+
+  // ——— Le créneau gardé quinze minutes (15/12/2026, js/blocage.js) ———
+  // Dès qu'une heure est choisie, gestion la garde à la personne : les autres ne la voient
+  // plus. Une autre heure choisie rend la précédente. Sans réponse, on continue sans.
+  var textesGarde = form.querySelectorAll('[data-rdv-garde]');
+  var demande = 0;
+  // Le jeton survit à un rechargement et au passage par le questionnaire : gardé dans
+  // l'onglet, pour cette page, jusqu'à l'heure limite. Il ne dit rien de la personne.
+  var CLE_GARDE = 'luminose_blocage:' + location.pathname;
+  function retenirLaGarde() {
+    try {
+      if (form.dataset.blocage) sessionStorage.setItem(CLE_GARDE, JSON.stringify({ blocage: form.dataset.blocage, jusqua: form.dataset.jusqua, debut: heureCochee() }));
+      else sessionStorage.removeItem(CLE_GARDE);
+    } catch (e) { /* sans stockage, un rechargement demandera un autre blocage */ }
+  }
+  function montrerLaGarde() {
+    Array.prototype.forEach.call(textesGarde, function (el) {
+      window.LuminoseBlocage.afficher(el, form.dataset.jusqua || '', 'Ce créneau', el === textesGarde[0] ? function () {
+        form.dispatchEvent(new CustomEvent('res:mesure', { detail: { nom: 'Blocage expiré', proprietes: { quoi: 'creneau' } } }));
+      } : null);
+    });
+  }
+  function garderLeCreneau(debut) {
+    if (!window.LuminoseBlocage || !form.dataset.api || !debut) return;
+    // Déjà gardé pour cette heure (page rechargée, retour du questionnaire) : on ne
+    // redemande rien — un rechargement ne doit pas prolonger la garde.
+    if (form.dataset.blocage && form.dataset.debutGarde === debut && new Date(form.dataset.jusqua).getTime() > Date.now()) {
+      montrerLaGarde();
+      return;
+    }
+    var ici = ++demande;
+    var corps = { type: type, debut: debut };
+    if (form.dataset.blocage) corps.remplace = form.dataset.blocage;
+    window.LuminoseBlocage.garder(form.dataset.api, '/v1/reservation/blocage', corps, function (r) {
+      if (ici !== demande || heureCochee() !== debut) return;
+      if (r && r.ok === true) {
+        form.dataset.blocage = r.blocage;
+        form.dataset.jusqua = r.jusqua;
+        form.dataset.debutGarde = debut;
+        retenirLaGarde();
+        montrerLaGarde();
+        form.dispatchEvent(new CustomEvent('res:mesure', { detail: { nom: 'Créneau gardé', proprietes: { quoi: 'creneau' } } }));
+        return;
+      }
+      delete form.dataset.blocage;
+      delete form.dataset.jusqua;
+      retenirLaGarde();
+      montrerLaGarde();
+      // Pris à l'instant par quelqu'un d'autre : on le retire, et l'on fait choisir.
+      if (r && r.ok === false && r.motif === 'creneau_pris') form.dispatchEvent(new CustomEvent('res:refus', { detail: { motif: 'creneau_pris' } }));
+    });
+  }
 
   // Le créneau vient d'être pris par quelqu'un d'autre : il disparaît, et la personne
   // revient choisir — ses coordonnées restent en place.
@@ -424,7 +488,9 @@
           valeurs: {
             // Un repère de cette réservation (ni la référence de gestion, ni un nom) : le
             // brouillon du questionnaire lui reste attaché.
-            invitee_uuid: type + '-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10),
+            // Le même repère qu'au premier passage quand on revient d'un créneau pris : le
+            // questionnaire retrouve alors ses réponses (js/reservation.js, luminose_reservation_en_attente).
+            invitee_uuid: (e.detail.repere) || (type + '-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10)),
             invitee_first_name: lire('identite[prenom]'),
             invitee_last_name: lire('identite[nom]'),
             invitee_email: lire('identite[email]'),
@@ -442,6 +508,18 @@
   try {
     fuseau.hidden = Intl.DateTimeFormat().resolvedOptions().timeZone === FUSEAU;
   } catch (e) { /* sans cette information, on ne dit rien */ }
+
+  // Un blocage encore valable, posé avant un rechargement ou le passage au questionnaire.
+  try {
+    var gardee = JSON.parse(sessionStorage.getItem('luminose_blocage:' + location.pathname) || 'null');
+    if (gardee && /^[A-Za-z0-9_-]{16,64}$/.test(String(gardee.blocage || '')) && new Date(gardee.jusqua).getTime() > Date.now()) {
+      form.dataset.blocage = gardee.blocage;
+      form.dataset.jusqua = gardee.jusqua;
+      form.dataset.debutGarde = String(gardee.debut || '');
+    } else {
+      sessionStorage.removeItem('luminose_blocage:' + location.pathname);
+    }
+  } catch (e) { /* rien de gardé */ }
 
   charger();
 })();

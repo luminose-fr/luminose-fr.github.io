@@ -405,7 +405,15 @@
     var identite = { civilite: lu('civilite'), prenom: lu('prenom'), nom: lu('nom'), email: lu('email'), telephone: lu('telephone') };
     if (!identite.prenom || !identite.nom || !identite.email) { montrer('sans-identite'); return; }
     montrer('coordonnees');
-    var questionnaireEnvoi = garde.questionnaire_envoi && /^[A-Za-z0-9_-]{16,64}$/.test(garde.questionnaire_envoi) ? garde.questionnaire_envoi : null;
+    // Le questionnaire de l'étape 1, joint à l'inscription : les deux partent ensemble, ou
+    // rien (une inscription complète, ou rien, 15/12/2026). Et la place gardée quinze
+    // minutes, que gestion rend à l'inscription.
+    var questionnaireJoint = garde.questionnaire && typeof garde.questionnaire === 'object' ? garde.questionnaire : null;
+    var blocage = /^[A-Za-z0-9_-]{16,64}$/.test(String(garde.blocage || '')) ? garde.blocage : null;
+    var textePlace = $('[data-place-garde]');
+    if (textePlace && blocage && garde.jusqua && window.LuminoseBlocage) {
+      window.LuminoseBlocage.afficher(textePlace, garde.jusqua, 'Cette place', function () { mesurer('Blocage expiré', { quoi: 'place' }); });
+    }
 
     // Le code promo : gestion dit ce qu'il reste à payer. Rien n'est gardé ici que le code.
     var codeApplique = null;
@@ -487,7 +495,8 @@
         paiement: mode,
         site_web: form.elements.site_web.value,
       };
-      if (questionnaireEnvoi) envoi.questionnaire_envoi = questionnaireEnvoi;
+      if (questionnaireJoint) envoi.questionnaire = questionnaireJoint;
+      if (blocage) envoi.blocage = blocage;
       if (codeApplique) envoi.code_promo = codeApplique;
       appeler('/v1/inscriptions', envoi).then(function (r) {
         bouton.disabled = false;
@@ -500,11 +509,14 @@
           // Le code ne vaut plus (sa dernière utilisation vient d'être prise, ou il a pris fin).
           if (r.motif === 'code_invalide') { retirerCode(); erreurCode.hidden = false; return champCode.focus(); }
           if (r.motif === 'invalide' && r.champs && r.champs.indexOf('evenement') >= 0) return montrer('sans-journee');
+          // Le questionnaire manque ou ne passe pas : on reprend l'inscription à l'étape 1.
+          if (r.motif === 'invalide' && r.champs && r.champs.some(function (c) { return /^questionnaire/.test(c); })) return montrer('sans-identite');
           return montrer('panne');
         }
         reference = r.inscription;
         mesurer('Inscription envoyée', { mode: ['carte', 'virement', 'aucun'].indexOf(r.paiement && r.paiement.mode) >= 0 ? r.paiement.mode : 'carte' });
-        try { sessionStorage.removeItem(CLE_INSCRIPTION); } catch (e2) { /* rien à effacer */ }
+        try { sessionStorage.removeItem(CLE_INSCRIPTION); sessionStorage.removeItem('luminose_blocage_place'); } catch (e2) { /* rien à effacer */ }
+        if (textePlace && window.LuminoseBlocage) window.LuminoseBlocage.afficher(textePlace, '', 'Cette place');
         // Le stage, pour la page de fin : elle y lit s'il demande le questionnaire de santé.
         try { sessionStorage.setItem('luminose_inscription_evenement', evenement); } catch (e3) { /* la fin ne le dira pas */ }
         if (r.paiement.mode === 'aucun') return location.assign(racine.dataset.suite);
