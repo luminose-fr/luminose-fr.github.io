@@ -39,6 +39,30 @@
   var CLE_ATTENTE = 'luminose_reservation_en_attente';
   var differe = rendezVous && form.dataset.transmettreIdentite === 'oui';
   var enAttente = null;
+  // Vérifier vient après le questionnaire : l'écran du récapitulatif quitte cette page
+  // (détaché, il reste lisible : js/reservation-rdv.js y écrit la date), et la page du
+  // questionnaire le reprend, cases comprises (luminose_reservation_en_attente).
+  var recapDiffere = null;
+  if (differe) {
+    recapDiffere = form.querySelector('[data-ecran="recapitulatif"]');
+    if (recapDiffere) recapDiffere.parentNode.removeChild(recapDiffere);
+  }
+  function leRecapitulatif() {
+    if (!recapDiffere) return null;
+    var texte = function (el) { return el ? el.textContent.trim().replace(/\s+/g, ' ') : ''; };
+    var lignes = Array.prototype.map.call(recapDiffere.querySelectorAll('.res-recap > div'), function (ligne) {
+      var dd = ligne.querySelector('dd');
+      var detail = dd && dd.querySelector('.res-recap-detail');
+      var principal = dd ? dd.cloneNode(true) : null;
+      if (principal && principal.querySelector('.res-recap-detail')) principal.removeChild(principal.querySelector('.res-recap-detail'));
+      return { titre: texte(ligne.querySelector('dt')), valeur: texte(principal), detail: texte(detail) };
+    });
+    var etiquette = function (nom) {
+      var champ = recapDiffere.querySelector('input[name="' + nom + '"]');
+      return champ ? texte(recapDiffere.querySelector('label[for="' + champ.id + '"]')) : null;
+    };
+    return { lignes: lignes, conditions: etiquette('conditions'), liste_attente: etiquette('liste_attente') };
+  }
   if (!rendezVous) {
     try {
       var lueEnAttente = JSON.parse(sessionStorage.getItem(CLE_ATTENTE) || 'null');
@@ -136,8 +160,27 @@
   if (reference) enAttente = null;
   tous(enAttente ? '[data-sans-attente]' : '[data-si-attente]').forEach(function (el) { el.parentNode.removeChild(el); });
   if (enAttente) {
-    // Le bouton du dernier écran réserve : il le dit.
-    tous('[data-ecran] .res-nav [type="submit"]').forEach(function (b) { b.textContent = 'Confirmer le rendez-vous'; });
+    // Le récapitulatif de la page du rendez-vous, et ses cases : l'écran « Vérifiez et confirmez ».
+    var recap = enAttente.recapitulatif || { lignes: [] };
+    var liste = form.querySelector('[data-attente-recap]');
+    if (liste) {
+      var ajouter = function (titre, valeur, detail) {
+        var div = document.createElement('div');
+        var dt = document.createElement('dt'); dt.textContent = titre;
+        var dd = document.createElement('dd'); dd.textContent = valeur;
+        if (detail) { var s = document.createElement('span'); s.className = 'res-recap-detail'; s.textContent = detail; dd.appendChild(s); }
+        div.appendChild(dt); div.appendChild(dd); liste.appendChild(div);
+      };
+      (recap.lignes || []).forEach(function (l) { if (l.titre) ajouter(l.titre, l.valeur, l.detail); });
+    }
+    [['[data-attente-conditions]', recap.conditions], ['[data-attente-liste]', recap.liste_attente]].forEach(function (c) {
+      var bloc = form.querySelector(c[0]);
+      if (!bloc) return;
+      if (!c[1]) return bloc.parentNode.removeChild(bloc);
+      bloc.querySelector('label').textContent = c[1];
+    });
+    // Le questionnaire n'envoie plus : « Continuer » mène à la vérification, qui réserve.
+    tous('[data-ecran]:not([data-ecran="verifier"]) .res-nav [type="submit"]').forEach(function (b) { b.textContent = 'Continuer'; });
     if (window.LuminoseBlocage && enAttente.jusqua) {
       tous('[data-rdv-garde]').forEach(function (el, i) {
         window.LuminoseBlocage.afficher(el, enAttente.jusqua, 'Ce créneau', i === 0 ? function () { mesurerEtape('Blocage expiré', { quoi: 'creneau' }); } : null);
@@ -146,6 +189,14 @@
   }
   var entree = (window.performance && performance.getEntriesByType && performance.getEntriesByType('navigation')[0]) || {};
   // Rechargement, ou retour par l'historique : c'est la même personne, sur la même page.
+  // Le dernier écran de la page du rendez-vous mène au questionnaire : il le dit.
+  if (differe) {
+    try {
+      var suiteDesEcrans = actifs();
+      var bouton = suiteDesEcrans.length && suiteDesEcrans[suiteDesEcrans.length - 1].querySelector('.res-nav [data-suivant]');
+      if (bouton) bouton.textContent = 'Continuer vers le questionnaire';
+    } catch (e) { /* le libellé reste « Continuer » */ }
+  }
   // Ou retour depuis le questionnaire, le créneau pris entre-temps (js/reservation-rdv.js).
   var retourSurLaPage = entree.type === 'reload' || entree.type === 'back_forward' || form.dataset.reprise === 'oui';
   var arrivee = {
@@ -690,7 +741,9 @@
       verifier(enDefaut, true);
       return;
     }
-    var bouton = courant.querySelector('[type="submit"]');
+    // Sur la page d'un rendez-vous suivi du questionnaire, le dernier écran n'a qu'un
+    // bouton « Continuer vers le questionnaire » : c'est lui qui part.
+    var bouton = courant.querySelector('[type="submit"]') || courant.querySelector('.res-nav [data-suivant]');
     var lent = courant.querySelector('[data-envoi-lent]');
     var echec = courant.querySelector('[data-envoi-erreur]');
     enEnvoi = true;
@@ -766,6 +819,7 @@
             retour: location.pathname,
             repere: depart.repere || null,
             reservation: laReservation(),
+            recapitulatif: leRecapitulatif(),
             jusqua: form.dataset.jusqua || null,
           }));
         } catch (e) { /* sans stockage, la page du questionnaire renvoie au rendez-vous */ }
@@ -990,6 +1044,11 @@
     delete q.site_web;
     delete q.identite;
     envoi.questionnaire = q;
+    // Les cases sont cochées ici, à la vérification.
+    delete envoi.conditions;
+    delete envoi.liste_attente;
+    if (form.elements.conditions && form.elements.conditions.checked) envoi.conditions = { acceptees: true, version: 1 };
+    if (form.elements.liste_attente) envoi.liste_attente = !!form.elements.liste_attente.checked;
     return envoi;
   }
 

@@ -448,12 +448,35 @@ garder la place (js/blocage.js) — l'inscription part de la page du paiement. {
     {% if contexte == "groupe" %}
     <p class="res-avant-envoi">Votre questionnaire part avec votre inscription, à l'étape du paiement. Votre inscription est confirmée après relecture du questionnaire. Si je dois vous déconseiller le stage, vous êtes remboursé(e) en totalité.</p>
     {% endif %}
-    {% if contexte == "seance" or contexte == "decouverte" %}<p class="help res-garde" data-rdv-garde hidden></p>{% endif %}
     {% if contexte == "groupe" %}<p class="help res-garde" data-place-garde hidden></p>{% endif %}
     {% include reservation/envoi.html %}
     {% include reservation/nav.html envoi="oui" libelle=bouton_envoi %}
     {% unless contexte == "groupe" %}<p class="help" data-sans-attente>Vous recevrez un accusé de réception par e-mail.</p>{% endunless %}
-    {% if contexte == "seance" or contexte == "decouverte" %}<p class="help" data-si-attente>Vous recevrez une confirmation par e-mail. Pour déplacer ou annuler un rendez-vous, il suffit de m'écrire ou de m'appeler.</p>{% endif %}
   </section>
+  {% if contexte == "seance" or contexte == "decouverte" %}
+  {% comment %} Juste après le choix du créneau sur le site (une inscription complète, ou
+  rien, 15/12/2026) : vérifier, puis envoyer le rendez-vous et le questionnaire ensemble.
+  Le récapitulatif et les cases viennent de la page du rendez-vous (js/reservation.js) ;
+  ouvert par le lien d'un e-mail, cet écran est retiré. {% endcomment %}
+  <section class="res-ecran" data-ecran="verifier" data-si-attente>
+    <h1 tabindex="-1">Vérifiez et confirmez</h1>
+    <div class="res-panneau">
+      <dl class="res-recap" data-attente-recap></dl>
+      <div class="res-declaration" data-requis data-attente-conditions>
+        <input class="is-checkradio" id="q-conditions" type="checkbox" name="conditions" value="on">
+        <label for="q-conditions"></label>
+        <p class="help is-danger res-erreur">Cochez cette case pour confirmer.</p>
+      </div>
+      <div class="res-declaration" data-attente-liste>
+        <input class="is-checkradio" id="q-attente" type="checkbox" name="liste_attente" value="on">
+        <label for="q-attente"></label>
+      </div>
+    </div>
+    <p class="help res-garde" data-rdv-garde hidden></p>
+    {% include reservation/envoi.html objet="rendez-vous" %}
+    {% include reservation/nav.html envoi="oui" libelle="Confirmer le rendez-vous" %}
+    <p class="help">Vous recevrez une confirmation par e-mail. Pour déplacer ou annuler un rendez-vous, il suffit de m'écrire ou de m'appeler.</p>
+  </section>
+  {% endif %}
   {% endif %}
 </form>

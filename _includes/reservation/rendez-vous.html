@@ -9,7 +9,8 @@
   - intro : la phrase qui dit ce qu'on réserve, sous le premier titre ;
   - suite : la page qui suit une réservation réussie (le questionnaire, ou la confirmation) ;
   - transmettre : « oui » quand la suite est le questionnaire, qui ne redemande pas l'identité ;
-    le rendez-vous ne part alors qu'avec lui, en un seul envoi (15/12/2026)
+    le rendez-vous ne part alors qu'avec lui, en un seul envoi, et « Vérifiez et confirmez »
+    devient le dernier écran du questionnaire (15/12/2026)
     ni la civilité ;
   - parcours : le nom du parcours pour la mesure (js/reservation.js), « rendez-vous » par
     défaut ; « decouverte » sur la page de la découverte du breathwork ;
@@ -298,14 +299,10 @@
     </div>
     <p class="help res-garde" data-rdv-garde hidden></p>
     {% include reservation/envoi.html objet="rendez-vous" %}
-    {% if include.transmettre == "oui" %}
-    {% comment %} Le questionnaire de santé suit, et le rendez-vous part avec lui
-    (js/reservation.js, une inscription complète ou rien, 15/12/2026). {% endcomment %}
-    {% include reservation/nav.html envoi="oui" libelle="Continuer vers le questionnaire" %}
-    <p class="help">Votre rendez-vous est réservé à l'envoi du questionnaire de santé, l'étape suivante.</p>
-    {% else %}
+    {% comment %} Quand le questionnaire suit (transmettre), cet écran ne s'affiche pas ici :
+    js/reservation.js en reprend le contenu pour le dernier écran du questionnaire — choisir,
+    coordonnées, questionnaire, vérifier, envoyer (le même ordre que pour un stage, 15/12/2026). {% endcomment %}
     {% include reservation/nav.html envoi="oui" libelle="Confirmer le rendez-vous" %}
     <p class="help">Vous recevrez une confirmation par e-mail. Pour déplacer ou annuler un rendez-vous, il suffit de m'écrire ou de m'appeler.</p>
-    {% endif %}
   </section>
 </form>
