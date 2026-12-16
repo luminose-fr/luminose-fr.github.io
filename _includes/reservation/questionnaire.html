@@ -462,6 +462,8 @@ garder la place (js/blocage.js) — l'inscription part de la page du paiement. {
     <h1 tabindex="-1">Vérifiez et confirmez</h1>
     <div class="res-panneau">
       <dl class="res-recap" data-attente-recap></dl>
+      {% comment %} Le règlement d'une séance payante, repris de la page du rendez-vous (js/reservation.js). {% endcomment %}
+      <div data-attente-reglement></div>
       <div class="res-declaration" data-requis data-attente-conditions>
         <input class="is-checkradio" id="q-conditions" type="checkbox" name="conditions" value="on">
         <label for="q-conditions"></label>
@@ -475,6 +477,7 @@ garder la place (js/blocage.js) — l'inscription part de la page du paiement. {
     <p class="help res-garde" data-rdv-garde hidden></p>
     {% include reservation/envoi.html objet="rendez-vous" %}
     {% include reservation/nav.html envoi="oui" libelle="Confirmer le rendez-vous" %}
+    <p class="help" data-reglement-carte hidden>Après la confirmation, la page de paiement s'ouvre. Si le paiement n'aboutit pas, votre rendez-vous reste réservé&nbsp;: le lien de paiement vous arrive aussi par e-mail.</p>
     <p class="help">Vous recevrez une confirmation par e-mail. Pour déplacer ou annuler un rendez-vous, il suffit de m'écrire ou de m'appeler.</p>
   </section>
   {% endif %}

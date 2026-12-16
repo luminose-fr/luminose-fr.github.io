@@ -47,7 +47,8 @@
   // place gardée par gestion), « Paiement commencé » (la page de Stancer ouverte),
   // « Paiement abouti » (le paiement vérifié par gestion). Ce qui part : le parcours
   // (paiement : une séance ; inscription : un stage ; oracle : la commande de l'Oracle) et
-  // le mode de l'inscription (carte, virement, aucun). Jamais un montant, un libellé, un
+  // le mode de l'inscription (carte, virement, aucun). « Paiement par carte — après la
+  // réservation » : la page ouverte tout droit depuis un rendez-vous réservé (16/12/2026). Jamais un montant, un libellé, un
   // nom, une date, un jeton ni une référence.
   var PARCOURS = { seance: 'paiement', inscription: 'inscription', oracle: 'oracle' };
   var parcoursMesure = PARCOURS[racine.dataset.paiement] || 'paiement';
@@ -214,6 +215,19 @@
     var ancien = ancienLien();
     if (location.hash || retour) history.replaceState(null, '', location.pathname);
     var jeton = lu ? lu[1] : null;
+    // Venu tout droit de la réservation, par carte (js/reservation.js, 16/12/2026) : la page
+    // dit que le rendez-vous est réservé. Une date, rien de personnel ; deux heures au plus.
+    var reserve = null;
+    try {
+      reserve = JSON.parse(sessionStorage.getItem('luminose_rdv_carte') || 'null');
+      if (!reserve || !(reserve.expire > Date.now())) { reserve = null; sessionStorage.removeItem('luminose_rdv_carte'); }
+    } catch (e) { reserve = null; }
+    if (reserve && jeton) {
+      Array.prototype.forEach.call(racine.querySelectorAll('[data-si-reserve]'), function (el) { el.hidden = false; });
+      var quandReserve = $('[data-reserve-quand]');
+      if (quandReserve) quandReserve.textContent = reserve.quand ? 'du ' + (reserve.quand.charAt(0).toLowerCase() + reserve.quand.slice(1)).replace(/,\s+à /, ' à ') : '';
+      if (!retour) mesurer('Paiement par carte — après la réservation');
+    }
     if (!jeton && ancien && !retour) {
       history.replaceState({ ancienLien: true }, '', location.pathname);
       montrer('ancien-lien');
@@ -228,6 +242,7 @@
 
     var libelle = null;
     function finRecu() {
+      try { sessionStorage.removeItem('luminose_rdv_carte'); } catch (e) { /* rien à effacer */ }
       if (libelle) { ecrire('[data-libelle]', libelle); $('[data-si-libelle]').hidden = false; }
       montrer('recu');
     }

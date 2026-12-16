@@ -1,0 +1,31 @@
+{% comment %}
+  Le règlement d'une séance payante, choisi au « Vérifiez et confirmez » (Florent,
+  15 et 16/12/2026) : par carte tout de suite, par virement dès que possible, ou en
+  espèces le jour de la séance — jamais pour une séance à distance. Le choix part avec
+  la réservation (`paiement`) ; par carte, la page de paiement suit l'envoi, et une carte
+  qui n'aboutit pas ne défait rien : le rendez-vous reste.
+
+  Paramètres : id (le préfixe des identifiants), especes (« non » pour une séance à
+  distance). js/reservation.js reprend ce bloc pour le dernier écran du questionnaire.
+{% endcomment %}
+{% assign prefixe = include.id | default: "rdv-reglement" %}
+<div class="res-reglement" data-reglement>
+  <p class="res-intro" id="{{ prefixe }}-titre">Comment souhaitez-vous régler&nbsp;?</p>
+  <div class="res-choix" data-requis role="radiogroup" aria-labelledby="{{ prefixe }}-titre">
+    <div class="res-choix-option">
+      <input class="is-checkradio" id="{{ prefixe }}-carte" type="radio" name="paiement" value="carte">
+      <label for="{{ prefixe }}-carte">Par carte, maintenant<span class="res-choix-detail">Le paiement sécurisé s'ouvre juste après la confirmation.</span></label>
+    </div>
+    <div class="res-choix-option">
+      <input class="is-checkradio" id="{{ prefixe }}-virement" type="radio" name="paiement" value="virement">
+      <label for="{{ prefixe }}-virement">Par virement<span class="res-choix-detail">Dès que possible&nbsp;: les coordonnées bancaires sont dans l'e-mail de confirmation.</span></label>
+    </div>
+    {% unless include.especes == "non" %}
+    <div class="res-choix-option">
+      <input class="is-checkradio" id="{{ prefixe }}-especes" type="radio" name="paiement" value="especes">
+      <label for="{{ prefixe }}-especes">En espèces, le jour de la séance</label>
+    </div>
+    {% endunless %}
+    <p class="help is-danger res-erreur">Choisissez comment régler.</p>
+  </div>
+</div>

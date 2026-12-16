@@ -293,6 +293,10 @@ body:has(.res-parcours-traits) { overflow-x: clip; }
 
 // La déclaration, puis l'accord pour conserver les réponses : deux blocs séparés.
 .res-declaration + .res-declaration { margin-top: 0.75rem; }
+// Le règlement d'une séance payante (16/12/2026), sous le récapitulatif, avant les cases.
+.res-reglement { margin-top: 1.5rem; }
+.res-reglement .res-intro { margin-bottom: 0.75rem; }
+.res-reglement + .res-declaration { margin-top: 1.5rem; }
 
 // Le bouton qui déplie les précisions sur les données, sous le panneau.
 .res-panneau + p { margin-top: 1rem; }

@@ -26,6 +26,13 @@
     // e-mail, il garde « Votre questionnaire est bien arrivé ».
     var titre = document.querySelector('[data-titre-reserve]');
     if (titre && new URLSearchParams(location.search).get('reserve') === 'oui') titre.textContent = titre.dataset.titreReserve;
+    // Le règlement choisi (?reglement=…, 16/12/2026) choisit sa ligne de « La suite » ; sans
+    // lui (un lien d'e-mail, une séance offerte), la ligne d'avant reste.
+    var reglement = new URLSearchParams(location.search).get('reglement') || '';
+    if (!/^(carte|virement|especes)$/.test(reglement)) reglement = '';
+    Array.prototype.forEach.call(document.querySelectorAll('[data-si-reglement]'), function (ligne) {
+      if (ligne.dataset.siReglement !== reglement) ligne.remove();
+    });
     var zone = document.querySelector('[data-fin-date]');
     if (!zone) return;
     var debut = new URLSearchParams(location.search).get('event_start_time');

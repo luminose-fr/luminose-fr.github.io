@@ -24,6 +24,10 @@ balises: false
       <div class="res-page res-fin" data-paiement="seance" data-api="{{ site.api_origine | default: "https://api.luminose.fr" }}">
         {% include reservation/parcours.html surtitre="Paiement de votre séance" etape=1 libelles="Paiement|Confirmation" %}
 
+        {% comment %} Venu tout droit de la réservation, par carte (16/12/2026) : le rendez-vous
+        est déjà réservé, et le reste quoi qu'il arrive au paiement (js/paiement.js). {% endcomment %}
+        <p class="res-intro" data-si-reserve hidden>Votre rendez-vous <span data-reserve-quand></span> est réservé. Il reste à le régler.</p>
+
         <div data-vue="chargement" role="status">
           <h1>Paiement</h1>
           <p>Un instant, je retrouve votre séance…</p>
@@ -118,6 +122,7 @@ balises: false
 
         <div data-vue="echoue" hidden>
           <h1>Le paiement n'a pas abouti</h1>
+          <p data-si-reserve hidden>Votre rendez-vous reste réservé. Le lien de paiement vous arrive aussi par e-mail&nbsp;: vous pourrez régler plus tard, ou par virement.</p>
           <p>Vous pouvez réessayer depuis le lien de l'e-mail, ou m'écrire à <a href="mailto:florent@luminose.fr?subject=Paiement séance">florent@luminose.fr</a>.</p>
           {% include reservation/sortie.html %}
         </div>

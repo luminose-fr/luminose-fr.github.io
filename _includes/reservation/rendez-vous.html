@@ -281,8 +281,9 @@
         <div><dt>Rendez-vous</dt><dd data-rdv-recap-quand></dd></div>
         <div><dt>Durée</dt><dd>{{ duree }}{% if type == "seance_breathwork" %}<span class="res-recap-detail">Une séance d'intégration de 30&nbsp;minutes suit, une à deux semaines après.</span>{% endif %}</dd></div>
         <div><dt>Lieu</dt><dd>{{ lieu }}</dd></div>
-        <div><dt>Tarif</dt><dd>{{ tarif }}{% if payant %}<span class="res-recap-detail">À régler au moins 3&nbsp;jours avant la séance.</span>{% endif %}</dd></div>
+        <div><dt>Tarif</dt><dd>{{ tarif }}</dd></div>
       </dl>
+      {% if payant %}{% if type == "seance_distance" %}{% include reservation/reglement.html especes="non" %}{% else %}{% include reservation/reglement.html %}{% endif %}{% endif %}
       {% if payant %}
       <div class="res-declaration" data-requis>
         <input class="is-checkradio" id="rdv-conditions" type="checkbox" name="conditions" value="on">
@@ -303,6 +304,7 @@
     js/reservation.js en reprend le contenu pour le dernier écran du questionnaire — choisir,
     coordonnées, questionnaire, vérifier, envoyer (le même ordre que pour un stage, 15/12/2026). {% endcomment %}
     {% include reservation/nav.html envoi="oui" libelle="Confirmer le rendez-vous" %}
+    {% if payant %}<p class="help" data-reglement-carte hidden>Après la confirmation, la page de paiement s'ouvre. Si le paiement n'aboutit pas, votre rendez-vous reste réservé&nbsp;: le lien de paiement vous arrive aussi par e-mail.</p>{% endif %}
     <p class="help">Vous recevrez une confirmation par e-mail. Pour déplacer ou annuler un rendez-vous, il suffit de m'écrire ou de m'appeler.</p>
   </section>
 </form>
