@@ -14,6 +14,13 @@
   Deux éléments, parce qu'ils ne défilent pas de la même façon : les traits restent
   collés en haut de l'écran (un repère de 4px, sans prendre de place au clavier), les
   libellés défilent avec la page. Les traits sont décoratifs ; la liste porte le sens.
+
+  D'une page à l'autre (Florent, 16/12/2026) : js/parcours.js garde le titre et les
+  étapes du parcours quand on change de page, et retire « Paiement » quand on ne règle
+  pas par carte. Une page qui déclare « Paiement » déclare donc le parcours le plus long.
+  Paramètres en plus : suite (le libellé de l'étape de cette page, quand elle suit une
+  autre page du parcours : elle en reprend le titre et les étapes) ; fin (« oui » sur une
+  page de fin : l'étapier gardé est oublié ensuite).
 {% endcomment %}
 {% assign etape = include.etape | plus: 0 %}
 {% assign libelles = include.libelles | split: "|" %}
@@ -24,9 +31,10 @@
   <span class="res-parcours-trait{% if etape > n %} est-fait{% endif %}"><span{% if etape == n %} data-avancement style="width: {{ include.avancement | default: 50 }}%"{% endif %}></span></span>
   {% endfor %}
 </div>
-<ol class="res-parcours" aria-label="Étapes">
+<ol class="res-parcours" aria-label="Étapes" data-libelles="{{ include.libelles | escape }}"{% if include.suite %} data-parcours-etape="{{ include.suite | escape }}"{% endif %}{% if include.fin %} data-parcours-fin="{{ include.fin }}"{% endif %}>
   {% for libelle in libelles %}
   {% assign n = forloop.index %}
   <li class="{% if etape > n %}est-faite{% elsif etape == n %}est-en-cours{% endif %}"{% if etape == n %} aria-current="step"{% endif %}>{% if etape > n %}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg><span class="is-sr-only">Fait : </span>{% endif %}{{ libelle }}</li>
   {% endfor %}
 </ol>
+<script defer src="{{ site.baseurl }}/js/parcours.js?v={{ site.time | date: "%s" }}"></script>

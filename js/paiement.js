@@ -223,6 +223,8 @@
       if (!reserve || !(reserve.expire > Date.now())) { reserve = null; sessionStorage.removeItem('luminose_rdv_carte'); }
     } catch (e) { reserve = null; }
     if (reserve && jeton) {
+      // L'étapier du rendez-vous continue ici : son titre, ses étapes (js/parcours.js).
+      if (window.Parcours) window.Parcours.reprendre('Paiement');
       Array.prototype.forEach.call(racine.querySelectorAll('[data-si-reserve]'), function (el) { el.hidden = false; });
       var quandReserve = $('[data-reserve-quand]');
       if (quandReserve) quandReserve.textContent = reserve.quand ? 'du ' + (reserve.quand.charAt(0).toLowerCase() + reserve.quand.slice(1)).replace(/,\s+à /, ' à ') : '';
@@ -243,6 +245,7 @@
     var libelle = null;
     function finRecu() {
       try { sessionStorage.removeItem('luminose_rdv_carte'); } catch (e) { /* rien à effacer */ }
+      if (window.Parcours) window.Parcours.oublier();
       if (libelle) { ecrire('[data-libelle]', libelle); $('[data-si-libelle]').hidden = false; }
       montrer('recu');
     }

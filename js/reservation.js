@@ -129,7 +129,6 @@
     return Math.round((t(a) - t(de)) / 86400000);
   }
   var ecrans = tous('[data-ecran]');
-  var avancement = document.querySelector('[data-avancement]');
   var annonce = form.querySelector('[data-annonce]');
   var sansMouvement = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var DUREE = sansMouvement ? 0 : 180;
@@ -678,6 +677,8 @@
     if (!courant) return;
     var position = actifs().indexOf(courant);
     var longueur = longueurPrevue();
+    // Relu à chaque fois : js/parcours.js peut réécrire l'étapier (le règlement choisi).
+    var avancement = document.querySelector('[data-avancement]');
     if (avancement) avancement.style.width = Math.round(((position + 1) / (longueur + 1)) * 100) + '%';
     if (annonce) annonce.textContent = 'Écran ' + (position + 1) + ' sur ' + longueur;
   }
@@ -875,6 +876,8 @@
         if (regleFin && (rendezVous || enAttente)) versLaFin.searchParams.set('reglement', regleFin.value);
         depart.suite = versLaFin.pathname + versLaFin.search + versLaFin.hash;
       }
+      // L'étapier suit sur la page suivante : même titre, mêmes étapes (js/parcours.js).
+      if (window.Parcours) window.Parcours.retenir();
       form.dispatchEvent(new CustomEvent('res:envoye', { detail: depart }));
       // Par carte (16/12/2026) : la page de paiement de la séance, que gestion vient de
       // rendre, plutôt que la page de fin. Elle dit que le rendez-vous est réservé ; une
