@@ -332,6 +332,16 @@ body:has(.res-parcours-traits) { overflow-x: clip; }
 
 .res-champ-court { max-width: 10rem; }
 
+// Code postal et ville sur une ligne à partir de la tablette seulement (Florent,
+// 16/12/2026, page de paiement) ; sur téléphone, chacun garde sa ligne.
+.res-champs-ligne-large {
+  @include mixins.tablet {
+    display: grid;
+    grid-template-columns: 10rem 1fr;
+    gap: 0 0.75rem;
+  }
+}
+
 // La civilité en trois pilules (Florent, 08/12/2026) : un groupe de boutons radio
 // (_includes/reservation/civilite.html). Chaque bouton couvre sa pilule, invisible ; la
 // pilule est le texte qui le suit.
