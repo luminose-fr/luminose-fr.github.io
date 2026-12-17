@@ -827,8 +827,12 @@ button.res-cal-jour {
   > li::before { content: none; }
 }
 
+// En position relative, la carte passe devant l'horizon du titre (h1::after), qui
+// déborde d'un pixel sous lui pour ne pas laisser de fente : sinon il mange le haut
+// de la carte collée au titre, et le liseré du survol s'y perd.
 .res-porte,
 .res-voie {
+  position: relative;
   border: 0;
   border-radius: var(--aig-carte);
   background-color: var(--surface);
