@@ -180,15 +180,54 @@ body:has(.res-parcours-traits) { overflow-x: clip; }
 }
 
 // --- Un titre qui annonce une réussite : la coche à sa gauche, sur sa première ligne ---
-// Elle qualifie le titre, donc elle se lit avec lui — comme sur les pages de
-// confirmation du site (h1.icon-text), dont elle reprend l'icône et le vert.
-// Au-dessus du titre (Florent, 01/12/2026) : le titre garde toute la largeur.
-.res-page h1.res-titre-coche {
-  display: block;
+// Une coche au trait, sans disque, à l'encre forte (Florent, 17/12/2026) : le SVG de
+// _includes/coche.html. Le titre devient une rangée ; la coche reste au bord gauche de
+// la colonne, le texte se décale, et sa seconde ligne s'aligne sous lui. Calée sur la
+// ligne de base de la première ligne, puis descendue pour que son centre tombe sur la
+// hauteur des minuscules (1ex), quelle que soit la taille du titre. Les trois titres
+// de réussite du site : les parcours (res-titre-coche), et ceux des maquettes
+// (confirmation-titre, icon-text).
+h1.res-titre-coche,
+h1.confirmation-titre,
+h1.icon-text {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: baseline;
+  gap: 10px;
 
-  i.icon { @include v.coche-disque(40px); }
+  > .coche {
+    flex: none;
+    width: 28px;
+    height: 28px;
+    overflow: visible;
+    transform: translateY(calc((28px - 1ex) / 2));
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    color: var(--fort);
+  }
 
-  > span { display: block; }
+  > span {
+    display: block;
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  // Sur un ciel de page (.ciel-page), le titre contourne la lune par un flottant : dans
+  // la rangée, il passe après le texte.
+  &::before { order: 1; }
+
+  @include mixins.tablet {
+    gap: 14px;
+
+    > .coche {
+      width: 34px;
+      height: 34px;
+      transform: translateY(calc((34px - 1ex) / 2));
+    }
+  }
 }
 
 // --- Les radios et la case du site (bulma-checkradio), inchangés à l'œil ---
@@ -1276,13 +1315,6 @@ $ciel-plein: linear-gradient(var(--ciel-haut), var(--ciel-haut)) fill 0 / 0 / 0 
 
     &::before,
     &::after { content: none; }
-  }
-
-  // La coche d'une réussite, sur le sol : le disque à l'encre forte, la coche dedans.
-  .res-parcours ~ h1.res-titre-coche,
-  .res-parcours ~ * h1.res-titre-coche {
-    i.icon { margin-bottom: 0.75rem; background-color: var(--fort); }
-    i.icon::before { border-color: var(--sur-fort); }
   }
 
   // Le retour d'un écran de parcours : sur le sol, au-dessus du titre, à la même place

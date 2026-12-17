@@ -92,7 +92,7 @@ balises: false
         </div>
 
         <div data-vue="deja-reglee" data-fin hidden>
-          <h1 class="res-titre-coche"><i class="icon icon-confirmation" aria-hidden="true"></i><span>Cette séance est déjà réglée</span></h1>
+          <h1 class="res-titre-coche">{% include coche.html %}<span>Cette séance est déjà réglée</span></h1>
           <div class="res-panneau res-fin-carte">
             <p class="res-fin-date"><strong data-libelle></strong></p>
             <p>Le paiement de <span data-montant></span> est bien arrivé. Vous n'avez rien d'autre à faire.</p>
@@ -106,7 +106,7 @@ balises: false
         </div>
 
         <div data-vue="recu" data-fin hidden>
-          <h1 class="res-titre-coche"><i class="icon icon-confirmation" aria-hidden="true"></i><span>Votre paiement a bien été reçu</span></h1>
+          <h1 class="res-titre-coche">{% include coche.html %}<span>Votre paiement a bien été reçu</span></h1>
           <div class="res-panneau res-fin-carte">
             <p class="res-fin-date" data-si-libelle hidden><strong data-libelle></strong></p>
             <p>Merci&nbsp;: <span data-montant-paye></span>, réglés par carte. Vous n'avez rien d'autre à faire.</p>

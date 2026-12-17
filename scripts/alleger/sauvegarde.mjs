@@ -62,8 +62,10 @@ export const SANS_USAGE = [
   // Le tableau de l'ancien questionnaire de santé (_includes/formulaires/respiration-holotropique/),
   // remplacé par celui du parcours de réservation.
   'no-wrap',
-  // Des icônes de la police du site qu'aucune page n'affiche.
-  'icon-chevron-droite', 'icon-etoile', 'icon-relations',
+  // Des icônes de la police du site qu'aucune page n'affiche. La coche des titres de
+  // réussite est un SVG au trait depuis le 17/12/2026 (_includes/coche.html) : seules les
+  // maquettes emploient encore 'icon-confirmation'.
+  'icon-chevron-droite', 'icon-etoile', 'icon-relations', 'icon-confirmation',
   // Des retouches de composants Bulma que le site n'emploie plus (tuiles, liens de menu
   // déroulant, infobulle à droite, demi-colonne sur ordinateur).
   'tile', 'is-ancestor', 'navbar-link', 'has-tooltip-right', 'is-half-desktop',

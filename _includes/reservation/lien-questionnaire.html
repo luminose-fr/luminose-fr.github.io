@@ -14,7 +14,7 @@
 {% endcomment %}
 <div data-lien-questionnaire{% if site.questionnaire_lien_etat %} data-verifier="oui"{% endif %}>
   <section data-lien-etat="deja_rempli" hidden>
-    <h1 class="res-titre-coche" tabindex="-1"><i class="icon icon-confirmation" aria-hidden="true"></i><span>Votre questionnaire est déjà arrivé</span></h1>
+    <h1 class="res-titre-coche" tabindex="-1">{% include coche.html %}<span>Votre questionnaire est déjà arrivé</span></h1>
     <p>Je l'ai bien reçu pour cette séance&nbsp;: vous n'avez rien à refaire. Si une réponse a changé depuis, appelez-moi ou envoyez-moi un SMS au <a href="tel:+33637332655">06&nbsp;37&nbsp;33&nbsp;26&nbsp;55</a>.</p>
     {% include reservation/sortie.html %}
   </section>

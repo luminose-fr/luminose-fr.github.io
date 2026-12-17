@@ -40,7 +40,9 @@
     if (!date || isNaN(date)) return;
     var jour = new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Paris' }).format(date);
     var heures = new Intl.DateTimeFormat('fr-FR', { hour: 'numeric', minute: '2-digit', hour12: false, timeZone: 'Europe/Paris' }).format(date).split(':');
-    zone.querySelector('strong').textContent = jour.charAt(0).toUpperCase() + jour.slice(1) + ', à ' + Number(heures[0]) + ' h ' + heures[1];
+    // Les insécables (17/12/2026) : « 21 décembre » et « 9 h 30 » ne se coupent pas.
+    jour = jour.replace(/(\d) /g, '$1\u00a0');
+    zone.querySelector('strong').textContent = jour.charAt(0).toUpperCase() + jour.slice(1) + ', à ' + Number(heures[0]) + '\u00a0h\u00a0' + heures[1];
     zone.hidden = false;
   })();
 </script>

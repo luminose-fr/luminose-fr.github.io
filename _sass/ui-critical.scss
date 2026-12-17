@@ -548,10 +548,6 @@ body.accueil header.entete-ordinateur {
     }
   }
 
-  // Un titre accompagné d'une icône (les confirmations) : l'icône reste à sa place.
-  h1.icon-text { display: block; }
-  h1.icon-text i.icon { width: auto; height: auto; margin-right: 0.625rem; font-size: 0.85em; vertical-align: -0.05em; color: var(--fort); }
-
   .subtitle {
     position: relative;
     z-index: 1;

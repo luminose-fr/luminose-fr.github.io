@@ -952,15 +952,14 @@ main.accueil { padding-bottom: calc(3.5rem + #{v.$horizon-telephone}); }
   .columns.is-gapless:not(:last-child),
   .columns.is-gapless:last-child { margin: 0; padding-top: 0.3rem; padding-bottom: 0.3rem; }
   .illustration + h1 { margin-top: 1rem; }
-  h1.icon-text { line-height: 1.2; flex-wrap: nowrap; }
+  h1.icon-text { line-height: 1.2; }
   i.icon { width: 3rem; height: 3rem; font-size: 3rem; }
-  i.icon.icon-confirmation { color: var(--fort); }
 }
 
 .push-confirmation { text-align: left; }
 
 // --- Les confirmations, mises en page comme les parcours (Florent, 01/12/2026) ---
-// Une colonne centrée de 42rem ; la coche au-dessus du titre ; une carte (la date en
+// Une colonne centrée de 42rem ; la coche à gauche du titre ; une carte (la date en
 // grand, puis le message) ; « La suite » en disques numérotés reliés par le fil
 // pointillé, comme « Comment ça se passe » de la page de campagne ; les évènements à
 // venir en cartes de l'agenda, de la largeur de la colonne. Le titre monte dans le
@@ -975,12 +974,6 @@ body:has(.confirmation-parcours) {
   .ciel-page h1.confirmation-titre {
     max-width: none;
     padding-right: 0;
-
-    i.icon {
-      @include v.coche-disque(40px);
-
-      @media screen and (min-width: 769px) { @include v.coche-disque(48px); }
-    }
   }
 
   // Un mot composé ne se coupe pas à son trait d'union (« rendez-vous »).

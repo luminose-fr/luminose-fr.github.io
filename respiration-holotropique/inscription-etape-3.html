@@ -14,7 +14,7 @@ sitemap: false
   <div class="campagne-conteneur">
     <div class="res-page res-fin">
       {% include reservation/parcours.html surtitre="Inscription" etape=3 libelles="Inscription|Paiement|Confirmation" avancement=100 %}
-      <h1 class="res-titre-coche"><i class="icon icon-confirmation" aria-hidden="true"></i><span>Votre inscription est confirmée</span></h1>
+      <h1 class="res-titre-coche">{% include coche.html %}<span>Votre inscription est confirmée</span></h1>
       <div class="res-panneau res-fin-carte">
         <p class="res-fin-date" data-si-stage hidden><strong data-stage></strong></p>
         <p>Vous allez recevoir un e-mail de confirmation.</p>

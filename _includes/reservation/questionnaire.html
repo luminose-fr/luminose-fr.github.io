@@ -94,7 +94,7 @@ garder la place (js/blocage.js) — l'inscription part de la page du paiement. {
     {% comment %} Deux accueils (15/12/2026) : rouvert par le lien d'un e-mail, la séance est
     déjà réservée ; juste après le choix du créneau sur le site, elle le sera à l'envoi du
     questionnaire (js/reservation.js retire celui qui ne vaut pas). {% endcomment %}
-    <h1 class="res-titre-coche" tabindex="-1" data-sans-attente><i class="icon icon-confirmation" aria-hidden="true"></i><span>Votre séance est réservée</span></h1>
+    <h1 class="res-titre-coche" tabindex="-1" data-sans-attente>{% include coche.html %}<span>Votre séance est réservée</span></h1>
     <h1 tabindex="-1" data-si-attente>Le questionnaire de santé</h1>
     <p class="res-date" data-reservation hidden><span data-reservation-date></span><span data-reservation-nom></span></p>
     <p data-sans-attente>Il reste le questionnaire de santé, obligatoire avant la séance. Comptez moins de 5&nbsp;minutes.</p>
@@ -105,7 +105,7 @@ garder la place (js/blocage.js) — l'inscription part de la page du paiement. {
   {% elsif contexte == "decouverte" %}
   <section class="res-ecran" data-ecran="accueil" data-nom-retour="Le questionnaire de santé">
     {% include reservation/retour.html %}
-    <h1 class="res-titre-coche" tabindex="-1" data-sans-attente><i class="icon icon-confirmation" aria-hidden="true"></i><span>Votre échange est réservé</span></h1>
+    <h1 class="res-titre-coche" tabindex="-1" data-sans-attente>{% include coche.html %}<span>Votre échange est réservé</span></h1>
     <h1 tabindex="-1" data-si-attente>Le questionnaire de santé</h1>
     <p class="res-date" data-reservation hidden><span data-reservation-date></span><span data-reservation-nom></span></p>
     <p data-sans-attente>Il reste le questionnaire de santé, obligatoire avant l'échange. Comptez moins de 5&nbsp;minutes.</p>

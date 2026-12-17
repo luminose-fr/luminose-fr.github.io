@@ -18,7 +18,7 @@ sitemap: false
   <div class="campagne-conteneur">
     <div class="res-page res-fin" data-confirmation-rdv>
       {% include reservation/parcours.html surtitre="Rendez-vous" etape=2 libelles="Rendez-vous|Confirmation" avancement=100 suite="Confirmation" fin="oui" %}
-      <h1 class="res-titre-coche"><i class="icon icon-confirmation" aria-hidden="true"></i><span>Votre <span class="insecable">rendez-vous</span> est réservé</span></h1>
+      <h1 class="res-titre-coche">{% include coche.html %}<span>Votre <span class="insecable">rendez-vous</span> est réservé</span></h1>
       <div class="res-panneau res-fin-carte">
         <p class="res-fin-date" data-fin-date hidden><strong></strong></p>
         <p>Vous allez recevoir un e-mail de confirmation.</p>

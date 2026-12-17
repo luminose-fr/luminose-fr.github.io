@@ -117,7 +117,7 @@ balises: false
       {% comment %} Deux fins (corrections du 07/12/2026) : la barre à sa dernière étape,
       le titre à la coche, la carte qui dit le stage et ce qui reste à régler, la sortie. {% endcomment %}
       <div data-vue="virement" data-fin hidden>
-        <h1 class="res-titre-coche"><i class="icon icon-confirmation" aria-hidden="true"></i><span>Votre place est gardée</span></h1>
+        <h1 class="res-titre-coche">{% include coche.html %}<span>Votre place est gardée</span></h1>
         <div class="res-panneau res-fin-carte">
           <p class="res-fin-date" data-si-stage hidden><strong data-stage></strong></p>
           <p>Reste à régler&nbsp;: <strong data-montant></strong>, par virement.</p>
@@ -128,7 +128,7 @@ balises: false
       </div>
 
       <div data-vue="deja-reglee" data-fin hidden>
-        <h1 class="res-titre-coche"><i class="icon icon-confirmation" aria-hidden="true"></i><span>Votre inscription est réglée</span></h1>
+        <h1 class="res-titre-coche">{% include coche.html %}<span>Votre inscription est réglée</span></h1>
         <div class="res-panneau res-fin-carte">
           <p class="res-fin-date"><strong data-libelle-texte></strong></p>
           <p>Le paiement est bien arrivé&nbsp;: je n'attends plus rien de votre part. À très bientôt&nbsp;!</p>

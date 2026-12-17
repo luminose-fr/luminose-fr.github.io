@@ -25,8 +25,16 @@
     var titre = vue && vue.querySelector('h1, h2');
     if (titre) { titre.setAttribute('tabindex', '-1'); titre.focus({ preventScroll: true }); }
   }
+  // Les insécables d'une date et d'une heure (Florent, 17/12/2026) : « 9 h 30 », « 18 h »
+  // et « 21 décembre » ne se coupent pas en fin de ligne.
+  function insecables(texte) {
+    return String(texte)
+      .replace(/(\d) h (?=\d)/g, '$1\u00a0h\u00a0')
+      .replace(/(\d) h\b/g, '$1\u00a0h')
+      .replace(/(\d) (?=(janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre)\b)/gi, '$1\u00a0');
+  }
   function ecrire(selecteur, texte) {
-    Array.prototype.forEach.call(racine.querySelectorAll(selecteur), function (el) { el.textContent = texte; });
+    Array.prototype.forEach.call(racine.querySelectorAll(selecteur), function (el) { el.textContent = insecables(texte); });
   }
   function mesurer(nom) {
     try { if (window.App && typeof window.App._mesurer === 'function') window.App._mesurer(nom); } catch (e) { /* jamais gênant */ }

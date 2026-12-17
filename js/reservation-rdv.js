@@ -67,14 +67,22 @@
   function cleDuJour(iso) { return iso.slice(0, 10); }
   // Midi, en temps universel : le même jour à Paris, été comme hiver.
   function midi(cleJour) { return new Date(cleJour + 'T12:00:00Z'); }
+  // Les insécables d'une date et d'une heure (Florent, 17/12/2026) : « 9 h 30 », « 18 h »
+  // et « 21 décembre » ne se coupent pas en fin de ligne.
+  function insecables(texte) {
+    return String(texte)
+      .replace(/(\d) h (?=\d)/g, '$1\u00a0h\u00a0')
+      .replace(/(\d) h\b/g, '$1\u00a0h')
+      .replace(/(\d) (?=(janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre)\b)/gi, '$1\u00a0');
+  }
   function libelleJour(instant, avecAnnee) {
     var options = { weekday: 'long', day: 'numeric', month: 'long', timeZone: FUSEAU };
     if (avecAnnee) options.year = 'numeric';
-    return majuscule(new Intl.DateTimeFormat('fr-FR', options).format(instant));
+    return insecables(majuscule(new Intl.DateTimeFormat('fr-FR', options).format(instant)));
   }
   function libelleHeure(iso) {
     var p = parties(new Date(iso));
-    return Number(p.hour) + ' h ' + p.minute;
+    return Number(p.hour) + '\u00a0h\u00a0' + p.minute;
   }
   function aujourdhui() {
     var p = parties(new Date());

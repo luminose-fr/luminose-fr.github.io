@@ -23,7 +23,7 @@ module FrenchDates
         day = time(date).strftime("%e") # leading zero is replaced by a space
         month = time(date).strftime("%m")
         year = time(date).strftime("%Y")
-        day+' '+MONTHS[month]+' '+year
+        day + "\u00a0" + MONTHS[month] + ' ' + year
     end
 
     def dateEvenement(date)
@@ -39,7 +39,7 @@ module FrenchDates
         day         = date.strftime("%e") # leading zero is replaced by a space
         month       = date.strftime("%m")
         year        = date.strftime("%Y")
-        day + ' ' + capitalize(MONTHS[month]) + ' ' + year
+        day + "\u00a0" + capitalize(MONTHS[month]) + ' ' + year
     end
 
     def jourEvenement(date)
@@ -48,7 +48,7 @@ module FrenchDates
         day         = date.strftime("%e") # leading zero is replaced by a space
         month       = date.strftime("%m")
         year        = date.strftime("%Y")
-        capitalize(DAYS[day_number]) + ' ' + day + ' ' + capitalize(MONTHS[month]) + ' ' + year
+        capitalize(DAYS[day_number]) + ' ' + day + "\u00a0" + capitalize(MONTHS[month]) + ' ' + year
     end
 
     MOIS_ABREGES = {"01" => "janv.", "02" => "févr.", "03" => "mars",
@@ -61,11 +61,12 @@ module FrenchDates
         MOIS_ABREGES[time(date).strftime("%m")]
     end
 
-    # L'heure en texte : « 9 h 30 », « 10 h ».
+    # L'heure en texte : « 9 h 30 », « 10 h », avec des espaces insécables (17/12/2026).
+    # Les dates aussi : le jour et le mois ne se séparent pas.
     def heureTexte(date)
         date = time(date)
         minutes = date.strftime("%M")
-        date.strftime("%-H") + ' h' + (minutes == '00' ? '' : ' ' + minutes)
+        date.strftime("%-H") + "\u00a0h" + (minutes == '00' ? '' : "\u00a0" + minutes)
     end
 
     def heure(date)

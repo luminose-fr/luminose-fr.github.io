@@ -398,7 +398,7 @@
       var jour = new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Europe/Paris' }).format(date);
       var heures = new Intl.DateTimeFormat('fr-FR', { hour: 'numeric', minute: '2-digit', hour12: false, timeZone: 'Europe/Paris' }).format(date).split(':');
       var heure = Number(heures[0]) + ' h ' + heures[1];
-      zoneReservation.querySelector('[data-reservation-date]').textContent = jour.charAt(0).toUpperCase() + jour.slice(1) + ', à ' + heure;
+      zoneReservation.querySelector('[data-reservation-date]').textContent = insecables(jour.charAt(0).toUpperCase() + jour.slice(1) + ', à ' + heure);
     }
     // Le nom de la réservation est dit une fois : on sait pour qui l'on répond.
     zoneReservation.querySelector('[data-reservation-nom]').textContent = (reservation.prenom + ' ' + reservation.nom).trim();
@@ -589,6 +589,15 @@
     });
   }
 
+  // Les insécables d'une date et d'une heure (Florent, 17/12/2026) : « 9 h 30 », « 18 h »
+  // et « 21 décembre » ne se coupent pas en fin de ligne.
+  function insecables(texte) {
+    return String(texte)
+      .replace(/(\d) h (?=\d)/g, '$1\u00a0h\u00a0')
+      .replace(/(\d) h\b/g, '$1\u00a0h')
+      .replace(/(\d) (?=(janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre)\b)/gi, '$1\u00a0');
+  }
+
   // « samedi 30 janvier », « du samedi 6 au dimanche 7 juin », à l'heure de Paris :
   // comme les dates des e-mails d'inscription de gestion.
   function datesDeLaJournee(debut, fin) {
@@ -597,7 +606,7 @@
     var ecrire = function (date, avecMois) {
       var options = { timeZone: 'Europe/Paris', weekday: 'long', day: 'numeric' };
       if (avecMois) options.month = 'long';
-      return new Intl.DateTimeFormat('fr-FR', options).format(date);
+      return insecables(new Intl.DateTimeFormat('fr-FR', options).format(date));
     };
     var jour = function (date) { return new Intl.DateTimeFormat('fr-CA', { timeZone: 'Europe/Paris' }).format(date); };
     if (!f || isNaN(f) || jour(d) === jour(f)) return ecrire(d, true);
