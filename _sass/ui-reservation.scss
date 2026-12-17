@@ -1292,7 +1292,9 @@ $ciel-plein: linear-gradient(var(--ciel-haut), var(--ciel-haut)) fill 0 / 0 / 0 
   .res-parcours ~ .res-formulaire a.res-parent + h1 { padding-top: 0; }
 
   // Le contenu : des cartes.
+  // En position relative, comme les cartes du premier écran : devant l'horizon du titre.
   .res-panneau {
+    position: relative;
     padding: 1.25rem;
     border-radius: 28px;
     background-color: var(--surface);
