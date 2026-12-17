@@ -35,6 +35,10 @@ balises: false
 
       <form data-inscription novalidate onsubmit="return false">
         <div data-vue="coordonnees" hidden>
+          {% comment %} Le retour vers l'étape 1, sur l'écran qu'on y a quitté (17/12/2026) :
+          rien n'est encore parti. js/paiement.js lui donne son adresse, quand l'étape 1 l'a
+          laissée dans l'onglet ; ouverte par le lien d'un e-mail, la page n'a pas de retour. {% endcomment %}
+          {% include reservation/retour.html page="oui" %}
           <h1>Paiement</h1>
           {% comment %} La place gardée depuis l'étape 1 (js/blocage.js, 15/12/2026). {% endcomment %}
           <p class="help res-garde" data-place-garde aria-live="polite" hidden></p>

@@ -422,6 +422,16 @@
     function lu(champ) { return garde.identite && garde.identite[champ] ? String(garde.identite[champ]).trim() : ''; }
     var identite = { civilite: lu('civilite'), prenom: lu('prenom'), nom: lu('nom'), email: lu('email'), telephone: lu('telephone') };
     if (!identite.prenom || !identite.nom || !identite.email) { montrer('sans-identite'); return; }
+    // Le retour vers l'étape 1 (17/12/2026), sur l'écran qu'on y a quitté : rien n'est encore
+    // parti, sa saisie est gardée. Il disparaît avec cet écran : une fois l'inscription
+    // enregistrée, aucun retour ne ramène avant elle.
+    var etapeUne = garde.retour && /^\/[A-Za-z0-9/_.-]{1,200}$/.test(String(garde.retour.page || '')) ? garde.retour : null;
+    var lienRetour = $('[data-retour-page]');
+    if (lienRetour && etapeUne) {
+      lienRetour.setAttribute('href', etapeUne.page);
+      lienRetour.querySelector('[data-retour-libelle]').textContent = etapeUne.nom ? String(etapeUne.nom).slice(0, 80) : 'Votre inscription';
+      lienRetour.hidden = false;
+    }
     montrer('coordonnees');
     // Le questionnaire de l'étape 1, joint à l'inscription : les deux partent ensemble, ou
     // rien (une inscription complète, ou rien, 15/12/2026). Et la place gardée quinze
@@ -533,7 +543,12 @@
         }
         reference = r.inscription;
         mesurer('Inscription envoyée', { mode: ['carte', 'virement', 'aucun'].indexOf(r.paiement && r.paiement.mode) >= 0 ? r.paiement.mode : 'carte' });
-        try { sessionStorage.removeItem(CLE_INSCRIPTION); sessionStorage.removeItem('luminose_blocage_place'); } catch (e2) { /* rien à effacer */ }
+        try {
+          sessionStorage.removeItem(CLE_INSCRIPTION);
+          sessionStorage.removeItem('luminose_blocage_place');
+          // Le brouillon de l'étape 1 a fait son temps : y revenir ne rouvre plus la saisie.
+          if (etapeUne) sessionStorage.removeItem('luminose_questionnaire:' + etapeUne.page);
+        } catch (e2) { /* rien à effacer */ }
         if (textePlace && window.LuminoseBlocage) window.LuminoseBlocage.afficher(textePlace, '', 'Cette place');
         // Le stage, pour la page de fin : elle y lit s'il demande le questionnaire de santé.
         try { sessionStorage.setItem('luminose_inscription_evenement', evenement); } catch (e3) { /* la fin ne le dira pas */ }

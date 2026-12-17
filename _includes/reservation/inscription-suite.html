@@ -15,7 +15,8 @@
   3. Le passage au paiement. Le formulaire envoyé (res:envoye), la page du paiement
      (js/paiement.js) reprend le stage, le sur-titre, l'identité, la place gardée et, s'il
      y en a un, le questionnaire, qui part joint à l'inscription — une inscription
-     complète, ou rien. Gardés dans l'onglet, jamais dans l'adresse.
+     complète, ou rien. Gardés dans l'onglet, jamais dans l'adresse. Et son retour : cette
+     page, au nom de l'écran quitté, tant que l'inscription n'est pas enregistrée.
 
   Paramètres : sante (« oui » ou « non », ce que contient cette page) ; autre (l'adresse
   de l'autre page).
@@ -114,6 +115,9 @@
           questionnaire: e.detail && e.detail.questionnaire ? e.detail.questionnaire : null,
           blocage: place && place.evenement === v('notion_page_id') ? place.blocage : null,
           jusqua: place && place.evenement === v('notion_page_id') ? place.jusqua : null,
+          // Le retour de la page du paiement (17/12/2026) : cette page, sur l'écran quitté.
+          // Rien n'est encore parti ; son brouillon reste dans l'onglet jusqu'à l'inscription.
+          retour: { page: location.pathname, nom: e.detail && e.detail.nomRetour ? e.detail.nomRetour : null },
           identite: { civilite: v('coordonnees_participant[genre]'), prenom: v('coordonnees_participant[prenom]'), nom: v('coordonnees_participant[nom]'),
             email: v('coordonnees_participant[email]'), telephone: v('coordonnees_participant[telephone]') },
         }));

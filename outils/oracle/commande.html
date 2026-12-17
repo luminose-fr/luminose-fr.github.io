@@ -21,6 +21,9 @@ balises: false
         {% include reservation/parcours.html surtitre="L’Oracle de mes ressources" etape=1 libelles="Livraison|Paiement|Confirmation" %}
 
         <form data-vue="coordonnees" data-commande novalidate onsubmit="return false">
+          {% comment %} Le retour vers la page de l'Oracle (17/12/2026), sur cet écran
+          seulement : une fois la commande envoyée et le paiement créé, aucun retour. {% endcomment %}
+          {% include reservation/retour.html adresse="/outils/oracle-de-mes-ressources.html" libelle="L'Oracle de mes ressources" %}
           <h1>Votre commande</h1>
           <div class="res-panneau">
             <div class="columns is-gapless is-mobile">
