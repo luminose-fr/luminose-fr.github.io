@@ -371,7 +371,7 @@
     if (date && !isNaN(date)) {
       var jour = new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Europe/Paris' }).format(date);
       var heures = new Intl.DateTimeFormat('fr-FR', { hour: 'numeric', minute: '2-digit', hour12: false, timeZone: 'Europe/Paris' }).format(date).split(':');
-      var heure = Number(heures[0]) + ' h' + (heures[1] !== '00' ? ' ' + heures[1] : '');
+      var heure = Number(heures[0]) + ' h ' + heures[1];
       zoneReservation.querySelector('[data-reservation-date]').textContent = jour.charAt(0).toUpperCase() + jour.slice(1) + ', à ' + heure;
     }
     // Le nom de la réservation est dit une fois : on sait pour qui l'on répond.

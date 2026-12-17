@@ -53,13 +53,13 @@
     });
   }
 
-  // « mardi 22 décembre à 14 h », « jeudi 17 décembre à 9 h 30 » — l'heure de Paris.
+  // « mardi 22 décembre à 14 h 00 », « jeudi 17 décembre à 9 h 30 » — l'heure de Paris.
   function quand(iso) {
     var d = new Date(iso);
     var p = {};
     new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', weekday: 'long', day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit', hourCycle: 'h23' })
       .formatToParts(d).forEach(function (x) { p[x.type] = x.value; });
-    var heure = Number(p.hour) + ' h' + (p.minute !== '00' ? ' ' + p.minute : '');
+    var heure = Number(p.hour) + ' h ' + p.minute;
     return p.weekday + ' ' + p.day + ' ' + p.month + ' à ' + heure;
   }
   function jourSeul(iso) {

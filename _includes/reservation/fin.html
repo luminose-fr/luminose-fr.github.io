@@ -40,7 +40,7 @@
     if (!date || isNaN(date)) return;
     var jour = new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Paris' }).format(date);
     var heures = new Intl.DateTimeFormat('fr-FR', { hour: 'numeric', minute: '2-digit', hour12: false, timeZone: 'Europe/Paris' }).format(date).split(':');
-    zone.querySelector('strong').textContent = jour.charAt(0).toUpperCase() + jour.slice(1) + ', à ' + Number(heures[0]) + ' h' + (heures[1] !== '00' ? ' ' + heures[1] : '');
+    zone.querySelector('strong').textContent = jour.charAt(0).toUpperCase() + jour.slice(1) + ', à ' + Number(heures[0]) + ' h ' + heures[1];
     zone.hidden = false;
   })();
 </script>

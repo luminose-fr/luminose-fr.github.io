@@ -74,7 +74,7 @@
   }
   function libelleHeure(iso) {
     var p = parties(new Date(iso));
-    return Number(p.hour) + ' h' + (p.minute !== '00' ? ' ' + p.minute : '');
+    return Number(p.hour) + ' h ' + p.minute;
   }
   function aujourdhui() {
     var p = parties(new Date());
