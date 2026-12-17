@@ -1,7 +1,7 @@
 // Prendre un rendez-vous (_includes/reservation/rendez-vous.html) : le choix du créneau.
 //
 // Le moteur d'écrans est celui du questionnaire (js/reservation.js) : il vérifie, garde
-// les réponses dans l'onglet, gère « Retour » et l'historique, et envoie. Ce script, chargé
+// les réponses dans l'onglet, gère le retour et l'historique, et envoie. Ce script, chargé
 // AVANT lui, n'apporte que ce qui est propre à la réservation : lire les créneaux libres,
 // dessiner le calendrier du mois et les heures du jour choisi, tenir le récapitulatif à
 // jour, et dire quoi faire quand le créneau vient d'être pris.
@@ -273,9 +273,18 @@
   }
 
   // Sur téléphone, un seul des deux se voit : le calendrier (« jour ») ou les heures.
+  // Les heures à la place du calendrier : le retour du haut y ramène, « Le calendrier »
+  // (17/12/2026) ; le moteur d'écrans (js/reservation.js) le pose au-dessus du titre.
   function montrerLaVue(vue) {
     ecran.dataset.vue = vue === 'heure' && jour ? 'heure' : 'jour';
+    nommerLeRetour();
   }
+  function nommerLeRetour() {
+    if (ecran.dataset.vue === 'heure' && !coteACote.matches) ecran.dataset.sousRetour = 'Le calendrier';
+    else delete ecran.dataset.sousRetour;
+    form.dispatchEvent(new CustomEvent('res:retour'));
+  }
+  if (coteACote.addEventListener) coteACote.addEventListener('change', nommerLeRetour);
   function choisirLeJour(cleJour, aCocher) {
     jour = cleJour;
     if (jour) mois = jour.slice(0, 7);
@@ -359,14 +368,20 @@
     }
     if (e.target.closest('[data-rdv-mois-precedent]')) { mois = decaler(mois, -1); dessinerLeMois(); }
     if (e.target.closest('[data-rdv-mois-suivant]')) { mois = decaler(mois, 1); dessinerLeMois(); }
-    if (e.target.closest('[data-rdv-autre-jour]')) {
-      if ((history.state || {}).vue === 'heure') history.back();
-      else montrerLaVue('jour');
-    }
     if (e.target.closest('[data-rdv-reessayer]')) {
       // MAQUETTE : un second essai aboutit.
       simuler = '';
       charger();
+    }
+  });
+
+  // Le retour du haut, depuis les heures : le même chemin que le retour du navigateur.
+  form.addEventListener('res:sous-retour', function () {
+    if ((history.state || {}).vue === 'heure') history.back();
+    else {
+      montrerLaVue('jour');
+      var quitte = grille.querySelector('[aria-pressed="true"]');
+      if (quitte) quitte.focus({ preventScroll: true });
     }
   });
 

@@ -454,7 +454,7 @@ body:has(.res-parcours-traits) { overflow-x: clip; }
   &.res-ligne .res-erreur { display: block; }
 }
 
-// --- Les boutons d'un écran : Retour à gauche, la suite à droite ---
+// --- Le bouton d'un écran : la suite (le retour est en haut, au-dessus du titre) ---
 // Ce sont les boutons du site, à leur taille ; seule leur mise en rangée est d'ici.
 .res-nav,
 .res-actions {
@@ -465,11 +465,10 @@ body:has(.res-parcours-traits) { overflow-x: clip; }
 
 .res-nav {
   .button.is-primary { flex: 1 1 auto; }
-  .res-nav-retour { flex: 0 0 auto; }
 }
 
 // La flèche du site (police « luminose »), celle du bouton « Retour » de la modale de
-// rendez-vous (ui-shared) : elle pointe à droite, on la retourne pour revenir.
+// rendez-vous (ui-shared) : elle pointe à droite ; les flèches du calendrier s'en servent.
 @mixin fleche-du-site {
   content: '\0042';
   font-size: var(--bulma-size-7);
@@ -479,22 +478,6 @@ body:has(.res-parcours-traits) { overflow-x: clip; }
   line-height: 1;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-}
-
-.res-nav-retour {
-  position: relative;
-  padding-left: 1.6rem;
-
-  &::before {
-    @include fleche-du-site;
-    transform: rotate(180deg);
-    position: absolute;
-    display: flex;
-    align-items: center;
-    left: 0.5rem;
-    top: 0;
-    bottom: 0;
-  }
 }
 
 .res-nav + .help {
@@ -621,7 +604,6 @@ button.res-cal-jour {
 .res-cal .help { margin-top: 0.75rem; }
 
 // Les heures du jour choisi : une par ligne, un bouton du site chacune.
-.res-heures-retour { margin-bottom: 0.75rem; }
 
 .res-heures-jour {
   margin: 0 0 0.75rem;
@@ -764,16 +746,32 @@ button.res-cal-jour {
 // Le titre de l'écran : un peu plus d'air dessous.
 .res-aiguillage h1 { margin-bottom: 1.5rem; }
 
-// Le retour : le nom de l'écran d'avant, au-dessus du titre.
+// Le retour : le nom de l'écran d'avant, au-dessus du titre. Le même dans l'aiguillage
+// et dans les parcours (_includes/reservation/retour.html, 17/12/2026), lien ou bouton :
+// le bouton perd tout ce qui le distinguerait d'un lien.
 .res-parent {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
   min-height: 2.75rem;
-  margin-bottom: 0.125rem;
+  margin: 0 0 0.125rem;
+  padding: 0;
+  border: 0;
+  background: none;
   color: var(--res-accent);
+  font: inherit;
   font-size: 0.9375rem;
+  line-height: 1.25;
+  text-align: left;
   text-decoration: none;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+
+  &[hidden] { display: none; }
+
+  &:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+  &:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; border-radius: 4px; }
 
   &::before {
     content: "";
@@ -1051,7 +1049,6 @@ button.res-cal-jour {
   // Côte à côte, les deux panneaux partent de la même ligne : pas l'écart qui les
   // sépare quand ils sont l'un sous l'autre (règle du ciel, plus loin : même poids).
   .res-section .res-page .res-creneau-choix .res-panneau + .res-panneau { margin-top: 0; }
-  .res-heures-retour { display: none; }
   .res-recap > div {
     display: grid;
     grid-template-columns: 8rem 1fr;
@@ -1098,7 +1095,7 @@ $ciel-plein: linear-gradient(var(--ciel-haut), var(--ciel-haut)) fill 0 / 0 / 0 
   .res-surtitre,
   .res-parcours-traits,
   .res-parcours,
-  a.res-parent,
+  .res-parent,
   h1 {
     position: relative;
     margin: 0;
@@ -1150,12 +1147,14 @@ $ciel-plein: linear-gradient(var(--ciel-haut), var(--ciel-haut)) fill 0 / 0 / 0 
   // les lecteurs d'écran seuls ; la barre montre déjà l'avancement (Florent, 02/12/2026).
 
   // Le lien de retour : un chevron fin et le libellé, sans pastille.
-  a.res-parent {
+  .res-parent {
     display: flex;
     align-items: center;
     min-height: 48px;
     padding: 0.75rem 0 0;
     color: var(--texte);
+
+    &[hidden] { display: none; }
 
     &:hover { color: var(--fort); }
     &:focus-visible { outline-color: #{v.$ivoire}; }
@@ -1252,7 +1251,7 @@ $ciel-plein: linear-gradient(var(--ciel-haut), var(--ciel-haut)) fill 0 / 0 / 0 
   // de la première carte. Le lien de retour du premier écran, sur le sol aussi.
   .res-parcours ~ h1,
   .res-parcours ~ * h1,
-  .res-parcours ~ .res-formulaire a.res-parent {
+  .res-parcours ~ * .res-parent {
     --fort: inherit;
     --texte: inherit;
     --trait: inherit;
@@ -1286,15 +1285,16 @@ $ciel-plein: linear-gradient(var(--ciel-haut), var(--ciel-haut)) fill 0 / 0 / 0 
     i.icon::before { border-color: var(--sur-fort); }
   }
 
-  // Le retour du premier écran d'un parcours : sur le sol, au-dessus du titre.
-  .res-parcours ~ .res-formulaire a.res-parent {
+  // Le retour d'un écran de parcours : sur le sol, au-dessus du titre, à la même place
+  // sur chaque écran (17/12/2026).
+  .res-parcours ~ * .res-parent {
     min-height: 44px;
     padding-top: 0.25rem;
 
     &:hover { color: var(--fort); }
     &:focus-visible { outline-color: var(--fort); }
   }
-  .res-parcours ~ .res-formulaire a.res-parent + h1 { padding-top: 0; }
+  .res-parcours ~ * .res-parent:not([hidden]) ~ h1 { padding-top: 0; }
 
   // Le contenu : des cartes.
   // En position relative, comme les cartes du premier écran : devant l'horizon du titre.
@@ -1359,8 +1359,8 @@ $ciel-plein: linear-gradient(var(--ciel-haut), var(--ciel-haut)) fill 0 / 0 / 0 
     text-underline-offset: 4px;
   }
 
-  // Les boutons d'un écran : « Retour » en lien à chevron, à gauche ; l'action
-  // principale en bouton plein de 56 px.
+  // Le bouton d'un écran : l'action principale, en bouton plein de 56 px (le retour est
+  // en haut, au-dessus du titre).
   .res-nav {
     display: flex;
     align-items: center;
@@ -1371,33 +1371,6 @@ $ciel-plein: linear-gradient(var(--ciel-haut), var(--ciel-haut)) fill 0 / 0 / 0 
   }
 
   .res-aiguillage-action { min-height: 56px; font-size: 1.0625rem; }
-
-  .button.res-nav-retour,
-  .button.res-heures-retour {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    min-height: 48px;
-    padding: 0 0.75rem 0 0.125rem;
-    background: transparent;
-    box-shadow: none;
-    color: var(--fort);
-    font-size: 0.9375rem;
-
-    &::before {
-      content: "";
-      position: static;
-      display: block;
-      flex: none;
-      width: 0.4375rem;
-      height: 0.4375rem;
-      border: solid currentColor;
-      border-width: 0 0 1.5px 1.5px;
-      background: none;
-      font-size: 0;
-      transform: rotate(45deg);
-    }
-  }
 
   // « La réservation ne répond pas », « Aucun créneau » : un encart, pas une ligne en
   // petit ; celui de la panne cerclé de la couleur d'alerte.
@@ -1842,7 +1815,7 @@ $ciel-plein: linear-gradient(var(--ciel-haut), var(--ciel-haut)) fill 0 / 0 / 0 
 
     .res-panneau { padding: 1.75rem; border-radius: 32px; }
 
-    // « Retour » à gauche, l'action à droite, à sa largeur.
+    // L'action à droite, à sa largeur.
     .res-nav .button.is-primary { flex: 0 1 auto; min-width: 15rem; margin-left: auto; }
   }
 }
@@ -1852,7 +1825,7 @@ $ciel-plein: linear-gradient(var(--ciel-haut), var(--ciel-haut)) fill 0 / 0 / 0 
     .res-surtitre,
     .res-parcours-traits,
     .res-parcours,
-    a.res-parent,
+    .res-parent,
     h1 {
       border-image: none;
       --fort: #2A1845;

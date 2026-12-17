@@ -79,12 +79,18 @@ garder la place (js/blocage.js) — l'inscription part de la page du paiement. {
   {% comment %} Le champ piège : invisible, seul un robot le remplit, et l'API refuse alors l'envoi. {% endcomment %}
   <input type="text" name="site_web" value="" class="is-hidden" tabindex="-1" autocomplete="off" aria-hidden="true">
   {% if contexte == "seance" or contexte == "decouverte" %}<input type="hidden" name="invitee_uuid" value="">{% endif %}
+  {% comment %} Le retour du premier écran, vers la page d'avant quand elle est connue : la
+  page du rendez-vous qui précède le questionnaire, la page du stage ou l'agenda pour une
+  inscription. js/reservation.js lui donne son adresse et le place devant le titre du
+  premier écran ; ouvert par le lien d'un e-mail, il reste caché : il n'y a rien avant. {% endcomment %}
+  {% if contexte == "groupe" %}{% include reservation/retour.html adresse="/evenements.html" libelle="L'agenda" %}{% else %}{% include reservation/retour.html page="oui" %}{% endif %}
   {% if contexte == "decouverte" %}<input type="hidden" name="version" value="complet">{% endif %}
   {% unless avec_questionnaire %}<input type="hidden" name="version" value="aucune">{% endunless %}
 
   {% comment %} ——— Premier écran : ce qui vient d'être réservé, ou la date à choisir ——— {% endcomment %}
   {% if contexte == "seance" %}
-  <section class="res-ecran" data-ecran="accueil">
+  <section class="res-ecran" data-ecran="accueil" data-nom-retour="Le questionnaire de santé">
+    {% include reservation/retour.html %}
     {% comment %} Deux accueils (15/12/2026) : rouvert par le lien d'un e-mail, la séance est
     déjà réservée ; juste après le choix du créneau sur le site, elle le sera à l'envoi du
     questionnaire (js/reservation.js retire celui qui ne vaut pas). {% endcomment %}
@@ -94,30 +100,33 @@ garder la place (js/blocage.js) — l'inscription part de la page du paiement. {
     <p data-sans-attente>Il reste le questionnaire de santé, obligatoire avant la séance. Comptez moins de 5&nbsp;minutes.</p>
     <p data-si-attente>Dernière étape&nbsp;: le questionnaire de santé, obligatoire avant la séance. Comptez moins de 5&nbsp;minutes. Votre séance est réservée à son envoi.</p>
     <p class="help res-garde" data-rdv-garde hidden></p>
-    {% include reservation/nav.html retour="non" libelle="Commencer" %}
+    {% include reservation/nav.html libelle="Commencer" %}
   </section>
   {% elsif contexte == "decouverte" %}
-  <section class="res-ecran" data-ecran="accueil">
+  <section class="res-ecran" data-ecran="accueil" data-nom-retour="Le questionnaire de santé">
+    {% include reservation/retour.html %}
     <h1 class="res-titre-coche" tabindex="-1" data-sans-attente><i class="icon icon-confirmation" aria-hidden="true"></i><span>Votre échange est réservé</span></h1>
     <h1 tabindex="-1" data-si-attente>Le questionnaire de santé</h1>
     <p class="res-date" data-reservation hidden><span data-reservation-date></span><span data-reservation-nom></span></p>
     <p data-sans-attente>Il reste le questionnaire de santé, obligatoire avant l'échange. Comptez moins de 5&nbsp;minutes.</p>
     <p data-si-attente>Dernière étape&nbsp;: le questionnaire de santé, obligatoire avant l'échange. Comptez moins de 5&nbsp;minutes. Votre échange est réservé à son envoi.</p>
     <p class="help res-garde" data-rdv-garde hidden></p>
-    {% include reservation/nav.html retour="non" libelle="Commencer" %}
+    {% include reservation/nav.html libelle="Commencer" %}
   </section>
   {% elsif contexte == "journee" %}
   {% assign e = include.evenements | first %}
   <input type="hidden" name="notion_page_id" value="{{ e.id }}">
-  <section class="res-ecran" data-ecran="accueil">
+  <section class="res-ecran" data-ecran="accueil" data-nom-retour="Le questionnaire de santé">
+    {% include reservation/retour.html %}
     <h1 tabindex="-1">Le questionnaire de santé</h1>
     <p>{{ include.intitule }}</p>
     <p>Il est obligatoire avant le stage. Comptez moins de 5&nbsp;minutes. L'inscription se fait ensuite sur le site de l'organisateur.</p>
-    {% include reservation/nav.html retour="non" libelle="Commencer" %}
+    {% include reservation/nav.html libelle="Commencer" %}
   </section>
   {% else %}
   {% capture deroule %}{% if avec_questionnaire %}L'inscription commence par le questionnaire de santé, obligatoire avant le stage (moins de 5&nbsp;minutes), puis le paiement.{% else %}L'inscription se fait en deux temps&nbsp;: vos coordonnées, puis le paiement.{% endif %}{% endcapture %}
-  <section class="res-ecran" data-ecran="journee">
+  <section class="res-ecran" data-ecran="journee" data-nom-retour="La journée">
+    {% include reservation/retour.html %}
     {% if include.choix == "non" %}
     <h1 id="t-journee" tabindex="-1">Choisissez d'abord votre stage</h1>
     <p class="res-intro">L'inscription se fait depuis la page du stage, dans l'agenda.</p>
@@ -144,23 +153,24 @@ garder la place (js/blocage.js) — l'inscription part de la page du paiement. {
           {% assign e_places = e.places %}
         {% endif %}
         <div class="res-choix-option">
-          <input class="is-checkradio" id="journee-{{ forloop.index }}" type="radio" name="notion_page_id" value="{{ e_id }}" data-libelle="{{ e_date }}, {{ e_heure }}"{% if e.notion_page_id %}{% capture e_sante %}{% include reservation/stage-sante.html stage=e %}{% endcapture %} data-titre="{{ e.title | escape }}" data-debut="{{ e.date | date_to_xmlschema }}" data-fin="{{ e.date_fin | date_to_xmlschema }}" data-sante="{{ e_sante | strip }}"{% endif %}>
+          <input class="is-checkradio" id="journee-{{ forloop.index }}" type="radio" name="notion_page_id" value="{{ e_id }}" data-libelle="{{ e_date }}, {{ e_heure }}"{% if e.notion_page_id %}{% capture e_sante %}{% include reservation/stage-sante.html stage=e %}{% endcapture %} data-titre="{{ e.title | escape }}" data-adresse="{{ site.baseurl }}{{ e.url }}" data-debut="{{ e.date | date_to_xmlschema }}" data-fin="{{ e.date_fin | date_to_xmlschema }}" data-sante="{{ e_sante | strip }}"{% endif %}>
           <label for="journee-{{ forloop.index }}">{{ e_date }}<span class="res-choix-detail">{{ e_heure }}{% if e_places and e_places != "" %} · {{ e_places }}{% endif %}</span></label>
         </div>
         {% endfor %}
         <p class="help is-danger res-erreur">Choisissez une date.</p>
       </div>
     </div>
-    {% if include.choix == "non" %}</div>{% else %}{% include reservation/nav.html retour="non" %}{% endif %}
+    {% if include.choix == "non" %}</div>{% else %}{% include reservation/nav.html %}{% endif %}
   </section>
   {% comment %} La date vient de la page de l'évènement : on dit pour quoi on s'inscrit et
   ce qui va suivre, au lieu de redemander la date. {% endcomment %}
-  <section class="res-ecran" data-ecran="accueil" data-si-journee-retenue>
+  <section class="res-ecran" data-ecran="accueil" data-si-journee-retenue data-nom-retour="Votre inscription">
+    {% include reservation/retour.html %}
     <h1 tabindex="-1">Votre inscription</h1>
     <p class="res-date" data-journee-libelle></p>
     <p>{{ include.intitule }} {{ deroule }}</p>
     <p class="help res-garde" data-place-garde aria-live="polite" hidden></p>
-    {% include reservation/nav.html retour="non" libelle="Commencer" %}
+    {% include reservation/nav.html libelle="Commencer" %}
   </section>
   {% endif %}
 
@@ -170,7 +180,8 @@ garder la place (js/blocage.js) — l'inscription part de la page du paiement. {
   est déjà venue. Question et réponses de Florent (24/11/2026) : si la réponse est
   fausse, il recontacte la personne. ——— {% endcomment %}
   {% unless contexte == "decouverte" %}
-  <section class="res-ecran" data-ecran="version">
+  <section class="res-ecran" data-ecran="version" data-nom-retour="Votre expérience">
+    {% include reservation/retour.html %}
     <h1 id="t-version" tabindex="-1">Avez-vous déjà fait du breathwork avec moi&nbsp;?</h1>
     <div class="res-panneau">
       <div class="res-choix" data-requis role="radiogroup" aria-labelledby="t-version">
@@ -192,14 +203,16 @@ garder la place (js/blocage.js) — l'inscription part de la page du paiement. {
   {% comment %} ——— L'avertissement. En entier pour une première fois. Pour qui a déjà fait
   du breathwork avec Florent (décision du 24/11) : un rappel en deux phrases, la phrase
   d'origine sur la confidentialité, et un bouton qui déplie le texte complet. ——— {% endcomment %}
-  <section class="res-ecran" data-ecran="avertissement" data-version="complet">
+  <section class="res-ecran" data-ecran="avertissement" data-version="complet" data-nom-retour="À lire avant de répondre">
+    {% include reservation/retour.html %}
     <h1 tabindex="-1">À lire avant de répondre</h1>
     {% include reservation/avertissement.html objet=objet %}
     {% include reservation/nav.html %}
   </section>
 
   {% unless contexte == "decouverte" %}
-  <section class="res-ecran" data-ecran="rappel" data-version="suivi">
+  <section class="res-ecran" data-ecran="rappel" data-version="suivi" data-nom-retour="Un rappel avant de répondre">
+    {% include reservation/retour.html %}
     <h1 tabindex="-1">Un rappel avant de répondre</h1>
     <p>Le breathwork holotropique peut impliquer des expériences intenses, et il n'est pas recommandé dans certaines situations de santé.</p>
     <p>Votre situation a pu changer depuis votre dernière séance&nbsp;: répondez selon ce qu'elle est aujourd'hui.</p>
@@ -214,7 +227,8 @@ garder la place (js/blocage.js) — l'inscription part de la page du paiement. {
 
   {% comment %} La phrase sous le titre (validée le 24/11) : sans case « je ne sais pas »,
   un doute doit pencher vers « oui », et un « oui » ne doit pas faire peur. {% endcomment %}
-  <section class="res-ecran" data-ecran="sante-1">
+  <section class="res-ecran" data-ecran="sante-1" data-nom-retour="Votre santé">
+    {% include reservation/retour.html %}
     <h1 tabindex="-1">Votre santé</h1>
     <p class="res-intro">En cas de doute, répondez «&nbsp;oui&nbsp;». Un «&nbsp;oui&nbsp;» n'annule rien d'office&nbsp;: il me dit que nous devons en parler avant.</p>
     <div class="res-panneau">
@@ -235,7 +249,8 @@ garder la place (js/blocage.js) — l'inscription part de la page du paiement. {
   {% comment %} Dans la version de suivi, les deux questions « Depuis votre dernière
   séance… » ouvrent cet écran : elles ne sont plus mêlées à la liste des antécédents,
   dont la période n'est pas la même. {% endcomment %}
-  <section class="res-ecran" data-ecran="sante-2">
+  <section class="res-ecran" data-ecran="sante-2" data-nom-retour="Votre santé">
+    {% include reservation/retour.html %}
     <h1 tabindex="-1">Autres informations</h1>
     <div class="res-panneau">
       <div class="res-lignes">
@@ -260,7 +275,8 @@ garder la place (js/blocage.js) — l'inscription part de la page du paiement. {
 
   {% endif %}
 
-  <section class="res-ecran" data-ecran="identite">
+  <section class="res-ecran" data-ecran="identite" data-nom-retour="Vos coordonnées">
+    {% include reservation/retour.html %}
     <h1 tabindex="-1">Vos coordonnées</h1>
     <div class="res-panneau res-coordonnees">
       {% comment %} La civilité, sur sa ligne, juste avant le prénom et le nom (Florent,
@@ -304,7 +320,8 @@ garder la place (js/blocage.js) — l'inscription part de la page du paiement. {
   </section>
 
   {% if avec_questionnaire %}
-  <section class="res-ecran" data-ecran="reprise" data-version="suivi">
+  <section class="res-ecran" data-ecran="reprise" data-version="suivi" data-nom-retour="Depuis votre dernier questionnaire">
+    {% include reservation/retour.html %}
     <h1 tabindex="-1">Depuis votre dernier questionnaire</h1>
     <div class="res-panneau">
       <p class="res-intro" id="t-reprise">Votre adresse, votre profession ou votre personne de confiance ont-elles changé&nbsp;?</p>
@@ -323,7 +340,8 @@ garder la place (js/blocage.js) — l'inscription part de la page du paiement. {
     {% include reservation/nav.html %}
   </section>
 
-  <section class="res-ecran" data-ecran="vous" data-si-coordonnees>
+  <section class="res-ecran" data-ecran="vous" data-si-coordonnees data-nom-retour="Vos informations">
+    {% include reservation/retour.html %}
     <h1 tabindex="-1">À propos de vous</h1>
     <div class="res-panneau">
       {% comment %} Trois champs courts : le pavé numérique d'un téléphone n'a pas de barre
@@ -360,14 +378,16 @@ garder la place (js/blocage.js) — l'inscription part de la page du paiement. {
   {% comment %} Entre 16 et 17 ans, l'autorisation d'un parent (décision du 24/11/2026) :
   l'écran prévient, Make alerte Florent d'après la date de naissance, et Florent s'en
   occupe au cas par cas — il n'existe pas de formulaire. {% endcomment %}
-  <section class="res-ecran" data-ecran="autorisation" data-si-mineur>
+  <section class="res-ecran" data-ecran="autorisation" data-si-mineur data-nom-retour="Autorisation parentale">
+    {% include reservation/retour.html %}
     <h1 tabindex="-1">Autorisation parentale</h1>
     <p>Vous avez moins de 18&nbsp;ans&nbsp;: une autorisation signée de l'un de vos parents, ou de votre représentant légal, est nécessaire.</p>
     <p>Je reviens vers vous à ce sujet avant la séance.</p>
     {% include reservation/nav.html %}
   </section>
 
-  <section class="res-ecran" data-ecran="adresse" data-si-coordonnees>
+  <section class="res-ecran" data-ecran="adresse" data-si-coordonnees data-nom-retour="Votre adresse">
+    {% include reservation/retour.html %}
     <h1 tabindex="-1">Votre adresse</h1>
     <div class="res-panneau">
       <div class="res-champ" data-requis>
@@ -392,7 +412,8 @@ garder la place (js/blocage.js) — l'inscription part de la page du paiement. {
   </section>
 
   {% comment %} Téléphone obligatoire, e-mail facultatif (décision du 24/11/2026). {% endcomment %}
-  <section class="res-ecran" data-ecran="confiance" data-si-coordonnees>
+  <section class="res-ecran" data-ecran="confiance" data-si-coordonnees data-nom-retour="La personne de confiance">
+    {% include reservation/retour.html %}
     <h1 tabindex="-1">Votre personne de confiance</h1>
     <p class="res-intro">La personne à contacter en cas de nécessité. Prévenez-la que vous me confiez ses coordonnées.</p>
     {% comment %} La même carte que « Vos coordonnées » : la civilité sur sa ligne, puis deux
@@ -423,7 +444,8 @@ garder la place (js/blocage.js) — l'inscription part de la page du paiement. {
     {% include reservation/nav.html %}
   </section>
 
-  <section class="res-ecran" data-ecran="declaration">
+  <section class="res-ecran" data-ecran="declaration" data-nom-retour="Votre déclaration">
+    {% include reservation/retour.html %}
     <h1 tabindex="-1">Votre déclaration</h1>
     <div class="res-panneau">
       <div class="res-declaration" data-requis>
@@ -458,7 +480,8 @@ garder la place (js/blocage.js) — l'inscription part de la page du paiement. {
   rien, 15/12/2026) : vérifier, puis envoyer le rendez-vous et le questionnaire ensemble.
   Le récapitulatif et les cases viennent de la page du rendez-vous (js/reservation.js) ;
   ouvert par le lien d'un e-mail, cet écran est retiré. {% endcomment %}
-  <section class="res-ecran" data-ecran="verifier" data-si-attente>
+  <section class="res-ecran" data-ecran="verifier" data-si-attente data-nom-retour="Vérifiez et confirmez">
+    {% include reservation/retour.html %}
     <h1 tabindex="-1">Vérifiez et confirmez</h1>
     <div class="res-panneau">
       <dl class="res-recap" data-attente-recap></dl>

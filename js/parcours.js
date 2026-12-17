@@ -146,5 +146,26 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', demarrer);
   else demarrer();
 
+  // Le retour vers la page d'avant (_includes/reservation/retour.html, 17/12/2026) : il
+  // fait ce que fait le retour du navigateur. Quand on vient de cette page, on y revient
+  // dans l'historique, saisie gardée ; sinon on l'ouvre, et elle reprend ce qu'elle avait
+  // gardé dans l'onglet (luminose_reprendre_rdv, lu par js/reservation.js et
+  // js/reservation-rdv.js : son brouillon, comme après un retour du navigateur).
+  document.addEventListener('click', function (e) {
+    var lien = e.target.closest && e.target.closest('a[data-retour-page]');
+    if (!lien || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || !lien.href) return;
+    var vers = new URL(lien.href, location.href);
+    var depuis = null;
+    try { depuis = document.referrer ? new URL(document.referrer) : null; } catch (erreur) { depuis = null; }
+    if (depuis && depuis.origin === location.origin && depuis.pathname === vers.pathname && history.length > 1) {
+      e.preventDefault();
+      history.back();
+      return;
+    }
+    if (vers.origin === location.origin) {
+      try { sessionStorage.setItem('luminose_reprendre_rdv', vers.pathname); } catch (erreur) { /* la page s'ouvre neuve */ }
+    }
+  });
+
   window.Parcours = { retenir: retenir, reprendre: reprendre, oublier: oublier, rendre: rendre };
 })();

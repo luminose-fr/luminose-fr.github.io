@@ -14,8 +14,8 @@
     ni la civilité ;
   - parcours : le nom du parcours pour la mesure (js/reservation.js), « rendez-vous » par
     défaut ; « decouverte » sur la page de la découverte du breathwork ;
-  - retour_libelle, retour_adresse : le lien de retour du premier écran, vers l'écran
-    d'où l'on vient (sans site.baseurl) ; sans eux, pas de lien ;
+  - retour_libelle, retour_adresse : le retour du premier écran, vers la page d'où l'on
+    vient (sans site.baseurl) ; sans eux, pas de retour (reservation/retour.html) ;
   - reel : « oui » sur une page du site — les créneaux et la réservation sont ceux de
     gestion, à l'adresse de l'API (site.api_origine, celle de la production par défaut,
     CLAUDE.md). Sans lui — les maquettes —, créneaux inventés et envoi simulé, pour que
@@ -78,12 +78,14 @@
   jours libres ressortent dans le mois ; un jour choisi montre ses heures ; une heure
   choisie fait apparaître « Suivant » à côté d'elle. Sur téléphone, les heures prennent
   la place du calendrier ; à partir de la tablette, elles viennent à sa droite. {% endcomment %}
-  <section class="res-ecran res-creneau" data-ecran="creneau" data-vue="jour">
+  <section class="res-ecran res-creneau" data-ecran="creneau" data-nom-retour="Le créneau" data-vue="jour">
+    {% comment %} Le retour (reservation/retour.html, 17/12/2026) : vers la page d'où l'on
+    vient ; sur téléphone, quand les heures ont pris la place du calendrier, vers le
+    calendrier (« Le calendrier », js/reservation-rdv.js). {% endcomment %}
+    {% if include.retour_adresse %}{% include reservation/retour.html adresse=include.retour_adresse libelle=include.retour_libelle %}{% endif %}
+    {% include reservation/retour.html %}
     {% comment %} Sans créneau à proposer (aucun de libre, ou la réservation qui ne répond
     pas), le titre ne demande plus de choisir. {% endcomment %}
-    {% comment %} Le retour vers l'écran d'où l'on vient (Florent, 30/11/2026) : sous la
-    progression, au-dessus du titre, sur le premier écran seulement. {% endcomment %}
-    {% if include.retour_adresse %}<a class="res-parent" href="{{ site.baseurl }}{{ include.retour_adresse }}">{{ include.retour_libelle }}</a>{% endif %}
     <h1 id="t-creneau" tabindex="-1" data-rdv-titre data-titre="Choisissez un créneau" data-titre-sans-creneau="Prendre rendez-vous">Choisissez un créneau</h1>
     <p class="res-intro">{{ include.intro }}</p>
 
@@ -110,7 +112,6 @@
         ne change pas de place quand un jour est choisi. {% endcomment %}
         <p class="res-heures-vide" data-rdv-sans-jour>Choisissez un jour pour voir les heures libres.</p>
         <div data-rdv-heures hidden>
-          <p class="res-heures-retour"><button type="button" class="button is-white is-purple-bordered res-nav-retour" data-rdv-autre-jour>Autre jour</button></p>
           <p class="res-heures-jour" id="t-heures" tabindex="-1" data-rdv-jour-choisi></p>
           <div class="res-heures-liste" data-requis role="radiogroup" aria-labelledby="t-heures" data-rdv-liste-heures>
             <p class="help is-danger res-erreur" data-rdv-erreur-heure data-defaut="Choisissez une heure.">Choisissez une heure.</p>
@@ -138,7 +139,8 @@
   </section>
 
   {% comment %} ——— Les coordonnées ——— {% endcomment %}
-  <section class="res-ecran" data-ecran="identite">
+  <section class="res-ecran" data-ecran="identite" data-nom-retour="Vos coordonnées">
+    {% include reservation/retour.html %}
     <h1 tabindex="-1">{% if pour_qui == "enfant" %}L'enfant et son parent{% else %}Vos coordonnées{% endif %}</h1>
     {% if pour_qui == "enfant" %}
     {% comment %} Une séance enfant (Florent, 08/12/2026) : deux cartes, l'enfant puis son
@@ -241,7 +243,8 @@
 
   {% if type == "rencontre" %}
   {% comment %} ——— Les trois questions de la rencontre, mot pour mot celles d'aujourd'hui ——— {% endcomment %}
-  <section class="res-ecran" data-ecran="questions">
+  <section class="res-ecran" data-ecran="questions" data-nom-retour="Vos réponses">
+    {% include reservation/retour.html %}
     <h1 tabindex="-1">Avant notre échange</h1>
     <div class="res-panneau">
       <div class="res-champ" data-requis>
@@ -274,7 +277,8 @@
   {% endif %}
 
   {% comment %} ——— Vérifier, accepter, confirmer ——— {% endcomment %}
-  <section class="res-ecran" data-ecran="recapitulatif">
+  <section class="res-ecran" data-ecran="recapitulatif" data-nom-retour="Le récapitulatif">
+    {% include reservation/retour.html %}
     <h1 tabindex="-1">Vérifiez et confirmez</h1>
     <div class="res-panneau">
       <dl class="res-recap">

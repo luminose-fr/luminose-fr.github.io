@@ -129,6 +129,17 @@
     return Math.round((t(a) - t(de)) / 86400000);
   }
   var ecrans = tous('[data-ecran]');
+  // ——— Le retour, en haut (_includes/reservation/retour.html, Florent, 17/12/2026) ———
+  // Un seul retour par écran, au-dessus du titre. Vers l'écran d'avant de la même page :
+  // le bouton de l'écran (data-retour), au nom de l'écran effectivement vu juste avant.
+  // Vers la page d'avant, sur le premier écran : le lien de la page (data-retour-page),
+  // quand elle est connue. Il fait ce que fait le retour du navigateur.
+  var lienPage = form.querySelector('[data-retour-page]');
+  function poserLeLien(adresse, libelle) {
+    if (!lienPage || !adresse) return;
+    lienPage.setAttribute('href', adresse);
+    lienPage.querySelector('[data-retour-libelle]').textContent = libelle;
+  }
   var annonce = form.querySelector('[data-annonce]');
   var sansMouvement = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var DUREE = sansMouvement ? 0 : 180;
@@ -178,6 +189,10 @@
   // cette séance-là, jamais joint à une réservation restée dans l'onglet.
   if (reference) enAttente = null;
   tous(enAttente ? '[data-sans-attente]' : '[data-si-attente]').forEach(function (el) { el.parentNode.removeChild(el); });
+  // Le questionnaire qui suit le rendez-vous : rien n'est encore réservé, la page du
+  // rendez-vous est l'étape d'avant, sur l'écran qu'on y a quitté. Ouvert par le lien d'un
+  // e-mail, il n'a rien avant : pas de retour.
+  if (enAttente) poserLeLien(enAttente.retour, enAttente.nomRetour || 'Vos coordonnées');
   if (enAttente) {
     // Le récapitulatif de la page du rendez-vous, et ses cases : l'écran « Vérifiez et confirmez ».
     var recap = enAttente.recapitulatif || { lignes: [] };
@@ -261,6 +276,17 @@
     } catch (e) { /* le libellé reste « Continuer » */ }
   }
   // Ou retour depuis le questionnaire, le créneau pris entre-temps (js/reservation-rdv.js).
+  // Le lien de retour de la page suivante, quand il n'a pas pu revenir dans l'historique
+  // (js/parcours.js) : la même personne revient, comme par le retour du navigateur. La page
+  // du rendez-vous le lit elle-même (js/reservation-rdv.js, form.dataset.reprise).
+  if (!rendezVous) {
+    try {
+      if (sessionStorage.getItem('luminose_reprendre_rdv') === location.pathname) {
+        sessionStorage.removeItem('luminose_reprendre_rdv');
+        form.dataset.reprise = 'oui';
+      }
+    } catch (e) { /* sans stockage, rien à reprendre */ }
+  }
   var retourSurLaPage = entree.type === 'reload' || entree.type === 'back_forward' || form.dataset.reprise === 'oui';
   var arrivee = {
     uuid: recus.invitee_uuid || '',
@@ -556,6 +582,8 @@
       surtitre.title = texte;
     };
     poserLeSurtitre(retenue);
+    // L'inscription ouverte depuis la page du stage : le retour y mène, à son nom.
+    if (retenue && retenue.dataset.adresse) poserLeLien(retenue.dataset.adresse, retenue.dataset.titre || 'Le stage');
     tous('input[name="notion_page_id"]', journee).forEach(function (radio) {
       radio.addEventListener('change', function () { if (radio.checked) poserLeSurtitre(radio); });
     });
@@ -700,9 +728,7 @@
       });
       cible.style.setProperty('--res-decalage', (sens >= 0 ? 12 : -12) + 'px');
       if (!sansEffet) cible.classList.add('est-hors-champ');
-      // Pas de « Retour » sur le premier écran de la suite, quel qu'il soit.
-      var retour = cible.querySelector('[data-precedent]');
-      if (retour) retour.hidden = actifs()[0] === cible;
+      poserLeRetour(cible);
       cible.hidden = false;
       // La page ne remonte que si le début du parcours est sorti de la vue, et jusqu'à
       // lui seulement — en douceur, sauf si l'appareil demande moins d'animations.
@@ -731,6 +757,26 @@
       entrer();
     }
   }
+
+  // Le retour de l'écran : vers l'écran effectivement vu juste avant (la suite d'écrans
+  // saute ceux que les réponses écartent : version, mineur, coordonnées), ou, sur le
+  // premier, vers la page d'avant quand elle est connue. Une vue à l'intérieur de l'écran
+  // (les heures, sur téléphone) peut nommer son propre retour (data-sous-retour).
+  function poserLeRetour(cible) {
+    var bouton = cible.querySelector('[data-retour]');
+    var suite = actifs();
+    var precedent = suite[suite.indexOf(cible) - 1];
+    var nom = cible.dataset.sousRetour || (precedent && precedent.dataset.nomRetour) || '';
+    if (bouton) {
+      bouton.querySelector('[data-retour-libelle]').textContent = nom;
+      bouton.hidden = !nom;
+    }
+    if (!lienPage) return;
+    var avecLien = !nom && !precedent && lienPage.hasAttribute('href');
+    if (avecLien && lienPage.parentNode !== cible) cible.insertBefore(lienPage, bouton || cible.querySelector('h1'));
+    lienPage.hidden = !avecLien;
+  }
+  form.addEventListener('res:retour', function () { if (courant) poserLeRetour(courant); });
 
   // ——— L'historique ———
   // Chaque écran entre dans l'historique : le bouton et le geste « retour » du
@@ -857,6 +903,9 @@
       // `cle` : la clé de l'envoi, que l'inscription à une journée renvoie à gestion pour
       // lui rattacher ce questionnaire — elle ne dit rien de la personne.
       var depart = { suite: form.dataset.suite, cle: reel && contexte !== 'groupe' ? envoiId.replace(/[^A-Za-z0-9_-]/g, '').slice(0, 64) : null, questionnaire: questionnaireDuStage };
+      // Le nom de l'écran quitté : la page suivante le donne à son retour, quand rien n'est
+      // encore parti (le questionnaire qui suit le rendez-vous, le paiement d'un stage).
+      depart.nomRetour = courant.dataset.nomRetour || null;
       // Revenu d'un créneau pris : le même repère qu'au premier passage, pour que le
       // questionnaire retrouve ses réponses.
       var precedente = null;
@@ -905,8 +954,18 @@
             reservation: laReservation(),
             recapitulatif: leRecapitulatif(),
             jusqua: form.dataset.jusqua || null,
+            nomRetour: depart.nomRetour,
           }));
         } catch (e) { /* sans stockage, la page du questionnaire renvoie au rendez-vous */ }
+        clearTimeout(enregistrementPrevu);
+        enregistrer();
+        location.href = depart.suite;
+        return;
+      }
+      // L'inscription à un stage : rien n'est parti non plus (elle part de la page du
+      // paiement). Le brouillon reste, pour y revenir par le retour ; la page du paiement
+      // l'efface quand l'inscription est enregistrée (js/paiement.js).
+      if (contexte === 'groupe' && reel) {
         clearTimeout(enregistrementPrevu);
         enregistrer();
         location.href = depart.suite;
@@ -1224,7 +1283,17 @@
 
   window.addEventListener('pageshow', function (e) {
     if (e.persisted) {
-      if (!envoye) return;
+      // Revenu d'une page suivante qui n'a rien envoyé (le questionnaire après le
+      // rendez-vous, le paiement d'un stage) : la page est telle qu'on l'a quittée, son
+      // bouton encore « en cours ». Si la page suivante a envoyé entre-temps, elle a
+      // effacé le brouillon : on ne revient pas avant ce geste, on repart de zéro.
+      if (!envoye && !(enEnvoi && !lire())) {
+        if (enEnvoi) {
+          enEnvoi = false;
+          tous('.res-nav .is-loading').forEach(function (b) { b.classList.remove('is-loading'); b.disabled = false; });
+        }
+        return;
+      }
       form.reset();
       oublier();
       location.reload();
@@ -1257,11 +1326,13 @@
       return;
     }
     if (e.target.closest('[data-suivant]')) avancer();
-    if (e.target.closest('[data-precedent]') && !enTransition) {
-      // Sans entrée d'historique derrière soi (brouillon repris au milieu du parcours),
-      // « Retour » reste dans le questionnaire au lieu de quitter la page.
+    if (e.target.closest('[data-retour]') && !enTransition) {
+      // Une vue de l'écran (les heures du jour, sur téléphone) : la page qui la tient y revient.
+      if (courant && courant.dataset.sousRetour) return form.dispatchEvent(new CustomEvent('res:sous-retour'));
+      // Le même chemin que le retour du navigateur. Sans entrée d'historique derrière soi
+      // (brouillon repris au milieu du parcours), le retour reste dans la page au lieu de la quitter.
       if (rang > 0) history.back();
-      else reculer();
+      else { reculer(); noter(history.state); }
     }
   });
 
