@@ -18,8 +18,9 @@
 #    (~/.cf-luminose, ou RECETTE_CF) — jamais le compte par défaut ;
 # 5. si le mot de passe n'est pas posé, le fait poser (`wrangler secret put`,
 #    tapé au clavier) ; tant qu'il ne l'est pas, la recette répond 401 partout ;
-# 6. contrôle la recette (controler.sh) ; en cas d'échec, la FERME en
-#    supprimant le mot de passe ;
+# 6. attend que la nouvelle version réponde partout (le mot de passe qui vient
+#    d'être posé met quelques secondes à se propager), puis contrôle la recette
+#    (controler.sh) ; en cas d'échec, la FERME en supprimant le mot de passe ;
 # 7. affiche la branche et le commit en recette.
 set -euo pipefail
 
@@ -113,6 +114,33 @@ echo
 read -rsp "Mot de passe de la recette, pour le contrôle : " RECETTE_MOT_DE_PASSE </dev/tty
 echo
 export RECETTE_MOT_DE_PASSE
+
+# Un déploiement et, plus encore, un mot de passe qui vient d'être posé mettent
+# quelques secondes à gagner tous les serveurs de Cloudflare : entre-temps, certains
+# répondent encore avec l'ancienne version (401 malgré le bon mot de passe). Le
+# contrôle attend donc que la nouvelle version réponde seule : 10 réponses de suite
+# avec le mot de passe, en 200, qui portent le commit déployé (la pastille). Deux
+# minutes au plus ; au-delà, le contrôle part quand même et dira ce qui cloche.
+attendre_propagation() {
+  local suite=0 debut=$SECONDS corps
+  echo -n "Attente que la nouvelle version réponde partout"
+  while ((SECONDS - debut < 120)); do
+    # Le mot de passe passe par l'entrée de curl (-K -), jamais par sa ligne de commande.
+    corps=$(printf 'user = "recette:%s"\n' "$(sed 's/\\/\\\\/g; s/"/\\"/g' <<<"$RECETTE_MOT_DE_PASSE")" \
+      | curl -sS -K - --max-time 10 -H 'Cache-Control: no-cache' -w '\n%{http_code}' "https://$DOMAINE/?attente=$RANDOM" 2>/dev/null || true)
+    if [[ "${corps##*$'\n'}" == 200 && "$corps" == *"$court"* ]]; then
+      suite=$((suite + 1))
+      ((suite >= 10)) && { echo " : prête ($((SECONDS - debut)) s)."; return 0; }
+    else
+      suite=0
+    fi
+    echo -n "."
+    sleep 2
+  done
+  echo " : pas stable après 2 minutes, le contrôle part quand même."
+}
+attendre_propagation
+
 if ! "$ici/controler.sh" </dev/null; then
   unset RECETTE_MOT_DE_PASSE
   echo

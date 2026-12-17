@@ -125,8 +125,29 @@ for cas in "/:avec" "/n-existe-pas:avec" "/css/main.css:avec" "/:nu"; do
   if [[ "$csp" == "default-src 'none';"* ]]; then ok "$chemin ($statut) : politique de sécurité appliquée"; else ko "$chemin ($statut) : politique de sécurité absente ou non appliquée"; fi
 done
 if [[ -n "$(entete content-security-policy-report-only)" ]]; then ko "une politique en simple compte rendu traîne"; fi
+# Un écart, décidé par Florent le 03/12/2026 : la page de paiement de Stancer, et
+# elle seule, s'affiche en cadre (frame-src https://payment.stancer.com). On la
+# retire de frame-src, puis on cherche les services dans ce qui reste : Stancer
+# ailleurs (un script, une requête, un autre de ses domaines) reste un échec.
+PAIEMENT_STANCER=https://payment.stancer.com
+reste=""
+cadre_stancer=0
+IFS=';' read -ra directives <<<"$csp"
+for directive in "${directives[@]}"; do
+  read -ra jetons <<<"$directive"
+  [[ ${#jetons[@]} -eq 0 ]] && continue
+  if [[ "${jetons[0]}" == frame-src ]]; then
+    gardes=()
+    for jeton in "${jetons[@]}"; do
+      if [[ "$jeton" == "$PAIEMENT_STANCER" ]]; then cadre_stancer=1; else gardes+=("$jeton"); fi
+    done
+    jetons=("${gardes[@]}")
+  fi
+  reste+="${jetons[*]}; "
+done
+if [[ $cadre_stancer -eq 1 ]]; then ok "frame-src ouvre la page de paiement de Stancer, en cadre (écart du 03/12/2026)"; fi
 for service in calendly stripe stancer make.com sibforms googletagmanager mixpanel doubleclick fonts.net; do
-  if [[ "$csp" == *"$service"* ]]; then ko "la politique ouvre $service"; fi
+  if [[ "$reste" == *"$service"* ]]; then ko "la politique ouvre $service"; fi
 done
 avec "$origine/" >/dev/null
 if grep -q '<meta name="robots" content="noindex, nofollow">' "$travail/corps"; then ok "la balise robots est dans la page"; else ko "la balise robots manque"; fi
