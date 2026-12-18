@@ -57,8 +57,31 @@
     try { place = JSON.parse(sessionStorage.getItem(CLE_PLACE) || 'null'); } catch (e) { place = null; }
     if (place && !(new Date(place.jusqua).getTime() > Date.now())) place = null;
     var textes = formulaire.querySelectorAll('[data-place-garde]');
+    // Un stage complet (18/12/2026) : l'écran ne mène plus à un questionnaire qu'aucune
+    // place n'attend. Son bouton cède la place à l'agenda ; une autre date le rend.
+    function suiteDeLEcran(el, complet) {
+      var ecran = el.closest('.res-ecran');
+      if (!ecran) return;
+      var nav = ecran.querySelector('.res-nav:not([data-complet])');
+      var agenda = ecran.querySelector('.res-nav[data-complet]');
+      if (complet && !agenda) {
+        agenda = document.createElement('div');
+        agenda.className = 'res-nav';
+        agenda.setAttribute('data-complet', '');
+        var lien = document.createElement('a');
+        lien.className = 'button is-primary';
+        lien.href = '{{ site.baseurl }}/evenements.html';
+        lien.textContent = 'Voir l\u2019agenda';
+        agenda.appendChild(lien);
+        if (nav) nav.parentNode.insertBefore(agenda, nav.nextSibling); else ecran.appendChild(agenda);
+      }
+      // Le style aussi : .res-nav se déclare en flex, ce qui l’emporte sur [hidden].
+      if (agenda) { agenda.hidden = !complet; agenda.style.display = complet ? "" : "none"; }
+      if (nav) { nav.hidden = !!complet; nav.style.display = complet ? "none" : ""; }
+    }
     function montrer() {
       Array.prototype.forEach.call(textes, function (el, i) {
+        suiteDeLEcran(el, false);
         el.classList.remove('is-danger');
         window.LuminoseBlocage.afficher(el, place ? place.jusqua : '', 'Cette place', i === 0 ? function () {
           formulaire.dispatchEvent(new CustomEvent('res:mesure', { detail: { nom: 'Blocage expiré', proprietes: { quoi: 'place' } } }));
@@ -70,6 +93,7 @@
         el.textContent = 'Ce stage est complet\u00a0: il n\'y reste plus de place.';
         el.classList.add('is-danger');
         el.hidden = false;
+        suiteDeLEcran(el, true);
       });
     }
     function garderLaPlace(evenement) {
