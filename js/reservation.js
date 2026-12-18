@@ -83,11 +83,13 @@
   }
   // Par virement, l'adresse de facturation (Florent, 18/12/2026) : Qonto ne facture pas
   // sans elle. Trois champs, et le pays pour une séance à distance (sans espèces, c'est
-  // qu'elle l'est) ; ils ne se montrent, et ne s'exigent, qu'avec le virement.
-  var PAYS = [['FR', 'France'], ['BE', 'Belgique'], ['CH', 'Suisse'], ['LU', 'Luxembourg'], ['MC', 'Monaco'], ['CA', 'Canada']];
-  function champAdresse(id, libelle, nom, auto, erreur) {
+  // qu'elle l'est) ; ils ne se montrent, et ne s'exigent, qu'avec le virement. La même
+  // disposition que l'adresse de la page de paiement (payer-seance.html) : code postal court
+  // et ville sur une ligne, mêmes limites, mêmes pays.
+  var PAYS = [['FR', 'France'], ['BE', 'Belgique'], ['CH', 'Suisse'], ['LU', 'Luxembourg'], ['MC', 'Monaco'], ['ES', 'Espagne']];
+  function champAdresse(id, libelle, nom, auto, erreur, max, classe) {
     var div = document.createElement('div');
-    div.className = 'res-champ';
+    div.className = 'res-champ' + (classe ? ' ' + classe : '');
     div.setAttribute('data-requis', '');
     var label = document.createElement('label');
     label.htmlFor = id;
@@ -98,6 +100,7 @@
     champ.type = 'text';
     champ.name = nom;
     champ.setAttribute('autocomplete', auto);
+    champ.maxLength = max;
     var aide = document.createElement('p');
     aide.className = 'help is-danger res-erreur';
     aide.textContent = erreur;
@@ -118,9 +121,15 @@
     intro.id = prefixe + '-titre';
     intro.textContent = 'Votre adresse, pour la facture';
     zone.appendChild(intro);
-    zone.appendChild(champAdresse(prefixe + '-adresse', 'Adresse', 'virement[adresse]', 'street-address', 'Indiquez votre adresse.'));
-    zone.appendChild(champAdresse(prefixe + '-cp', 'Code postal', 'virement[code_postal]', 'postal-code', 'Indiquez votre code postal.'));
-    zone.appendChild(champAdresse(prefixe + '-ville', 'Ville', 'virement[ville]', 'address-level2', 'Indiquez votre ville.'));
+    var panneau = document.createElement('div');
+    panneau.className = 'res-panneau';
+    zone.appendChild(panneau);
+    panneau.appendChild(champAdresse(prefixe + '-adresse', 'Adresse', 'virement[adresse]', 'street-address', 'Indiquez votre adresse.', 200));
+    var ligne = document.createElement('div');
+    ligne.className = 'res-champs-ligne-large';
+    ligne.appendChild(champAdresse(prefixe + '-cp', 'Code postal', 'virement[code_postal]', 'postal-code', 'Indiquez votre code postal.', 12, 'res-champ-court'));
+    ligne.appendChild(champAdresse(prefixe + '-ville', 'Ville', 'virement[ville]', 'address-level2', 'Indiquez votre ville.', 80));
+    panneau.appendChild(ligne);
     if (!bloc.querySelector('input[name="paiement"][value="especes"]')) {
       var champPays = document.createElement('div');
       champPays.className = 'res-champ';
@@ -128,15 +137,16 @@
       lab.htmlFor = prefixe + '-pays';
       lab.textContent = 'Pays';
       var enveloppe = document.createElement('div');
-      enveloppe.className = 'select is-fullwidth';
+      enveloppe.className = 'select';
       var choix = document.createElement('select');
+      choix.className = 'is-purple-bordered';
       choix.id = prefixe + '-pays';
       choix.name = 'virement[pays]';
       choix.setAttribute('autocomplete', 'country');
       PAYS.forEach(function (p) { var o = document.createElement('option'); o.value = p[0]; o.textContent = p[1]; choix.appendChild(o); });
       enveloppe.appendChild(choix);
       champPays.appendChild(lab); champPays.appendChild(enveloppe);
-      zone.appendChild(champPays);
+      panneau.appendChild(champPays);
     }
     bloc.appendChild(zone);
     suivreLeVirement();
