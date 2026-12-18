@@ -81,7 +81,79 @@
     var indice = form.querySelectorAll('[data-reglement-carte]');
     Array.prototype.forEach.call(indice, function (el) { el.hidden = !(carte && carte.checked); });
   }
-  form.addEventListener('change', function (e) { if (e.target && e.target.name === 'paiement') suivreLeReglement(); });
+  // Par virement, l'adresse de facturation (Florent, 18/12/2026) : Qonto ne facture pas
+  // sans elle. Trois champs, et le pays pour une séance à distance (sans espèces, c'est
+  // qu'elle l'est) ; ils ne se montrent, et ne s'exigent, qu'avec le virement.
+  var PAYS = [['FR', 'France'], ['BE', 'Belgique'], ['CH', 'Suisse'], ['LU', 'Luxembourg'], ['MC', 'Monaco'], ['CA', 'Canada']];
+  function champAdresse(id, libelle, nom, auto, erreur) {
+    var div = document.createElement('div');
+    div.className = 'res-champ';
+    div.setAttribute('data-requis', '');
+    var label = document.createElement('label');
+    label.htmlFor = id;
+    label.textContent = libelle;
+    var champ = document.createElement('input');
+    champ.className = 'input is-purple-bordered';
+    champ.id = id;
+    champ.type = 'text';
+    champ.name = nom;
+    champ.setAttribute('autocomplete', auto);
+    var aide = document.createElement('p');
+    aide.className = 'help is-danger res-erreur';
+    aide.textContent = erreur;
+    div.appendChild(label); div.appendChild(champ); div.appendChild(aide);
+    return div;
+  }
+  function ajouterAdresseVirement(bloc) {
+    if (!bloc || bloc.querySelector('[data-adresse-virement]')) return;
+    var prefixe = (form.id || 'res') + '-virement';
+    var zone = document.createElement('div');
+    zone.className = 'res-adresse-virement';
+    zone.setAttribute('data-adresse-virement', '');
+    zone.setAttribute('role', 'group');
+    zone.setAttribute('aria-labelledby', prefixe + '-titre');
+    zone.hidden = true;
+    var intro = document.createElement('p');
+    intro.className = 'res-intro';
+    intro.id = prefixe + '-titre';
+    intro.textContent = 'Votre adresse, pour la facture';
+    zone.appendChild(intro);
+    zone.appendChild(champAdresse(prefixe + '-adresse', 'Adresse', 'virement[adresse]', 'street-address', 'Indiquez votre adresse.'));
+    zone.appendChild(champAdresse(prefixe + '-cp', 'Code postal', 'virement[code_postal]', 'postal-code', 'Indiquez votre code postal.'));
+    zone.appendChild(champAdresse(prefixe + '-ville', 'Ville', 'virement[ville]', 'address-level2', 'Indiquez votre ville.'));
+    if (!bloc.querySelector('input[name="paiement"][value="especes"]')) {
+      var champPays = document.createElement('div');
+      champPays.className = 'res-champ';
+      var lab = document.createElement('label');
+      lab.htmlFor = prefixe + '-pays';
+      lab.textContent = 'Pays';
+      var enveloppe = document.createElement('div');
+      enveloppe.className = 'select is-fullwidth';
+      var choix = document.createElement('select');
+      choix.id = prefixe + '-pays';
+      choix.name = 'virement[pays]';
+      choix.setAttribute('autocomplete', 'country');
+      PAYS.forEach(function (p) { var o = document.createElement('option'); o.value = p[0]; o.textContent = p[1]; choix.appendChild(o); });
+      enveloppe.appendChild(choix);
+      champPays.appendChild(lab); champPays.appendChild(enveloppe);
+      zone.appendChild(champPays);
+    }
+    bloc.appendChild(zone);
+    suivreLeVirement();
+  }
+  function suivreLeVirement() {
+    var virement = form.querySelector('input[name="paiement"][value="virement"]:checked');
+    tous('[data-adresse-virement]').forEach(function (zone) { zone.hidden = !virement; });
+  }
+  // L'adresse qui part avec la réservation, par virement seulement.
+  function adresseDuVirement() {
+    var virement = form.querySelector('input[name="paiement"][value="virement"]:checked');
+    if (!virement) return null;
+    var lire = function (nom) { return form.elements[nom] ? String(form.elements[nom].value || '').trim() : ''; };
+    return { adresse: lire('virement[adresse]'), code_postal: lire('virement[code_postal]'), ville: lire('virement[ville]'), pays: lire('virement[pays]') || 'FR' };
+  }
+  form.addEventListener('change', function (e) { if (e.target && e.target.name === 'paiement') { suivreLeReglement(); suivreLeVirement(); } });
+  ajouterAdresseVirement(form.querySelector('[data-reglement]'));
   document.addEventListener('DOMContentLoaded', suivreLeReglement);
   if (!rendezVous) {
     try {
@@ -248,6 +320,7 @@
       bloc.appendChild(question);
       bloc.appendChild(groupe);
       placeReglement.parentNode.replaceChild(bloc, placeReglement);
+      ajouterAdresseVirement(bloc);
     } else if (placeReglement) {
       placeReglement.parentNode.removeChild(placeReglement);
     }
@@ -1192,6 +1265,8 @@
     // Le règlement choisi d'une séance payante : carte, virement, espèces (16/12/2026).
     var reglement = form.querySelector('input[name="paiement"]:checked');
     if (reglement) envoi.paiement = reglement.value;
+    var adresseVirement = adresseDuVirement();
+    if (adresseVirement) envoi.adresse = adresseVirement;
     // Le créneau gardé (js/reservation-rdv.js) : gestion le rend à l'envoi.
     if (/^[A-Za-z0-9_-]{16,64}$/.test(form.dataset.blocage || '')) envoi.blocage = form.dataset.blocage;
     return envoi;
@@ -1212,10 +1287,13 @@
     delete envoi.conditions;
     delete envoi.liste_attente;
     delete envoi.paiement;
+    delete envoi.adresse;
     if (form.elements.conditions && form.elements.conditions.checked) envoi.conditions = { acceptees: true, version: 1 };
     if (form.elements.liste_attente) envoi.liste_attente = !!form.elements.liste_attente.checked;
     var reglement = form.querySelector('input[name="paiement"]:checked');
     if (reglement) envoi.paiement = reglement.value;
+    var adresseVirement = adresseDuVirement();
+    if (adresseVirement) envoi.adresse = adresseVirement;
     return envoi;
   }
 
