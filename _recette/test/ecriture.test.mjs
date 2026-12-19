@@ -30,9 +30,19 @@ const HEURE_COLLEE = /(^|[\s>(~«-])([5-9]|1\d|2[0-3])h(\d{2})?(?![\w-])/;
 /** Une heure écrite avec deux-points dans un gabarit Ruby ou Liquid : « 09:30 ». */
 const DEUX_POINTS = /strftime\(\s*["'][^"']*%-?[HI]:%M|\|\s*date:\s*["'][^"']*%-?[HI]:%M/;
 
+/** Dans un script, la même heure collée, ou « 09:30 », écrite en dur dans une chaîne. */
+const HEURE_EN_DUR = /['"`][^'"`]*?((?<![\w])([5-9]|1\d|2[0-3])h(\d{2})?(?![\w-])|(?<![\w:])\d{1,2}:[0-5]\d(?![\d:]))[^'"`]*['"`]/;
+
 test('une heure du jour s’écrit « 11 h 00 », jamais « 11h » ni « 11h00 »', () => {
   assert.ok(SOURCES.length > 50, 'le test lit bien le site');
   assert.deepEqual(fautes(HEURE_COLLEE, (f) => !f.endsWith('.js') && !f.endsWith('.rb')), []);
+});
+
+test('les scripts n’écrivent pas une heure en dur (« 9h30 », « 09:30 »)', () => {
+  assert.deepEqual(fautes(HEURE_EN_DUR, (f) => f.endsWith('.js') || f.endsWith('.rb')), []);
+  // Le motif attrape bien ce qu'il doit attraper.
+  for (const l of ["t = 'à 9h30'", 'x = "09:30"', "'de 20h à'"]) assert.ok(HEURE_EN_DUR.test(l), l);
+  for (const l of ["'9 h 30'", "'1h30'", "'https://x.fr:443/'"]) assert.ok(!HEURE_EN_DUR.test(l), l);
 });
 
 test('les gabarits n’écrivent pas une heure « 09:30 »', () => {
