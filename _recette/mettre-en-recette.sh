@@ -4,12 +4,16 @@
 #   _recette/mettre-en-recette.sh <branche>           construit, montre, déploie, contrôle
 #   _recette/mettre-en-recette.sh <branche> --essai   construit et montre tout, ne déploie rien
 #
-# Florent seul le lance, depuis la VM, dans une copie de master à jour et
-# propre : c'est master qui porte la recette (le Worker, sa configuration, ce
-# script), et n'importe quelle branche poussée peut y aller.
+# Claude ou Florent le lance, depuis la VM, dans le dossier du site, quelle que soit sa
+# branche (Florent, 19/12/2026 : un seul dossier, la recette en autonomie). C'est master
+# qui porte la recette (le Worker, sa configuration, ces scripts) : le script commence par
+# extraire `_recette/` de origin/master dans ~/.cache/luminose-recette/outil, et c'est
+# cette extraction qui travaille. N'importe quelle branche poussée peut y aller.
 #
-# 1. refuse si la copie n'est pas sur master, à jour d'origin et sans
-#    modification suivie ;
+#   RECETTE_SANS_CLAVIER=1   ni « oui » à taper, ni mot de passe au clavier : il se lit
+#                            dans ~/.recette-mdp (ou RECETTE_MDP_FICHIER), jamais en ligne.
+#
+# 1. extrait l'outil de origin/master (RECETTE_OUTIL : une autre révision, pour l'essayer) ;
 # 2. construit la branche telle qu'elle est sur origin, comme la production la
 #    construit, avec _config.recette.yml en second (construire.sh) ; ne garde
 #    que les fichiers ordinaires ;
@@ -24,7 +28,7 @@
 set -euo pipefail
 
 ici=$(cd "$(dirname "$0")" && pwd)
-depot=$(git -C "$ici" rev-parse --show-toplevel)
+depot=${RECETTE_DEPOT:-$(git -C "$ici" rev-parse --show-toplevel)}
 NOM=luminose-site-recette
 DOMAINE=recette.luminose.fr
 LIMITE_FICHIERS=20000          # le plan gratuit des Workers
@@ -39,12 +43,36 @@ if [[ -z "$branche" || "$branche" == --* ]]; then
 fi
 arreter() { echo "mettre-en-recette : $*" >&2; exit 1; }
 
-# ─── 1. Une copie de master, à jour et propre ───────────────────────────────
+# ─── 1. L'outil de la recette, tel que master le porte ──────────────────────
+# Le dossier du site peut être sur n'importe quelle branche, avec le travail en cours
+# d'une autre session : on ne s'en sert que comme dépôt git. L'outil (_recette/, la
+# configuration de recette, robots.txt) vient de origin/master, extrait à part.
 cd "$depot"
-[[ "$(git symbolic-ref --short -q HEAD)" == master ]] || arreter "la copie doit être sur master (git switch master)."
-[[ -z "$(git status --porcelain --untracked-files=no)" ]] || arreter "la copie a des modifications suivies ; les committer ou les mettre de côté."
+outil_rev=${RECETTE_OUTIL:-origin/master}
 git fetch -q origin master "$branche" || arreter "la branche « $branche » est introuvable sur origin."
-[[ "$(git rev-parse HEAD)" == "$(git rev-parse origin/master)" ]] || arreter "master n'est pas à jour d'origin (git pull)."
+if [[ -z "${RECETTE_DEPUIS_OUTIL:-}" ]]; then
+  cache=${RECETTE_CACHE:-$HOME/.cache/luminose-recette}
+  sha=$(git rev-parse "$outil_rev")
+  extrait="$cache/outil/${sha:0:12}-$(git rev-parse --short=12 origin/master)"
+  if [[ ! -x "$extrait/_recette/mettre-en-recette.sh" ]]; then
+    rm -rf "$extrait.tmp"; mkdir -p "$extrait.tmp"
+    git archive --format=tar "$sha" _recette _config.recette.yml | tar -x -C "$extrait.tmp"
+    # robots.txt : celui de la PRODUCTION, toujours (controler.sh vérifie que la production
+    # sert celui-là), même quand RECETTE_OUTIL prend l'outil d'une autre branche.
+    git show origin/master:robots.txt >"$extrait.tmp/robots.txt"
+    mv "$extrait.tmp" "$extrait"
+  fi
+  # Les modules de wrangler se gardent d'une extraction à l'autre, rangés par package-lock.
+  empreinte=$(sha256sum "$extrait/_recette/package-lock.json" | cut -c1-12)
+  modules="$cache/modules/$empreinte"
+  if [[ ! -d "$modules/node_modules" ]]; then
+    rm -rf "$modules"; mkdir -p "$modules"
+    cp "$extrait/_recette/package.json" "$extrait/_recette/package-lock.json" "$modules/"
+    (cd "$modules" && npm ci --no-audit --no-fund >/dev/null)
+  fi
+  ln -sfn "$modules/node_modules" "$extrait/_recette/node_modules"
+  exec env RECETTE_DEPUIS_OUTIL=1 RECETTE_DEPOT="$depot" "$extrait/_recette/mettre-en-recette.sh" "$@"
+fi
 commit=$(git rev-parse "origin/$branche")
 court=${commit:0:7}
 
@@ -95,36 +123,78 @@ if [[ $essai -eq 1 ]]; then
 fi
 
 [[ -n "${CLOUDFLARE_ACCOUNT_ID:-}" ]] || arreter "CLOUDFLARE_ACCOUNT_ID n'est pas défini ($compte) : sans lui, wrangler déploierait sur le compte par défaut."
-read -rp "Déployer en recette ? Taper « oui » : " reponse </dev/tty
-[[ "$reponse" == oui ]] || arreter "rien n'a été déployé."
+sans_clavier=${RECETTE_SANS_CLAVIER:-0}
+mdp_fichier=${RECETTE_MDP_FICHIER:-$HOME/.recette-mdp}
+if [[ "$sans_clavier" == 1 ]]; then
+  [[ -s "$mdp_fichier" ]] || arreter "sans clavier, le mot de passe se lit dans $mdp_fichier, absent ou vide."
+else
+  read -rp "Déployer en recette ? Taper « oui » : " reponse </dev/tty
+  [[ "$reponse" == oui ]] || arreter "rien n'a été déployé."
+fi
 
 # ─── 4. Le déploiement ──────────────────────────────────────────────────────
 wrangler deploy --var "RECETTE_BRANCHE:$branche" --var "RECETTE_COMMIT:$court"
 
-# ─── 5. Le mot de passe ─────────────────────────────────────────────────────
-if ! wrangler secret list --format json 2>/dev/null | grep -q '"RECETTE_MOT_DE_PASSE"'; then
-  echo
-  echo "Le mot de passe n'est pas posé : la recette répond 401 partout. Le poser maintenant :"
-  wrangler secret put RECETTE_MOT_DE_PASSE
-fi
-
-# ─── 6. Le contrôle ─────────────────────────────────────────────────────────
-echo
-read -rsp "Mot de passe de la recette, pour le contrôle : " RECETTE_MOT_DE_PASSE </dev/tty
-echo
-export RECETTE_MOT_DE_PASSE
-if ! "$ici/controler.sh" </dev/null; then
+# Dès que la nouvelle version est en ligne, toute sortie avant la fin — mot de passe qui ne se
+# pose pas, contrôle ou essai qui échoue, interruption — FERME la recette : elle n'est jamais
+# ouverte sans avoir été vérifiée.
+fini=0
+fermer() {
+  [[ $fini == 1 ]] && return
+  fini=1
   unset RECETTE_MOT_DE_PASSE
   echo
-  echo "Le contrôle a échoué : la recette est FERMÉE (suppression du mot de passe)."
+  echo "La recette est FERMÉE (suppression du mot de passe) : elle n'a pas été vérifiée jusqu'au bout."
   CI=true wrangler secret delete RECETTE_MOT_DE_PASSE </dev/null || true
   if wrangler secret list --format json 2>/dev/null | grep -q '"RECETTE_MOT_DE_PASSE"'; then
     echo "ATTENTION : le mot de passe est toujours là. Le supprimer à la main :" >&2
     echo "  cd $ici && npx wrangler secret delete RECETTE_MOT_DE_PASSE" >&2
   fi
+}
+trap fermer EXIT
+
+# ─── 5. Le mot de passe ─────────────────────────────────────────────────────
+if ! wrangler secret list --format json 2>/dev/null | grep -q '"RECETTE_MOT_DE_PASSE"'; then
+  echo
+  echo "Le mot de passe n'est pas posé : la recette répond 401 partout. Le poser maintenant :"
+  if [[ "$sans_clavier" == 1 ]]; then
+    tr -d '\n' <"$mdp_fichier" | wrangler secret put RECETTE_MOT_DE_PASSE
+  else
+    wrangler secret put RECETTE_MOT_DE_PASSE
+  fi
+fi
+
+# ─── 6. Le contrôle ─────────────────────────────────────────────────────────
+echo
+if [[ "$sans_clavier" == 1 ]]; then
+  RECETTE_MOT_DE_PASSE=$(tr -d '\n' <"$mdp_fichier")
+else
+  read -rsp "Mot de passe de la recette, pour le contrôle : " RECETTE_MOT_DE_PASSE </dev/tty
+  echo
+fi
+export RECETTE_MOT_DE_PASSE
+if ! "$ici/controler.sh" </dev/null; then
+  echo
+  echo "Le contrôle a échoué."
   exit 1
 fi
+
+# ─── 6 bis. L'essai à l'écran ───────────────────────────────────────────────
+# Un vrai navigateur ouvre l'accueil et la prise de rendez-vous : la page s'affiche, sans
+# erreur (Florent, 19/12/2026). L'outil vit dans le dépôt de gestion, voisin de celui-ci.
+essai_ecran="$(dirname "$depot")/gestion.luminose.fr/tools/ecran/essai-apres-deploiement.mjs"
+if [[ -f "$essai_ecran" ]]; then
+  ok_ecran=0
+  for _ in 1 2 3; do
+    if node "$essai_ecran" site "https://$DOMAINE"; then ok_ecran=1; break; fi
+    sleep 10
+  done
+  [[ $ok_ecran == 1 ]] || arreter "l'essai à l'écran échoue : à corriger avant d'annoncer quoi que ce soit."
+else
+  echo "Essai à l'écran sauté : $essai_ecran introuvable."
+fi
 unset RECETTE_MOT_DE_PASSE
+fini=1
 
 # ─── 7. Ce qui est en recette ───────────────────────────────────────────────
 echo

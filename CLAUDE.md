@@ -50,9 +50,76 @@ Florent est psychopraticien, pas professionnel de santé. Par rigueur et conform
 - Encodage **UTF-8** partout. Vérifier qu'aucune modification n'introduit de caractères mal encodés.
 - Après toute modification : `jekyll build` (ou `bundle exec jekyll build`) doit passer sans erreur ni warning nouveau.
 
+## Les règles de Florent — à suivre sans qu'il les rappelle (19/12/2026)
+
+Elles viennent de la rétro-analyse du 19/12/2026 : ce sont les dix règles qu'il a dû répéter le
+plus souvent, plus celle de la production. Les mêmes figurent dans les règles de gestion et dans
+celles du site : elles valent pour les deux projets.
+
+1. **Un seul dossier par projet.** Gestion : `~/Sites/gestion.luminose.fr` (VM :
+   `~/Shared/Sites/gestion.luminose.fr`). Site : `~/Sites/luminose.fr` (VM :
+   `~/Shared/Sites/luminose.fr`). Ni worktree, ni clone, ni copie à côté. Un garde-fou le refuse
+   (`tools/garde-fous/` de gestion, pour les deux dépôts) : ne pas chercher à le contourner.
+2. **Ce que Claude peut faire, il le fait.** Commandes sur la VM, mise en recette, essais,
+   fusions, captures : Claude les lance lui-même. Il ne demande à Florent que ses secrets, ses
+   yeux sur une décision, et son accord pour la production. Jamais « lance cette commande ».
+3. **Fusionner, puis nettoyer, dans le même fil.** Une branche annexe est fusionnée puis
+   supprimée (locale et GitHub), et rien ne reste à côté. Florent n'a pas à le demander.
+4. **La recette en autonomie, la production jamais sans son accord écrit.** En recette, Claude
+   fusionne, déploie et vérifie seul. En production, rien sans un accord écrit de Florent dans
+   le fil, pour ce geste-là.
+5. **`master` du site, c'est la production** (GitHub Pages publie `master`). On ne fusionne et
+   on n'envoie rien sur `master`, sauf le jour de la bascule, avec l'accord écrit de Florent.
+   Garde-fou automatique, côté Claude et côté git.
+6. **Homogène partout, sans qu'il le demande.** Une correction s'applique à tous les endroits
+   où le même motif existe, dans les deux projets. Une page se règle sur ses voisines
+   (navigation, titres, champs, confirmations). Une heure s'écrit « 11 h 00 », une adresse
+   met le code postal et la ville sur une ligne : un test refuse toute autre façon.
+7. **Dire ce qui reste à faire, sans qu'on le demande.** Chaque fin de travail dit ce qui est
+   fusionné, en recette, en production, et ce qui reste.
+8. **Ne pas réorganiser un écran à sa place.** On ajoute ce qui est demandé dans l'écran tel
+   qu'il est ; une refonte se propose, elle ne se fait pas d'office.
+9. **Le paramétrage vit dans la console, sans repli.** Pas de réglage dans un fichier ET dans la
+   console. Un réglage absent se voit à l'écran (« À saisir ») là où il agit, au lieu d'un
+   fonctionnement silencieusement dégradé.
+10. **Supprimer plutôt que garder.** Une page, une redirection, un écran ou un code qui ne sert
+    plus s'enlève ; on ne le laisse pas « au cas où ».
+11. **La réservation se fait en entier sur le site.** Coordonnées, créneau, questionnaire de
+    santé et paiement dans le même parcours ; le lien envoyé par message est l'exception. Les
+    parcours filtrent les inscriptions incomplètes.
+
+**Avant « c'est fait » : regarder l'écran.** Tout écran modifié se capture (360, 390 et 1280 px,
+clair et sombre) et Claude regarde les captures avant d'annoncer quoi que ce soit. Après chaque
+mise en recette, l'essai qui suit doit passer (la page s'affiche, aucune erreur).
+
+### Comment écrire à Florent
+
+- **8 lignes au plus**, en quatre rubriques : **Fait** / **Non fait** / **Non vérifié** /
+  **Décision attendue de toi**. Une rubrique vide s'écrit « rien ».
+- On parle de **ce qu'il verra à l'écran**, en nommant le projet (gestion ou le site). Pas de
+  noms de fichiers, de commandes, de branches ni de liste de tests, sauf s'il les demande.
+- On ne raconte pas ce qu'on a essayé. Le détail va dans le journal,
+  `~/Sites/_journal/<projet>/AAAA-MM-JJ-<sujet>.md` (hors dépôt), qu'il n'ouvre que s'il le veut.
+
+### Ce que Claude lance seul, en recette
+
+Depuis le Mac, par `ssh flornet@192.168.64.4`, dans `~/Shared/Sites/luminose.fr`, quelle que
+soit la branche de ce dossier (rien n'y est touché) :
+
+```
+RECETTE_SANS_CLAVIER=1 _recette/mettre-en-recette.sh luminose-version-2027   # mise en recette
+node ../gestion.luminose.fr/tools/ecran/captures.mjs site /rendez-vous.html  # captures à regarder
+git push origin luminose-version-2027                                         # le Mac n'a pas d'accès à GitHub
+```
+
+La mise en recette construit, déploie, contrôle, puis ouvre l'accueil et la prise de
+rendez-vous dans un vrai navigateur : si cet essai échoue, elle n'est pas finie.
+
+
 ## Workflow Git
 
 - Le site est publié par **GitHub Pages** depuis la branche de production. **Ne jamais committer directement dessus.**
+- **`master`, c'est la production** : GitHub Pages la publie telle quelle. Aucune session n'y commite, n'y fusionne ni n'y envoie rien, sauf le jour de la bascule, avec l'accord écrit de Florent pour ce geste. Un garde-fou le refuse, côté Claude et côté git.
 - Chaque chantier se fait sur une branche dédiée, indiquée dans le brief. Un commit par tâche, messages clairs en français.
 - La refonte structurelle (navigation, nouvelles pages) vit sur une branche longue durée : elle n'est mergée qu'après validation visuelle complète par Florent (desktop et mobile, thèmes clair et sombre).
 - À la fin de chaque session : `bundle exec jekyll build` sans erreur, puis pousser la branche et résumer les changements — ne pas merger soi-même sauf instruction explicite.
@@ -84,10 +151,12 @@ Cloudflare (`_recette/`) qui le ferme, le rend inerte et le signale.
 4. **Reconnaissable.** La pastille « Recette » sur chaque page ; la toucher
    montre la branche, le commit, et les appels bloqués.
 
-**Qui la met en recette : Florent seul**, depuis la VM, dans une copie de
-`master` à jour et propre : `_recette/mettre-en-recette.sh <branche>`
-(`--essai` pour tout voir sans rien déployer). Une session ne lance jamais
-`wrangler deploy` ni `wrangler secret`.
+**Qui la met en recette : Claude ou Florent** (Florent, 19/12/2026), depuis la VM,
+dans le dossier du site tel qu'il est : `_recette/mettre-en-recette.sh <branche>`
+(`--essai` pour tout voir sans rien déployer ; `RECETTE_SANS_CLAVIER=1` pour que le
+mot de passe se lise dans `~/.recette-mdp`, sans clavier). L'outil de la recette est
+celui de `master`, extrait à part : le dossier peut rester sur la branche de travail.
+Une session ne lance `wrangler` que par ce script, et jamais pour la production.
 
 **Pas de « si recette » dans le site.** Le site ne sait pas qu'il est en
 recette : `_config.recette.yml`, chargé en second, ne change que des adresses,
