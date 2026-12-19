@@ -144,7 +144,9 @@ garder la place (js/blocage.js) — l'inscription part de la page du paiement. {
         {% if e.notion_page_id %}
           {% assign e_id = e.notion_page_id %}
           {% capture e_date %}{{ e.date | jourEvenement | strip }}{% endcapture %}
-          {% capture e_heure %}de {{ e.date | heure }} à {{ e.date_fin | heure }}{% endcapture %}
+          {% comment %} Un stage sur plusieurs jours dit aussi son dernier jour (19/12/2026). {% endcomment %}
+          {% assign e_j1 = e.date | date: "%Y-%m-%d" %}{% assign e_j2 = e.date_fin | date: "%Y-%m-%d" %}
+          {% if e_j1 == e_j2 or e.date_fin == nil %}{% capture e_heure %}de {{ e.date | heure }} à {{ e.date_fin | heure }}{% endcapture %}{% else %}{% capture e_heure %}à {{ e.date | heure }}, jusqu'au {{ e.date_fin | jourEvenement | strip | downcase }} à {{ e.date_fin | heure }}{% endcapture %}{% endif %}
           {% capture e_places %}{% if e.nombre_places_libres == 1 %}il reste 1 place{% elsif e.nombre_places_libres > 1 and e.nombre_places_libres <= 3 %}il reste {{ e.nombre_places_libres }} places{% endif %}{% endcapture %}
         {% else %}
           {% assign e_id = e.id %}
