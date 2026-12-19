@@ -74,7 +74,7 @@ module FrenchDates
     end
 
     def datePublication(date)
-        'Le ' + dateFrancaise(date) + ' à ' + time(date).strftime("%H:%M")
+        'Le ' + dateFrancaise(date) + ' à ' + heureTexte(date)
     end
     
     def datePublicationArticle(date)
