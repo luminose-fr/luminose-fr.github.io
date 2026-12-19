@@ -54,10 +54,13 @@ git fetch -q origin master "$branche" || arreter "la branche « $branche » est 
 if [[ -z "${RECETTE_DEPUIS_OUTIL:-}" ]]; then
   cache=${RECETTE_CACHE:-$HOME/.cache/luminose-recette}
   sha=$(git rev-parse "$outil_rev")
-  extrait="$cache/outil/${sha:0:12}"
+  extrait="$cache/outil/${sha:0:12}-$(git rev-parse --short=12 origin/master)"
   if [[ ! -x "$extrait/_recette/mettre-en-recette.sh" ]]; then
     rm -rf "$extrait.tmp"; mkdir -p "$extrait.tmp"
-    git archive --format=tar "$sha" _recette _config.recette.yml robots.txt | tar -x -C "$extrait.tmp"
+    git archive --format=tar "$sha" _recette _config.recette.yml | tar -x -C "$extrait.tmp"
+    # robots.txt : celui de la PRODUCTION, toujours (controler.sh vérifie que la production
+    # sert celui-là), même quand RECETTE_OUTIL prend l'outil d'une autre branche.
+    git show origin/master:robots.txt >"$extrait.tmp/robots.txt"
     mv "$extrait.tmp" "$extrait"
   fi
   # Les modules de wrangler se gardent d'une extraction à l'autre, rangés par package-lock.
