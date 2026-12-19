@@ -216,8 +216,9 @@ balises: false
     var prix = { {% for e in stages_site %}{% assign p = e.html_prix | strip_html | strip %}{% if p != "" %}{{ e.notion_page_id | jsonify }}: {{ p | jsonify }}{% unless forloop.last %}, {% endunless %}{% endif %}{% endfor %} };
     var conditions = { {% for e in stages_site %}{% assign c = e.html_conditions | strip %}{% if c != "" %}{{ e.notion_page_id | jsonify }}: {{ c | jsonify }}{% unless forloop.last %}, {% endunless %}{% endif %}{% endfor %} };
     {% comment %} Le récapitulatif (19/12/2026) : le nom, la date et les heures, la ville
-    (l'adresse de Gestion est du HTML libre, avec ses images : elle reste sur la page du stage). {% endcomment %}
-    var stages = { {% for e in stages_site %}{% capture q %}{{ e.date | jourEvenement | strip }}, de {{ e.date | heure }} à {{ e.date_fin | heure }}{% endcapture %}{{ e.notion_page_id | jsonify }}: { "nom": {{ e.title | jsonify }}, "quand": {{ q | jsonify }}, "lieu": {{ e.ville | default: "" | jsonify }} }{% unless forloop.last %}, {% endunless %}{% endfor %} };
+    (l'adresse de Gestion est du HTML libre, avec ses images : elle reste sur la page du stage).
+    Un stage sur plusieurs jours dit son premier et son dernier jour. {% endcomment %}
+    var stages = { {% for e in stages_site %}{% assign j1 = e.date | date: "%Y-%m-%d" %}{% assign j2 = e.date_fin | date: "%Y-%m-%d" %}{% if j1 == j2 or e.date_fin == nil %}{% capture q %}{{ e.date | jourEvenement | strip }}, de {{ e.date | heure }} à {{ e.date_fin | heure }}{% endcapture %}{% else %}{% capture q %}Du {{ e.date | jourEvenement | strip | downcase }} à {{ e.date | heure }} au {{ e.date_fin | jourEvenement | strip | downcase }} à {{ e.date_fin | heure }}{% endcapture %}{% endif %}{{ e.notion_page_id | jsonify }}: { "nom": {{ e.title | jsonify }}, "quand": {{ q | jsonify }}, "lieu": {{ e.ville | default: "" | jsonify }} }{% unless forloop.last %}, {% endunless %}{% endfor %} };
     var garde = null;
     try { garde = JSON.parse(sessionStorage.getItem('luminose_inscription') || 'null'); } catch (e) { garde = null; }
     var a = function (table) { return garde && garde.evenement && Object.prototype.hasOwnProperty.call(table, garde.evenement) ? table[garde.evenement] : null; };
