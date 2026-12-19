@@ -30,7 +30,7 @@ revision=$1
 sortie=$2
 recette=${3:-}
 ici=$(cd "$(dirname "$0")" && pwd)
-depot=$(git -C "$ici" rev-parse --show-toplevel)
+depot=${RECETTE_DEPOT:-$(git -C "$ici" rev-parse --show-toplevel)}
 
 if [[ -n "${RECETTE_ENV:-}" ]]; then
   # shellcheck disable=SC1090
