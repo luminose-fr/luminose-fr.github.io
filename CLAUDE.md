@@ -125,14 +125,12 @@ Depuis le Mac, par `ssh flornet@192.168.64.4`, dans `~/Shared/Sites/luminose.fr`
 soit la branche de ce dossier (rien n'y est touché) :
 
 ```
-RECETTE_SANS_CLAVIER=1 RECETTE_OUTIL=origin/luminose-version-2027 \
-  _recette/mettre-en-recette.sh luminose-version-2027                          # mise en recette
+RECETTE_SANS_CLAVIER=1 _recette/mettre-en-recette.sh luminose-version-2027   # mise en recette
 node ../gestion.luminose.fr/tools/ecran/captures.mjs site /rendez-vous.html  # captures à regarder
 git push origin luminose-version-2027                                         # le Mac n'a pas d'accès à GitHub
 ```
 
-`RECETTE_OUTIL` prend l'outil de cette branche tant que `master` ne porte pas la version sans
-clavier (elle attend l'accord de Florent) ; ensuite, on l'enlève. La mise en recette construit, déploie, contrôle, puis ouvre l'accueil et la prise de
+La mise en recette construit, déploie, contrôle, puis ouvre l'accueil et la prise de
 rendez-vous dans un vrai navigateur : si cet essai échoue, elle n'est pas finie.
 
 
