@@ -107,6 +107,15 @@ body:has(.res-parcours-traits) { overflow-x: clip; }
     font-size: 0.875rem;
     line-height: 1.25;
     color: var(--res-accent);
+
+    // Sur téléphone, quatre étapes tiennent à peine (19/12/2026) : « Questionnaire »
+    // débordait sur « Paiement ». Un corps plus petit, et un mot trop long se coupe à la
+    // ligne, avec un trait d'union, plutôt que de chevaucher l'étape voisine.
+    @media screen and (max-width: 768px) {
+      font-size: 0.75rem;
+      overflow-wrap: break-word;
+      hyphens: auto;
+    }
   }
 
   .est-en-cours { color: var(--res-titre); }

@@ -139,7 +139,7 @@
   </section>
 
   {% comment %} ——— Les coordonnées ——— {% endcomment %}
-  <section class="res-ecran" data-ecran="identite" data-nom-retour="Vos coordonnées">
+  <section class="res-ecran" data-ecran="identite" data-nom-retour="{% if pour_qui == "enfant" %}L'enfant et son parent{% else %}Vos coordonnées{% endif %}">
     {% include reservation/retour.html %}
     <h1 tabindex="-1">{% if pour_qui == "enfant" %}L'enfant et son parent{% else %}Vos coordonnées{% endif %}</h1>
     {% if pour_qui == "enfant" %}
@@ -243,7 +243,7 @@
 
   {% if type == "rencontre" %}
   {% comment %} ——— Les trois questions de la rencontre, mot pour mot celles d'aujourd'hui ——— {% endcomment %}
-  <section class="res-ecran" data-ecran="questions" data-nom-retour="Vos réponses">
+  <section class="res-ecran" data-ecran="questions" data-nom-retour="Avant notre échange">
     {% include reservation/retour.html %}
     <h1 tabindex="-1">Avant notre échange</h1>
     <div class="res-panneau">

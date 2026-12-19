@@ -74,6 +74,9 @@ export const SANS_USAGE = [
   // Le parcours de réservation : un bandeau de contexte prévu par les maquettes, qu'aucun
   // écran n'emploie plus.
   'res-contexte',
+  // L'adresse du questionnaire de santé sur une ligne étroite : elle a pris la disposition
+  // de la page de paiement, res-champs-ligne-large (19/12/2026).
+  'res-champs-ligne',
   // Habillage « astres » (30/11/2026). Les pictogrammes des piliers de l'accueil et du
   // bandeau des témoignages ne sont plus affichés : leurs classes de la police du site
   // restent, sans page qui les emploie.

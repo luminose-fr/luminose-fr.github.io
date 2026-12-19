@@ -39,10 +39,20 @@ balises: false
           rien n'est encore parti. js/paiement.js lui donne son adresse, quand l'étape 1 l'a
           laissée dans l'onglet ; ouverte par le lien d'un e-mail, la page n'a pas de retour. {% endcomment %}
           {% include reservation/retour.html page="oui" %}
-          <h1>Paiement</h1>
+          <h1 tabindex="-1">Vérifiez et confirmez</h1>
           {% comment %} La place gardée depuis l'étape 1 (js/blocage.js, 15/12/2026). {% endcomment %}
           <p class="help res-garde" data-place-garde aria-live="polite" hidden></p>
-          <div class="res-panneau" data-conditions-stage>
+          {% comment %} Le récapitulatif, comme celui des séances (19/12/2026) : le stage, sa date,
+          son lieu et son prix, lus plus bas dans les stages du site. {% endcomment %}
+          <div class="res-panneau" data-recap-stage hidden>
+            <dl class="res-recap">
+              <div><dt>Stage</dt><dd data-recap="nom"></dd></div>
+              <div><dt>Date</dt><dd data-recap="quand"></dd></div>
+              <div data-recap-ligne="lieu"><dt>Lieu</dt><dd data-recap="lieu"></dd></div>
+              <div data-recap-ligne="prix"><dt>Tarif</dt><dd data-recap="prix"></dd></div>
+            </dl>
+          </div>
+          <div class="res-panneau" data-conditions-stage data-si-payant>
             <p><strong>Modalités de paiement</strong></p>
             <ul>
               <li>Prix du stage : <span class="is-styled-tag is-white" data-prix-stage>160€ TTC</span></li>
@@ -58,15 +68,32 @@ balises: false
               <li>Report possible sur une autre date si je trouve une personne pour vous remplacer.</li>
             </ul>
           </div>
-          <div class="res-panneau">
+          <div class="res-panneau" data-si-payant>
             <input type="text" name="site_web" value="" class="is-hidden" tabindex="-1" autocomplete="off" aria-hidden="true">
-            <div class="res-declaration" data-requis>
+            {% comment %} Le règlement, présenté comme celui des séances (reservation/reglement.html) :
+            un choix, puis un seul bouton. Pas d'espèces pour un stage. Le virement ne demande pas
+            d'adresse ici : gestion ne la reçoit pas pour une inscription. {% endcomment %}
+            <div class="res-reglement" data-si-payant>
+              <p class="res-intro" id="insc-reglement-titre">Comment souhaitez-vous régler&nbsp;?</p>
+              <div class="res-choix" data-requis role="radiogroup" aria-labelledby="insc-reglement-titre">
+                <div class="res-choix-option">
+                  <input class="is-checkradio" id="insc-reglement-carte" type="radio" name="paiement" value="carte">
+                  <label for="insc-reglement-carte">Par carte, maintenant<span class="res-choix-detail">Le paiement sécurisé s'ouvre juste après la confirmation.</span></label>
+                </div>
+                <div class="res-choix-option">
+                  <input class="is-checkradio" id="insc-reglement-virement" type="radio" name="paiement" value="virement">
+                  <label for="insc-reglement-virement">Par virement<span class="res-choix-detail">Votre place est gardée dès maintenant&nbsp;: les coordonnées bancaires vous arrivent par e-mail, avec un lien pour payer par carte si vous changez d'avis.</span></label>
+                </div>
+                <p class="help is-danger res-erreur">Choisissez comment régler.</p>
+              </div>
+            </div>
+            <div class="res-declaration" data-requis data-si-payant>
               <input class="is-checkradio" id="insc-conditions" type="checkbox" name="conditions" required>
               <label for="insc-conditions">J'ai lu et j'accepte les modalités de paiement et d'annulation.</label>
               <p class="help is-danger res-erreur">Cochez cette case pour continuer.</p>
             </div>
           </div>
-          <div class="res-panneau res-code-promo" data-code-promo>
+          <div class="res-panneau res-code-promo" data-code-promo data-si-payant>
             <label for="insc-code">Code promo</label>
             <div class="res-code-promo-ligne">
               <input class="input is-purple-bordered" id="insc-code" type="text" name="code_promo" maxlength="40"
@@ -77,26 +104,9 @@ balises: false
             <p class="help res-code-ok" data-code-ok hidden role="status"></p>
           </div>
           <div class="res-actions">
-            <button type="submit" class="button is-primary is-medium" data-continuer>Continuer vers le paiement par carte</button>
+            <button type="submit" class="button is-primary is-medium" data-continuer>Confirmer l'inscription</button>
           </div>
-          <details class="res-deplie">
-            <summary>Payer par virement</summary>
-            <p>Voici le RIB pour effectuer votre virement.</p>
-            <p>Merci de préciser votre <strong>nom, prénom et la date du stage</strong> dans le champ "objet" du virement.</p>
-            <blockquote>
-              <p>IBAN : FR76 1695 8000 0197 1534 2917 716</p>
-              <p>BIC/SWIFT : QNTOFRP1XXX</p>
-            </blockquote>
-            <p><small>Si nécessaire :</small></p>
-            <ul>
-              <li><small>Adresse du titulaire : We Love Users, 2 Av de Verdun, Moulin de Barrelles, 31290, Villefranche-de-Lauragais</small></li>
-              <li><small>Domiciliation : Qonto (Olinda SAS), 18 rue de Navarin, 75009 Paris, France</small></li>
-            </ul>
-            <p>Votre place est gardée dès maintenant&nbsp;; vous recevez ces coordonnées par e-mail, avec un lien pour payer par carte si vous changez d'avis.</p>
-            <div class="res-actions">
-              <button type="button" class="button is-primary is-outlined" data-virement>Je paierai par virement</button>
-            </div>
-          </details>
+          <p class="help" data-reglement-carte hidden>Après la confirmation, la page de paiement s'ouvre. Si le paiement n'aboutit pas, votre place reste gardée&nbsp;: le lien de paiement vous arrive aussi par e-mail.</p>
         </div>
       </form>
 
@@ -205,13 +215,34 @@ balises: false
   (function () {
     var prix = { {% for e in stages_site %}{% assign p = e.html_prix | strip_html | strip %}{% if p != "" %}{{ e.notion_page_id | jsonify }}: {{ p | jsonify }}{% unless forloop.last %}, {% endunless %}{% endif %}{% endfor %} };
     var conditions = { {% for e in stages_site %}{% assign c = e.html_conditions | strip %}{% if c != "" %}{{ e.notion_page_id | jsonify }}: {{ c | jsonify }}{% unless forloop.last %}, {% endunless %}{% endif %}{% endfor %} };
+    {% comment %} Le récapitulatif (19/12/2026) : le nom, la date et les heures, la ville
+    (l'adresse de Gestion est du HTML libre, avec ses images : elle reste sur la page du stage). {% endcomment %}
+    var stages = { {% for e in stages_site %}{% capture q %}{{ e.date | jourEvenement | strip }}, de {{ e.date | heure }} à {{ e.date_fin | heure }}{% endcapture %}{{ e.notion_page_id | jsonify }}: { "nom": {{ e.title | jsonify }}, "quand": {{ q | jsonify }}, "lieu": {{ e.ville | default: "" | jsonify }} }{% unless forloop.last %}, {% endunless %}{% endfor %} };
     var garde = null;
     try { garde = JSON.parse(sessionStorage.getItem('luminose_inscription') || 'null'); } catch (e) { garde = null; }
     var a = function (table) { return garde && garde.evenement && Object.prototype.hasOwnProperty.call(table, garde.evenement) ? table[garde.evenement] : null; };
     var panneau = document.querySelector('[data-conditions-stage]');
     if (panneau && a(conditions)) panneau.innerHTML = a(conditions);
-    var zone = document.querySelector('[data-prix-stage]');
     var texte = a(prix);
+    var propre = texte ? String(texte).replace(/\s+/g, ' ').trim() : '';
+    // Un stage offert (19/12/2026) : son prix ne porte aucun chiffre autre que zéro, et dit
+    // « offert » ou « gratuit ». Rien à payer : ni modalités, ni règlement, ni code promo.
+    // Gestion, qui connaît le vrai montant, confirme de toute façon un stage à 0 € sans paiement.
+    var offert = !!propre && !/[1-9]/.test(propre) && /offert|gratuit|\b0\s*€/i.test(propre);
+    if (offert) document.querySelector('[data-paiement]').setAttribute('data-offert', '');
+    var recap = a(stages);
+    var zoneRecap = document.querySelector('[data-recap-stage]');
+    if (recap && zoneRecap) {
+      ['nom', 'quand', 'lieu'].forEach(function (cle) {
+        var dd = zoneRecap.querySelector('[data-recap="' + cle + '"]');
+        if (dd) dd.textContent = recap[cle] || '';
+      });
+      if (!recap.lieu) zoneRecap.querySelector('[data-recap-ligne="lieu"]').hidden = true;
+      var ddPrix = zoneRecap.querySelector('[data-recap="prix"]');
+      if (propre) ddPrix.textContent = propre; else zoneRecap.querySelector('[data-recap-ligne="prix"]').hidden = true;
+      zoneRecap.hidden = false;
+    }
+    var zone = document.querySelector('[data-prix-stage]');
     if (!zone || !texte) return;
     zone.textContent = /\d/.test(texte) && !/TTC/.test(texte) ? texte + ' TTC' : texte;
   })();

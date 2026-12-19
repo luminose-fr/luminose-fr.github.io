@@ -78,6 +78,8 @@
       // Le style aussi : .res-nav se déclare en flex, ce qui l’emporte sur [hidden].
       if (agenda) { agenda.hidden = !complet; agenda.style.display = complet ? "" : "none"; }
       if (nav) { nav.hidden = !!complet; nav.style.display = complet ? "none" : ""; }
+      // L'introduction (« L'inscription commence par… ») ne vaut plus pour un stage complet (19/12/2026).
+      Array.prototype.forEach.call(ecran.querySelectorAll('[data-deroule]'), function (p) { p.hidden = !!complet; });
     }
     function montrer() {
       Array.prototype.forEach.call(textes, function (el, i) {

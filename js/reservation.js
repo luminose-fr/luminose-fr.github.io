@@ -155,6 +155,17 @@
   function suivreLeVirement() {
     var virement = form.querySelector('input[name="paiement"][value="virement"]:checked');
     tous('[data-adresse-virement]').forEach(function (zone) { zone.hidden = !virement; });
+    if (virement) reprendreLAdresse();
+  }
+  // L'adresse déjà donnée dans le questionnaire de santé (une séance de breathwork, 19/12/2026) :
+  // reprise dans celle du virement, qui reste modifiable. Seuls les champs vides sont remplis.
+  function reprendreLAdresse() {
+    [['adresse', 'adresse'], ['code_postal', 'code_postal'], ['ville', 'ville']].forEach(function (c) {
+      var source = form.elements['coordonnees_participant[' + c[0] + ']'];
+      var cible = form.elements['virement[' + c[1] + ']'];
+      if (!source || !cible || source.disabled || cible.value.trim()) return;
+      cible.value = String(source.value || '').trim().slice(0, cible.maxLength > 0 ? cible.maxLength : 200);
+    });
   }
   // L'adresse qui part avec la réservation, par virement seulement.
   function adresseDuVirement() {
@@ -796,14 +807,29 @@
     return longueur;
   }
 
+  // Un stage avec questionnaire de santé (19/12/2026) : la barre a deux étapes sur cette
+  // page, « Inscription » (le stage, les coordonnées) puis « Questionnaire » (la santé).
+  var ECRANS_INSCRIPTION = ['journee', 'accueil', 'identite'];
+  function mesurerUnStage(position, longueur) {
+    var ol = document.querySelector('.res-parcours');
+    var etapes = ol && ol.dataset.libelles ? ol.dataset.libelles.split('|') : [];
+    if (contexte !== 'groupe' || !window.Parcours || etapes.indexOf('Questionnaire') < 0) return false;
+    var premiers = actifs().filter(function (e) { return ECRANS_INSCRIPTION.indexOf(e.dataset.ecran) >= 0; }).length;
+    var auDebut = ECRANS_INSCRIPTION.indexOf(courant.dataset.ecran) >= 0;
+    var part = auDebut ? (position + 1) / (premiers + 1) : (position - premiers + 1) / (longueur - premiers + 1);
+    window.Parcours.rendre(etapes, etapes.indexOf(auDebut ? 'Inscription' : 'Questionnaire'), Math.round(part * 100) + '%');
+    return true;
+  }
+
   function mesurer() {
     if (!courant) return;
     var position = actifs().indexOf(courant);
     var longueur = longueurPrevue();
+    if (annonce) annonce.textContent = 'Écran ' + (position + 1) + ' sur ' + longueur;
+    if (mesurerUnStage(position, longueur)) return;
     // Relu à chaque fois : js/parcours.js peut réécrire l'étapier (le règlement choisi).
     var avancement = document.querySelector('[data-avancement]');
     if (avancement) avancement.style.width = Math.round(((position + 1) / (longueur + 1)) * 100) + '%';
-    if (annonce) annonce.textContent = 'Écran ' + (position + 1) + ' sur ' + longueur;
   }
 
   // ——— Passer d'un écran à l'autre : il glisse dans le sens de la marche ———
