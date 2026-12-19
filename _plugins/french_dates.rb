@@ -39,7 +39,7 @@ module FrenchDates
         day         = date.strftime("%e") # leading zero is replaced by a space
         month       = date.strftime("%m")
         year        = date.strftime("%Y")
-        day + "\u00a0" + capitalize(MONTHS[month]) + ' ' + year
+        day + "\u00a0" + MONTHS[month] + ' ' + year
     end
 
     def jourEvenement(date)
@@ -48,7 +48,7 @@ module FrenchDates
         day         = date.strftime("%e") # leading zero is replaced by a space
         month       = date.strftime("%m")
         year        = date.strftime("%Y")
-        capitalize(DAYS[day_number]) + ' ' + day + "\u00a0" + capitalize(MONTHS[month]) + ' ' + year
+        capitalize(DAYS[day_number]) + ' ' + day + "\u00a0" + MONTHS[month] + ' ' + year
     end
 
     MOIS_ABREGES = {"01" => "janv.", "02" => "févr.", "03" => "mars",
@@ -61,17 +61,16 @@ module FrenchDates
         MOIS_ABREGES[time(date).strftime("%m")]
     end
 
-    # L'heure en texte : « 9 h 30 », « 10 h », avec des espaces insécables (17/12/2026).
-    # Les dates aussi : le jour et le mois ne se séparent pas.
+    # L'heure en texte : « 9 h 30 », « 10 h 00 », avec des espaces insécables (17/12/2026).
+    # Une heure pleine garde ses minutes, sur le site comme dans Gestion (Florent, 17/12/2026 :
+    # « 11 h 00 », jamais « 11 h »). Les dates aussi : le jour et le mois ne se séparent pas.
     def heureTexte(date)
-        date = time(date)
-        minutes = date.strftime("%M")
-        date.strftime("%-H") + "\u00a0h" + (minutes == '00' ? '' : "\u00a0" + minutes)
+        time(date).strftime("%-H\u00a0h\u00a0%M")
     end
 
+    # L'ancien nom, gardé pour les gabarits des stages : même texte, plus de « 10:00 ».
     def heure(date)
-        #date = date.to_s.split('+')[0]
-        time(date).strftime("%H:%M")
+        heureTexte(date)
     end
 
     def datePublication(date)
