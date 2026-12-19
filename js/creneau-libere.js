@@ -101,13 +101,19 @@
     return Array.prototype.map.call(crypto.getRandomValues(new Uint8Array(32)), function (o) { return alphabet[o % 64]; }).join('');
   }
 
+  // Le jeton quitte l'adresse, mais l'état de l'historique le garde pour cet onglet : un
+  // rechargement redit la même chose au lieu d'annoncer un lien non valable (Florent,
+  // 19/12/2026). Il ne part ni dans l'adresse, ni dans la mesure.
+  var FORME = /^[A-Za-z0-9._-]{1,512}$/;
   var lu = /^#creneau=([A-Za-z0-9._-]{1,512})$/.exec(location.hash);
-  if (location.hash) history.replaceState(null, '', location.pathname);
+  var garde = history.state && typeof history.state.creneau === 'string' && FORME.test(history.state.creneau) ? history.state.creneau : null;
+  if (lu) garde = lu[1];
+  if (location.hash || garde) history.replaceState(garde ? { creneau: garde } : null, '', location.pathname);
   // Un autre lien ouvert dans le même onglet ne recharge pas la page : on la recharge.
   window.addEventListener('hashchange', function () { if (/^#creneau=/.test(location.hash)) location.reload(); });
   mesurer('Créneau libéré — page ouverte');
-  if (!lu) { montrer('invalide'); return; }
-  var jeton = lu[1];
+  if (!garde) { montrer('invalide'); return; }
+  var jeton = garde;
   var actuel = null;
 
   // Ce que dit la réponse, quel que soit l'appel : la lecture ou la confirmation.

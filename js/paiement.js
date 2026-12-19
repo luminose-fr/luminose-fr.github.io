@@ -223,8 +223,13 @@
     var lu = /^#paiement=([A-Za-z0-9._-]{1,512})$/.exec(location.hash);
     var retour = new URLSearchParams(location.search).get('retour') === 'stancer';
     var ancien = ancienLien();
-    if (location.hash || retour) history.replaceState(null, '', location.pathname);
-    var jeton = lu ? lu[1] : null;
+    // Le jeton gardé dans l'état de l'historique, pour cet onglet : un rechargement retrouve
+    // le paiement au lieu de dire qu'il n'y a pas de lien (19/12/2026). Jamais au retour de
+    // Stancer, qui a son propre chemin.
+    var garde = !retour && history.state && typeof history.state.paiement === 'string'
+      && /^[A-Za-z0-9._-]{1,512}$/.test(history.state.paiement) ? history.state.paiement : null;
+    var jeton = lu ? lu[1] : garde;
+    if (location.hash || retour || jeton) history.replaceState(jeton && !retour ? { paiement: jeton } : null, '', location.pathname);
     // Venu tout droit de la réservation, par carte (js/reservation.js, 16/12/2026) : la page
     // dit que le rendez-vous est réservé. Une date, rien de personnel ; deux heures au plus.
     var reserve = null;

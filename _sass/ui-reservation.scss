@@ -381,12 +381,16 @@ h1.icon-text {
 .res-champ-court { max-width: 10rem; }
 
 // Code postal et ville sur une ligne à partir de la tablette seulement (Florent,
-// 16/12/2026, page de paiement) ; sur téléphone, chacun garde sa ligne.
+// 16/12/2026, page de paiement) ; sur téléphone, chacun garde sa ligne. La colonne du
+// code postal tient « Indiquez votre code postal. » sur une ligne (19/12/2026) : à 10rem,
+// le message passait sur deux ou trois.
 .res-champs-ligne-large {
   @include mixins.tablet {
     display: grid;
-    grid-template-columns: 10rem 1fr;
+    grid-template-columns: 14rem 1fr;
     gap: 0 0.75rem;
+
+    > .res-champ-court { max-width: none; }
   }
 }
 

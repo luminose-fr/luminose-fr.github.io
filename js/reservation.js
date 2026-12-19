@@ -149,7 +149,12 @@
       champPays.appendChild(lab); champPays.appendChild(enveloppe);
       panneau.appendChild(champPays);
     }
-    bloc.appendChild(zone);
+    // Juste sous « Par virement » (Florent, 19/12/2026) : sous les espèces, elle laissait
+    // croire qu'elles la demandaient aussi.
+    var optionVirement = bloc.querySelector('input[name="paiement"][value="virement"]');
+    optionVirement = optionVirement && optionVirement.closest('.res-choix-option');
+    if (optionVirement) optionVirement.parentNode.insertBefore(zone, optionVirement.nextSibling);
+    else bloc.appendChild(zone);
     suivreLeVirement();
   }
   function suivreLeVirement() {
