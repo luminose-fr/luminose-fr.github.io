@@ -135,6 +135,24 @@ fi
 # ─── 4. Le déploiement ──────────────────────────────────────────────────────
 wrangler deploy --var "RECETTE_BRANCHE:$branche" --var "RECETTE_COMMIT:$court"
 
+# Dès que la nouvelle version est en ligne, toute sortie avant la fin — mot de passe qui ne se
+# pose pas, contrôle ou essai qui échoue, interruption — FERME la recette : elle n'est jamais
+# ouverte sans avoir été vérifiée.
+fini=0
+fermer() {
+  [[ $fini == 1 ]] && return
+  fini=1
+  unset RECETTE_MOT_DE_PASSE
+  echo
+  echo "La recette est FERMÉE (suppression du mot de passe) : elle n'a pas été vérifiée jusqu'au bout."
+  CI=true wrangler secret delete RECETTE_MOT_DE_PASSE </dev/null || true
+  if wrangler secret list --format json 2>/dev/null | grep -q '"RECETTE_MOT_DE_PASSE"'; then
+    echo "ATTENTION : le mot de passe est toujours là. Le supprimer à la main :" >&2
+    echo "  cd $ici && npx wrangler secret delete RECETTE_MOT_DE_PASSE" >&2
+  fi
+}
+trap fermer EXIT
+
 # ─── 5. Le mot de passe ─────────────────────────────────────────────────────
 if ! wrangler secret list --format json 2>/dev/null | grep -q '"RECETTE_MOT_DE_PASSE"'; then
   echo
@@ -156,17 +174,10 @@ else
 fi
 export RECETTE_MOT_DE_PASSE
 if ! "$ici/controler.sh" </dev/null; then
-  unset RECETTE_MOT_DE_PASSE
   echo
-  echo "Le contrôle a échoué : la recette est FERMÉE (suppression du mot de passe)."
-  CI=true wrangler secret delete RECETTE_MOT_DE_PASSE </dev/null || true
-  if wrangler secret list --format json 2>/dev/null | grep -q '"RECETTE_MOT_DE_PASSE"'; then
-    echo "ATTENTION : le mot de passe est toujours là. Le supprimer à la main :" >&2
-    echo "  cd $ici && npx wrangler secret delete RECETTE_MOT_DE_PASSE" >&2
-  fi
+  echo "Le contrôle a échoué."
   exit 1
 fi
-unset RECETTE_MOT_DE_PASSE
 
 # ─── 6 bis. L'essai à l'écran ───────────────────────────────────────────────
 # Un vrai navigateur ouvre l'accueil et la prise de rendez-vous : la page s'affiche, sans
@@ -178,10 +189,12 @@ if [[ -f "$essai_ecran" ]]; then
     if node "$essai_ecran" site "https://$DOMAINE"; then ok_ecran=1; break; fi
     sleep 10
   done
-  [[ $ok_ecran == 1 ]] || arreter "la recette est en ligne et contrôlée, mais l'essai à l'écran échoue : à corriger avant d'annoncer quoi que ce soit."
+  [[ $ok_ecran == 1 ]] || arreter "l'essai à l'écran échoue : à corriger avant d'annoncer quoi que ce soit."
 else
   echo "Essai à l'écran sauté : $essai_ecran introuvable."
 fi
+unset RECETTE_MOT_DE_PASSE
+fini=1
 
 # ─── 7. Ce qui est en recette ───────────────────────────────────────────────
 echo
