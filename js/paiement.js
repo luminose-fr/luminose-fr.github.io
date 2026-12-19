@@ -467,7 +467,8 @@
       var ol = document.querySelector('.res-parcours');
       if (!window.Parcours || !ol) return;
       var complet = (questionnaireJoint ? ['Inscription', 'Questionnaire'] : ['Inscription']).concat(['Paiement', 'Confirmation']);
-      var sansPaiement = rienAPayer() || choix() === 'virement';
+      // La page de Stancer : gestion demande un paiement, la barre a donc son étape Paiement.
+      var sansPaiement = phase !== 'carte' && (rienAPayer() || choix() === 'virement');
       var voulues = sansPaiement ? complet.filter(function (l) { return l !== 'Paiement'; }) : complet;
       ol.dataset.libelles = complet.join('|');
       if (phase === 'carte') window.Parcours.rendre(voulues, voulues.indexOf('Paiement'), '50%');
@@ -506,9 +507,12 @@
       if (!/^[A-Z0-9_-]{2,40}$/.test(code)) { erreurCode.hidden = false; return; }
       boutonCode.disabled = true;
       boutonCode.classList.add('is-loading');
+      // Pas d'envoi pendant la vérification : l'inscription partirait sans le code.
+      bouton.disabled = true;
       appeler('/v1/inscriptions/code-promo', { evenement: evenement, code: code }).then(function (r) {
         boutonCode.disabled = false;
         boutonCode.classList.remove('is-loading');
+        bouton.disabled = false;
         if (!r) { erreurCode.textContent = 'Le code ne peut pas être vérifié pour l’instant. Réessayez dans un moment.'; erreurCode.hidden = false; return; }
         erreurCode.textContent = 'Ce code n’est pas valable pour ce stage.';
         if (r.ok !== true) { erreurCode.hidden = false; return; }

@@ -158,13 +158,20 @@
     if (virement) reprendreLAdresse();
   }
   // L'adresse déjà donnée dans le questionnaire de santé (une séance de breathwork, 19/12/2026) :
-  // reprise dans celle du virement, qui reste modifiable. Seuls les champs vides sont remplis.
+  // reprise dans celle du virement, qui reste modifiable. Un champ vide, ou encore tel qu'on l'a
+  // repris, suit l'adresse du questionnaire si elle a été corrigée entre-temps ; un champ que la
+  // personne a changé elle-même ne bouge plus.
   function reprendreLAdresse() {
     [['adresse', 'adresse'], ['code_postal', 'code_postal'], ['ville', 'ville']].forEach(function (c) {
       var source = form.elements['coordonnees_participant[' + c[0] + ']'];
       var cible = form.elements['virement[' + c[1] + ']'];
-      if (!source || !cible || source.disabled || cible.value.trim()) return;
-      cible.value = String(source.value || '').trim().slice(0, cible.maxLength > 0 ? cible.maxLength : 200);
+      if (!source || !cible || source.disabled) return;
+      var actuel = cible.value.trim();
+      if (actuel && actuel !== cible.dataset.repris) return;
+      var valeur = String(source.value || '').trim().slice(0, cible.maxLength > 0 ? cible.maxLength : 200);
+      if (!valeur) return;
+      cible.value = valeur;
+      cible.dataset.repris = valeur;
     });
   }
   // L'adresse qui part avec la réservation, par virement seulement.
@@ -505,7 +512,8 @@
     email: function (v) { return /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$/.test(v); },
     telephone: function (v) { return /^\+?[\d\s().-]+$/.test(v) && v.replace(/\D/g, '').length >= 8; },
     // Le contrôle du code postal de la page de paiement (payer-seance.html), à l'identique.
-    codePostal: function (v) { return /^[A-Za-z0-9 \-]{2,12}$/.test(v); }
+    // Au moins une lettre ou un chiffre : « -- » n'est pas un code postal (19/12/2026).
+    codePostal: function (v) { return /^(?=.*[A-Za-z0-9])[A-Za-z0-9 \-]{2,12}$/.test(v); }
   };
 
   function deuxChiffres(n) { return (n < 10 ? '0' : '') + n; }

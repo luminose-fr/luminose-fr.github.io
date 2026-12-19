@@ -52,7 +52,7 @@ balises: false
             <div class="res-champs-ligne-large">
               <div class="res-champ res-champ-court" data-requis>
                 <label for="ps-code-postal">Code postal</label>
-                <input class="input is-purple-bordered" id="ps-code-postal" name="code_postal" type="text" autocomplete="postal-code" required maxlength="12" pattern="[A-Za-z0-9 \-]{2,12}">
+                <input class="input is-purple-bordered" id="ps-code-postal" name="code_postal" type="text" autocomplete="postal-code" required maxlength="12" pattern="(?=.*[A-Za-z0-9])[A-Za-z0-9 \-]{2,12}">
                 <p class="help is-danger res-erreur">Indiquez votre code postal.</p>
               </div>
               <div class="res-champ" data-requis>

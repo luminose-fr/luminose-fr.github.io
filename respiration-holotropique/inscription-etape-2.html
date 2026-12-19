@@ -225,10 +225,11 @@ balises: false
     if (panneau && a(conditions)) panneau.innerHTML = a(conditions);
     var texte = a(prix);
     var propre = texte ? String(texte).replace(/\s+/g, ' ').trim() : '';
-    // Un stage offert (19/12/2026) : son prix ne porte aucun chiffre autre que zéro, et dit
-    // « offert » ou « gratuit ». Rien à payer : ni modalités, ni règlement, ni code promo.
-    // Gestion, qui connaît le vrai montant, confirme de toute façon un stage à 0 € sans paiement.
-    var offert = !!propre && !/[1-9]/.test(propre) && /offert|gratuit|\b0\s*€/i.test(propre);
+    // Un stage offert (19/12/2026) : son prix dit en tout et pour tout « Offert », « Gratuit » ou
+    // « 0 € ». Rien à payer : ni modalités, ni règlement, ni code promo. Un prix plus long
+    // (« Offert aux adhérents ») garde le règlement : la page ne devine pas. Gestion, qui connaît
+    // le vrai montant, confirme de toute façon un stage à 0 € sans paiement.
+    var offert = /^(offert|gratuit|0\s*€(\s*TTC)?)\.?$/i.test(propre);
     if (offert) document.querySelector('[data-paiement]').setAttribute('data-offert', '');
     var recap = a(stages);
     var zoneRecap = document.querySelector('[data-recap-stage]');
