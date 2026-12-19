@@ -87,7 +87,7 @@
   // disposition que l'adresse de la page de paiement (payer-seance.html) : code postal court
   // et ville sur une ligne, mêmes limites, mêmes pays.
   var PAYS = [['FR', 'France'], ['BE', 'Belgique'], ['CH', 'Suisse'], ['LU', 'Luxembourg'], ['MC', 'Monaco'], ['ES', 'Espagne']];
-  function champAdresse(id, libelle, nom, auto, erreur, max, classe) {
+  function champAdresse(id, libelle, nom, auto, erreur, max, classe, format) {
     var div = document.createElement('div');
     div.className = 'res-champ' + (classe ? ' ' + classe : '');
     div.setAttribute('data-requis', '');
@@ -101,6 +101,7 @@
     champ.name = nom;
     champ.setAttribute('autocomplete', auto);
     champ.maxLength = max;
+    if (format) champ.dataset.format = format;
     var aide = document.createElement('p');
     aide.className = 'help is-danger res-erreur';
     aide.textContent = erreur;
@@ -127,7 +128,7 @@
     panneau.appendChild(champAdresse(prefixe + '-adresse', 'Adresse', 'virement[adresse]', 'street-address', 'Indiquez votre adresse.', 200));
     var ligne = document.createElement('div');
     ligne.className = 'res-champs-ligne-large';
-    ligne.appendChild(champAdresse(prefixe + '-cp', 'Code postal', 'virement[code_postal]', 'postal-code', 'Indiquez votre code postal.', 12, 'res-champ-court'));
+    ligne.appendChild(champAdresse(prefixe + '-cp', 'Code postal', 'virement[code_postal]', 'postal-code', 'Indiquez votre code postal.', 12, 'res-champ-court', 'codePostal'));
     ligne.appendChild(champAdresse(prefixe + '-ville', 'Ville', 'virement[ville]', 'address-level2', 'Indiquez votre ville.', 80));
     panneau.appendChild(ligne);
     if (!bloc.querySelector('input[name="paiement"][value="especes"]')) {
@@ -491,7 +492,9 @@
   // ——— Vérification, à l'endroit où l'erreur se corrige ———
   var formats = {
     email: function (v) { return /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$/.test(v); },
-    telephone: function (v) { return /^\+?[\d\s().-]+$/.test(v) && v.replace(/\D/g, '').length >= 8; }
+    telephone: function (v) { return /^\+?[\d\s().-]+$/.test(v) && v.replace(/\D/g, '').length >= 8; },
+    // Le contrôle du code postal de la page de paiement (payer-seance.html), à l'identique.
+    codePostal: function (v) { return /^[A-Za-z0-9 \-]{2,12}$/.test(v); }
   };
 
   function deuxChiffres(n) { return (n < 10 ? '0' : '') + n; }
