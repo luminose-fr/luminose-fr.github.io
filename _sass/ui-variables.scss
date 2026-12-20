@@ -89,7 +89,7 @@ $horizon-ordinateur: 84px;
 //   $filet       le filet de l'horizon, var(--horizon) ;
 //   $forme-seule pour un pseudo-élément qui n'est que l'arc : la découpe, sur lui-même.
 $arche-largeur: 100%;
-$arche-monte: 0.5;
+$arche-monte: math.div(1, 6); // le tiers de la demi-hauteur essayée d’abord
 
 @function arche-monte($h) { @return $h * $arche-monte; }
 
