@@ -80,8 +80,8 @@ balises: false
             <div class="res-champs-ligne-large">
               <div class="res-champ res-champ-court" data-requis>
                 <label for="or-code-postal">Code postal</label>
-                <input class="input is-purple-bordered" id="or-code-postal" name="code_postal" type="text" autocomplete="postal-code" required maxlength="12" pattern="(?=.*[A-Za-z0-9])[A-Za-z0-9 \-]{2,12}">
-                <p class="help is-danger res-erreur">Indiquez votre code postal.</p>
+                <input class="input is-purple-bordered" id="or-code-postal" name="code_postal" type="text" inputmode="numeric" autocomplete="postal-code" required maxlength="5" pattern="(0[1-9]|[1-8][0-9]|9[0-5])[0-9]{3}">
+                <p class="help is-danger res-erreur">Indiquez un code postal de France métropolitaine (5 chiffres).</p>
               </div>
               <div class="res-champ" data-requis>
                 <label for="or-ville">Ville</label>
@@ -89,19 +89,8 @@ balises: false
                 <p class="help is-danger res-erreur">Indiquez votre ville.</p>
               </div>
             </div>
-            <div class="res-champ">
-              <label for="or-pays">Pays</label>
-              <div class="select">
-                <select class="is-purple-bordered" id="or-pays" name="pays" autocomplete="country">
-                  <option value="FR" selected>France</option>
-                  <option value="BE">Belgique</option>
-                  <option value="CH">Suisse</option>
-                  <option value="LU">Luxembourg</option>
-                  <option value="MC">Monaco</option>
-                  <option value="ES">Espagne</option>
-                </select>
-              </div>
-            </div>
+            <input type="hidden" name="pays" value="FR">
+            <p class="help" id="or-livraison-aide">Le prix comprend la livraison en France métropolitaine uniquement. Pour un envoi ailleurs, écrivez-moi à <a href="mailto:florent@luminose.fr">florent@luminose.fr</a> : les frais de livraison sont à évaluer.</p>
             <input type="text" name="site_web" value="" class="is-hidden" tabindex="-1" autocomplete="off" aria-hidden="true">
             <div class="res-declaration">
               <input class="is-checkradio" id="or-facturation-autre" type="checkbox" name="facturation_autre" value="on" aria-controls="or-facturation">
