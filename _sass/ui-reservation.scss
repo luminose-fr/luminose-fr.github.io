@@ -349,6 +349,15 @@ h1.icon-text {
 // Le bouton qui déplie les précisions sur les données, sous le panneau.
 .res-panneau + p { margin-top: 1rem; }
 // Un intertitre après un panneau (la commande de l'Oracle, 09/12/2026) : il s'en détache.
+// Un intertitre dans un écran (la commande de l'Oracle : coordonnées, livraison,
+// facturation) : sous le titre de l'écran, plus petit que lui, à la même distance de son
+// panneau (20/12/2026).
+.res-section .res-page form > h2,
+.res-section .res-page [data-facturation] > h2 {
+  margin-bottom: 1.25rem;
+  font-size: 1.5rem;
+}
+
 .res-panneau + h2 { margin-top: 2rem; }
 .res-panneau + [data-facturation] > h2 { margin-top: 2rem; }
 
