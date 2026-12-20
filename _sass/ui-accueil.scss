@@ -8,6 +8,7 @@
 // Les règles sont cantonnées à main.accueil : d'autres pages emploient les mêmes
 // classes du site pour d'autres blocs.
 // ============================================
+@use "sass:math";
 @use "ui-variables" as v;
 
 $tablette: 769px;
@@ -461,12 +462,17 @@ main.accueil section.oracle {
     @include v.horizon(v.$horizon-ordinateur, $filet: true);
   }
 
-  // L'illustration s'arrête à l'horizon : l'ellipse de l'arche, vue depuis sa boîte
-  // (elle commence à 34 % de la largeur : 50 − 34 = 16 % de la largeur, soit 16 / 66).
+  // L'illustration s'arrête à l'horizon : un masque, l'ellipse de l'arche vue depuis sa
+  // boîte (elle commence à 34 % de la largeur : 50 − 34 = 16 %, soit 16 / 66 de la sienne)
+  // sur le haut, plein dessous. Une découpe (clip-path) rognerait le bas de l'image.
   .accueil-illustration {
     position: absolute;
     inset: 0 0 0 34%;
-    clip-path: ellipse(#{100% / 0.66} #{v.arche-rayon(v.$horizon-ordinateur)} at #{16% / 0.66} #{v.arche-rayon(v.$horizon-ordinateur) + 1px});
+    $h: v.$horizon-ordinateur;
+    $r: v.arche-rayon($h);
+    $masque: radial-gradient(#{math.div(v.$arche-largeur, 0.66)} #{$r} at #{math.div(16%, 0.66)} #{$r + 1px}, #000 99.7%, transparent 100%) 0 0 / 100% #{$h + 2px} no-repeat, linear-gradient(#000, #000) 0 #{$h + 1px} / 100% 100% no-repeat;
+    -webkit-mask: $masque;
+    mask: $masque;
 
     img {
       width: 100%;
