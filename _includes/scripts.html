@@ -3,6 +3,8 @@
   luminose.js jusqu'à 31 jours (cache-control: max-age=2678400) et ne voit
   aucune modification du code, même après purge du cache Cloudflare.
 {% endcomment %}
+{% comment %} La typographie des textes posés par les scripts (_plugins/typographie.rb pour les pages). {% endcomment %}
+<script defer src="{{ "/js/typographie.js" | prepend: site.baseurl }}?v={{ site.time | date: "%s" }}"></script>
 <script defer src="{{ "/js/luminose.js" | prepend: site.baseurl }}?v={{ site.time | date: "%s" }}"></script>
 {% comment %} L'en-tête pour téléphone (_includes/entete-telephone.html) : chargé ici seulement.
   Sur une page sans navigation, il ne trouve pas l'en-tête et ne fait rien. {% endcomment %}

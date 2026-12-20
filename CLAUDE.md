@@ -45,6 +45,7 @@ Florent est thérapeute, pas professionnel de santé. Par rigueur et conformité
 - **Jamais d'emojis.**
 - Aucune promesse de résultat thérapeutique ni de guérison garantie. On décrit un cadre, une pratique, un chemin — pas un résultat.
 - Français impeccable : relire l'orthographe de chaque texte ajouté ou modifié.
+- **La typographie française se pose à la construction** (Florent, 20/12/2026) : espace fine insécable avant `?`, `!`, `;` ; insécable avant `:`, dans `« … »`, entre un nombre et `€`, `%`, ses milliers, et dans `11 h 00`. On écrit des espaces ordinaires : `_plugins/typographie.rb` les remplace dans le texte de toutes les pages, `js/typographie.js` dans ce que les scripts affichent. Les e-mails de Gestion suivent les mêmes règles.
 
 ## Conventions techniques
 
