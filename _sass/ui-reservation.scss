@@ -1254,7 +1254,7 @@ $ciel-plein: linear-gradient(var(--ciel-haut), var(--ciel-haut)) fill 0 / 0 / 0 
       bottom: -1px;
       width: 100vw;
       height: v.$horizon-telephone;
-      border-radius: 50% 50% 0 0 / #{v.$horizon-telephone} #{v.$horizon-telephone} 0 0;
+      @include v.horizon(v.$horizon-telephone, $forme-seule: true);
       background: var(--res-page);
     }
 
@@ -1302,7 +1302,7 @@ $ciel-plein: linear-gradient(var(--ciel-haut), var(--ciel-haut)) fill 0 / 0 / 0 
       bottom: -1px;
       width: 100vw;
       height: 32px;
-      border-radius: 50% 50% 0 0 / 32px 32px 0 0;
+      @include v.horizon(32px, $forme-seule: true);
       background: var(--res-page);
     }
   }
@@ -1838,7 +1838,7 @@ $ciel-plein: linear-gradient(var(--ciel-haut), var(--ciel-haut)) fill 0 / 0 / 0 
       font-size: 2.75rem;
 
       &::before { top: 0; right: -6.5rem; width: 124px; height: 124px; box-shadow: inset 8px -7px 0 0 #{v.$ivoire}; }
-      &::after { height: v.$horizon-ordinateur; border-radius: 50% 50% 0 0 / #{v.$horizon-ordinateur} #{v.$horizon-ordinateur} 0 0; }
+      &::after { height: v.$horizon-ordinateur; @include v.horizon(v.$horizon-ordinateur, $forme-seule: true); }
     }
 
     .res-parcours-traits { padding-top: 1.25rem; }
@@ -1856,7 +1856,7 @@ $ciel-plein: linear-gradient(var(--ciel-haut), var(--ciel-haut)) fill 0 / 0 / 0 
     ol.res-parcours:not(:last-child) {
       padding-bottom: calc(0.5rem + #{v.$horizon-telephone});
 
-      &::after { height: v.$horizon-telephone; border-radius: 50% 50% 0 0 / #{v.$horizon-telephone} #{v.$horizon-telephone} 0 0; }
+      &::after { height: v.$horizon-telephone; @include v.horizon(v.$horizon-telephone, $forme-seule: true); }
     }
 
     .res-parcours ~ h1,

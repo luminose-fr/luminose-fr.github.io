@@ -81,8 +81,7 @@ main.accueil {
   z-index: 1;
   margin-top: -(v.$horizon-telephone);
   padding: 0 var(--marge) 2.5rem;
-  border-radius: 50% 50% 0 0 / #{v.$horizon-telephone} #{v.$horizon-telephone} 0 0;
-  background: var(--fond);
+  @include v.horizon(v.$horizon-telephone);
 }
 
 .accueil-auteur {
@@ -265,8 +264,7 @@ main.accueil {
     --sur-plein: #{v.$encre};
     margin-top: 3rem;
     padding: 3.5rem var(--marge) 3rem;
-    border-radius: 50% 50% 0 0 / #{v.$horizon-telephone} #{v.$horizon-telephone} 0 0;
-    background: linear-gradient(180deg, var(--ciel-bas) 0, var(--soir) 58%, var(--nuit) 100%);
+    @include v.horizon(v.$horizon-telephone, $sol: var(--ciel-bas), $fond: linear-gradient(180deg, var(--ciel-bas) 0, var(--soir) 58%, var(--nuit) 100%));
     color: var(--texte);
 
     .title.is-2 { font-size: 2.25rem; line-height: 1.12; }
@@ -311,9 +309,7 @@ main.accueil {
   z-index: 1;
   margin-top: -(v.$horizon-telephone);
   padding: 3.5rem var(--marge) 1rem;
-  border-radius: 50% 50% 0 0 / #{v.$horizon-telephone} #{v.$horizon-telephone} 0 0;
-  background: var(--fond);
-  box-shadow: 0 -1px 0 var(--horizon);
+  @include v.horizon(v.$horizon-telephone, $filet: true);
 
   .temoignages { margin-top: 0; }
   .temoignages h3 { font-size: 2rem; }
@@ -387,7 +383,7 @@ main.accueil section.oracle {
     align-items: start;
     margin-top: -(v.$horizon-ordinateur);
     padding-bottom: 6.5rem;
-    border-radius: 50% 50% 0 0 / #{v.$horizon-ordinateur} #{v.$horizon-ordinateur} 0 0;
+    @include v.horizon(v.$horizon-ordinateur);
   }
 
   .accueil-auteur {
@@ -462,13 +458,15 @@ main.accueil section.oracle {
     margin-top: 0;
     padding: 6rem var(--marge) calc(5rem + #{v.$horizon-ordinateur});
     overflow: hidden;
-    border-radius: 50% 50% 0 0 / #{v.$horizon-ordinateur} #{v.$horizon-ordinateur} 0 0;
-    box-shadow: 0 -1px 0 var(--horizon);
+    @include v.horizon(v.$horizon-ordinateur, $filet: true);
   }
 
+  // L'illustration s'arrête à l'horizon : l'ellipse de l'arche, vue depuis sa boîte
+  // (elle commence à 34 % de la largeur : 50 − 34 = 16 % de la largeur, soit 16 / 66).
   .accueil-illustration {
     position: absolute;
     inset: 0 0 0 34%;
+    clip-path: ellipse(#{100% / 0.66} #{v.arche-rayon(v.$horizon-ordinateur)} at #{16% / 0.66} #{v.arche-rayon(v.$horizon-ordinateur) + 1px});
 
     img {
       width: 100%;
@@ -494,7 +492,7 @@ main.accueil section.oracle {
   .accueil-temoignages {
     margin-top: -(v.$horizon-ordinateur);
     padding: 6rem var(--marge) 2rem;
-    border-radius: 50% 50% 0 0 / #{v.$horizon-ordinateur} #{v.$horizon-ordinateur} 0 0;
+    @include v.horizon(v.$horizon-ordinateur, $filet: true);
 
     .temoignages h3 { font-size: 3rem; }
     .temoignages-defile { margin-inline: calc(-1 * var(--marge)); padding-inline: var(--marge); scroll-padding-inline: var(--marge); }

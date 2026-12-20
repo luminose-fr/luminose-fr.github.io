@@ -738,8 +738,7 @@ section.article div.highlight.hypnotherapie,
   z-index: 1;
   margin-top: -(v.$horizon-telephone);
   padding-bottom: 2.5rem;
-  border-radius: 50% 50% 0 0 / #{v.$horizon-telephone} #{v.$horizon-telephone} 0 0;
-  background: linear-gradient(180deg, var(--ciel-bas) 0, var(--ciel-haut) 26%, var(--soir-bas) 62%, var(--nuit) 100%);
+  @include v.horizon(v.$horizon-telephone, $sol: var(--ciel-bas), $fond: linear-gradient(180deg, var(--ciel-bas) 0, var(--ciel-haut) 26%, var(--soir-bas) 62%, var(--nuit) 100%));
   // Le haut du bas de page est encore dans le ciel : la lavande du ciel, lisible du
   // violet à la nuit.
   --texte: #{v.$lavande};
@@ -908,7 +907,7 @@ main.accueil { padding-bottom: calc(3.5rem + #{v.$horizon-telephone}); }
   .bas {
     margin-top: -(v.$horizon-ordinateur);
     padding-bottom: 3rem;
-    border-radius: 50% 50% 0 0 / #{v.$horizon-ordinateur} #{v.$horizon-ordinateur} 0 0;
+    @include v.horizon(v.$horizon-ordinateur, $sol: var(--ciel-bas), $fond: linear-gradient(180deg, var(--ciel-bas) 0, var(--ciel-haut) 26%, var(--soir-bas) 62%, var(--nuit) 100%));
 
     section.florent {
       padding: 0 var(--marge) 3.5rem;
