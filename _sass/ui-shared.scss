@@ -52,6 +52,9 @@ table.is-purple-bordered.is-bordered {
 .table { background: transparent; color: var(--texte); }
 
 img.fill { width: 100%; height: 100%; object-fit: cover; }
+// Hors du contenu d'un article (les bandeaux d'Outils), une image garde les coins de
+// toutes les autres : 24 px, comme `.content img` et les vidéos (20/12/2026).
+.section img.fill { border-radius: 24px; }
 svg.fill { width: 100%; height: auto; }
 
 .block:not(:last-child) { margin-bottom: 1.5rem; }
