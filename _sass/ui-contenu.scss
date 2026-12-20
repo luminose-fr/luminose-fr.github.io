@@ -522,3 +522,26 @@ body.qui .content .colonne-logo img { display: block; max-width: 240px; margin: 
 @media screen and (min-width: $tablette) {
   body.qui .content .colonne-logo img { margin: 0; }
 }
+
+// L'achat de l'Oracle : le prix et la livraison en étiquettes, puis les deux boutons sur
+// une ligne, espacés, centrés l'un sur l'autre ; le contenu de la boîte en dessous
+// (Florent, 20/12/2026).
+.achat {
+  margin-top: 1.5rem;
+
+  .infos { margin: 0 0 1.25rem; }
+  .infos .valeur.is-styled-tag { font-family: v.$family-medium; }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+  }
+}
+
+.achat + .details { margin-top: 2rem; }
+.achat + .details > p { margin-bottom: 0.5rem; }
+
+// Le bouton d'un bandeau, sous son texte : l'écart d'une colonne, comme celui de l'Oracle.
+.content .button.bandeau-action { margin-top: 1.5rem; }
