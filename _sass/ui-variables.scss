@@ -54,12 +54,10 @@ $sombre-alerte: #FF8A9B;
 $purple: $clair-texte;
 $purple-heavy: $encre;
 
-// À signaler, sans y toucher (brief du 30/11/2026) : le Seuil et les étiquettes
-// d'alerte gardent leurs teintes, qu'aucune règle n'emploie plus.
+// À signaler, sans y toucher (brief du 30/11/2026) : le Seuil garde ses teintes,
+// qu'aucune règle n'emploie plus.
 $purple-seuil : #86285A;
 $purple-seuil-alt :#ffa19d;
-$warning-tag-background: #FCDBA3;
-$warning-tag-color: #663E25;
 
 // --- Les polices ---
 $family-sans-serif: 'Futura LT W05 Book', sans-serif;

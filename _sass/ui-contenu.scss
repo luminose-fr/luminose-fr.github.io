@@ -268,11 +268,17 @@ section.article div.highlight:not(.cell) {
 .is-styled-tag.is-white { background-color: var(--etiquette); }
 .category { background-color: var(--categorie); }
 
-// À signaler sans y toucher (brief du 30/11/2026) : les étiquettes d'alerte gardent
-// leurs teintes.
-.tag.is-warning.is-light {
-  background-color: v.$warning-tag-background;
-  color: v.$warning-tag-color;
+// Le rouge est réservé aux erreurs (Florent, 20/12/2026) : une étiquette de couleur
+// Bulma, restée dans un ancien article ou une page oubliée, prend l'apparence de
+// l'étiquette ordinaire, dans les deux thèmes.
+.tag.is-warning,
+.tag.is-danger,
+.tag.is-info,
+.tag.is-success {
+  &, &.is-light {
+    background-color: var(--etiquette);
+    color: var(--fort);
+  }
 }
 
 .tag.is-medium { font-size: 0.9375rem; }

@@ -21,7 +21,7 @@ export const CLASSES = [
   // la construction de production s'arrêterait.
   'liste-evenements',
   // L'état sombre forcé par classe. Aucune bascule ne le pose aujourd'hui ;
-  // _sass/ui-dark.scss et ui-campagne.scss l'ont prévu, il reste prêt.
+  // _sass/ui-theme.scss et ui-campagne.scss l'ont prévu, il reste prêt.
   'theme-dark',
 ];
 
