@@ -699,9 +699,13 @@
       Array.prototype.forEach.call(form.querySelectorAll('[data-requis]'), function (bloc) {
         // L'adresse de facturation repliée ne compte pas.
         if (bloc.closest('[hidden]')) { bloc.classList.remove('est-en-erreur'); return; }
-        var champ = bloc.querySelector('input');
+        var champs = bloc.querySelectorAll('input');
+        var champ = champs[0];
         var vide = champ.value.trim() === '';
-        var bon = champ.checkValidity() && (!vide || bloc.hasAttribute('data-facultatif'));
+        // La civilité : l'un des trois boutons choisi.
+        var bon = champ.type === 'radio'
+          ? Array.prototype.some.call(champs, function (c) { return c.checked; })
+          : champ.checkValidity() && (!vide || bloc.hasAttribute('data-facultatif'));
         bloc.classList.toggle('est-en-erreur', !bon);
         if (!bon && ok) { champ.focus(); ok = false; }
       });
@@ -720,8 +724,11 @@
       bouton.classList.add('is-loading');
       cle = cle || nouvelleCleSeance();
       var f = form.elements;
+      var civ = form.querySelector('input[name="civilite"]:checked');
       appeler('/v1/oracle/commande', {
         cle: cle,
+        // « Autre » ne part pas : Gestion ne connaît que « Mme » et « M. », comme pour un rendez-vous.
+        civilite: civ && (civ.value === 'Mme' || civ.value === 'M.') ? civ.value : null,
         prenom: f.prenom.value.trim(),
         nom: f.nom.value.trim(),
         email: f.email.value.trim(),

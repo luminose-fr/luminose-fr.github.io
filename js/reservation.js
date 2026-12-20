@@ -779,7 +779,9 @@
     }
     if (!blocCivilite || !carteVous) return;
     var ecranIdentite = carteIdentite.closest('[data-ecran]');
-    var aCote = blocPrenom && !blocPrenom.hidden && !('inactif' in ecranIdentite.dataset) && version() === 'complet';
+    // Un stage envoie toujours ses coordonnées avec l'inscription : la civilité reste près
+    // du prénom, que le questionnaire soit demandé ou non (Florent, 20/12/2026).
+    var aCote = blocPrenom && !blocPrenom.hidden && !('inactif' in ecranIdentite.dataset) && (version() === 'complet' || contexte === 'groupe');
     if (aCote) {
       if (blocCivilite.nextElementSibling !== blocPrenom) carteIdentite.insertBefore(blocCivilite, blocPrenom);
       tous('input', blocCivilite).forEach(function (r) { r.disabled = false; });

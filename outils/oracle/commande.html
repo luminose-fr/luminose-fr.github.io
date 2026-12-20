@@ -42,6 +42,8 @@ balises: false
 
           <h2>Vos coordonnées</h2>
           <div class="res-panneau res-coordonnees">
+            {% comment %} La civilité, sur sa ligne, avant le prénom : comme toutes les coordonnées du site (20/12/2026). {% endcomment %}
+            {% include reservation/civilite.html id="or-civilite" name="civilite" %}
             <div class="res-champ" data-requis>
               <label for="or-prenom">Prénom</label>
               <input class="input is-purple-bordered" id="or-prenom" name="prenom" type="text" autocomplete="given-name" required maxlength="80">
@@ -59,8 +61,8 @@ balises: false
             </div>
             <div class="res-champ" data-requis data-facultatif>
               <label for="or-telephone">Téléphone (facultatif)</label>
-              <input class="input is-purple-bordered" id="or-telephone" name="telephone" type="tel" autocomplete="tel" maxlength="30" pattern="[0-9+ \(\)\.\-]*" aria-describedby="or-telephone-aide">
               <p class="help" id="or-telephone-aide">Pour le transporteur, s'il en a besoin.</p>
+              <input class="input is-purple-bordered" id="or-telephone" name="telephone" type="tel" autocomplete="tel" maxlength="30" pattern="[0-9+ \(\)\.\-]*" aria-describedby="or-telephone-aide">
               <p class="help is-danger res-erreur">Indiquez un numéro de téléphone valide.</p>
             </div>
           </div>
