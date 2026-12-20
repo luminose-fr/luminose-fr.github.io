@@ -10,6 +10,9 @@
     - La clairière : le sol monte en arc dans le ciel. Sur téléphone, une colonne :
       le contenu, puis la carte de l'Oracle. À partir de 769 px, deux : le contenu, et
       à droite la carte de l'auteur puis celle de l'Oracle.
+    - Une page légale (colonne_laterale: false) : ni l'auteur ni l'Oracle, le texte
+      seul ; avec sommaire_articles: true, le sommaire de ses articles, à gauche à partir
+      de 769 px, replié au-dessus du texte sur téléphone (_plugins/sommaire_articles.rb).
     - Le bas de page : le contact (sur téléphone seulement : à partir de 769 px, il est
       dans la colonne de droite), la lettre d'information, le pied.
   {% endcomment %}
@@ -25,6 +28,34 @@
         <div class="ciel-page-contenu">{{ ciel.titre }}</div>
         {% include scintillements.html %}
       </div>
+      {%- if page.colonne_laterale == false %}
+      <div class="clairiere page-legale{% if page.sommaire_articles %} avec-sommaire{% endif %}">
+        {%- if page.sommaire_articles %}
+        {%- assign articles = ciel.corps | articles_de_page %}
+        <nav class="sommaire-articles" aria-label="Sommaire des articles">
+          <p class="sommaire-articles-titre">Sommaire</p>
+          <ol>
+            {%- for a in articles %}
+            <li><a href="#{{ a.ancre }}"><span>{{ a.numero }}</span> {{ a.titre }}</a></li>
+            {%- endfor %}
+          </ol>
+        </nav>
+        {%- endif %}
+        <div class="page-legale-texte">
+          {%- if page.sommaire_articles %}
+          <details class="sommaire-replie">
+            <summary>Sommaire <span>{{ articles.size }} articles</span></summary>
+            <ol>
+              {%- for a in articles %}
+              <li><a href="#{{ a.ancre }}"><span>{{ a.numero }}</span> {{ a.titre }}</a></li>
+              {%- endfor %}
+            </ol>
+          </details>
+          {%- endif %}
+          {{ ciel.corps }}
+        </div>
+      </div>
+      {%- else %}
       <div class="clairiere">
         <div class="clairiere-colonnes">
           <div class="clairiere-contenu">
@@ -37,10 +68,13 @@
           </aside>
         </div>
       </div>
+      {%- endif %}
     </main>
 
     <div class="bas zone-nuit avec-colonne">
+      {%- unless page.colonne_laterale == false %}
       {% include bandeaux/bandeau-florent.html %}
+      {%- endunless %}
 
       {% unless page.newsletter_in_content %}
       {% include bandeaux/bandeau-newsletter.html %}
@@ -52,6 +86,9 @@
     {% include modales/modal-cookies.html %}
 
     {% include scripts.html %}
+    {%- if page.sommaire_articles %}
+    <script defer src="{{ "/js/sommaire-articles.js" | prepend: site.baseurl }}?v={{ site.time | date: "%s" }}"></script>
+    {%- endif %}
 
   </body>
 
