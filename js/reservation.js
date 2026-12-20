@@ -665,22 +665,23 @@
 
   // ——— La journée déjà choisie sur la page d'un évènement ———
   // Le bouton « S'inscrire » d'une page d'évènement porte ?notion_page_id=<id>
-  // (_plugins/page_drop.rb). Reçue ainsi, la date est retenue : l'écran du choix cède
-  // la place à un accueil qui la rappelle. Sans identifiant, ou si la date n'est plus
-  // proposée, le choix reste à faire.
+  // (_plugins/page_drop.rb). Reçue ainsi, la date est retenue : l'écran du choix
+  // disparaît, et l'inscription commence par les coordonnées, qui la rappellent (Florent,
+  // 20/12/2026). Sans identifiant, ou si la date n'est plus proposée, le choix reste à faire.
   var journee = ecranNomme('journee')[0];
-  var accueilJournee = form.querySelector('[data-si-journee-retenue]');
+  var dateRappelee = form.querySelector('[data-journee-libelle]');
+  var rappelerLaDate = function (radio) {
+    if (!dateRappelee || !radio) return;
+    dateRappelee.textContent = radio.dataset.libelle;
+    dateRappelee.hidden = false;
+  };
   if (journee) {
     var retenue = null;
     tous('input[name="notion_page_id"]', journee).forEach(function (radio) {
       if (reservation.journee && radio.value === reservation.journee) retenue = radio;
     });
-    if (retenue) {
-      journee.dataset.inactif = '';
-      accueilJournee.querySelector('[data-journee-libelle]').textContent = retenue.dataset.libelle;
-    } else if (accueilJournee) {
-      accueilJournee.dataset.inactif = '';
-    }
+    if (retenue) journee.dataset.inactif = '';
+    rappelerLaDate(retenue);
     // Le sur-titre de l'inscription : l'évènement et sa date, dès qu'elle est connue
     // (06/12/2026) ; « Inscription » avant. Le même libellé que gestion écrit dans ses
     // e-mails : « Journée de breathwork holotropique — samedi 30 janvier ».
@@ -692,10 +693,11 @@
       surtitre.title = texte;
     };
     poserLeSurtitre(retenue);
-    // L'inscription ouverte depuis la page du stage : le retour y mène, à son nom.
-    if (retenue && retenue.dataset.adresse) poserLeLien(retenue.dataset.adresse, retenue.dataset.titre || 'Le stage');
+    // L'inscription ouverte depuis la page du stage : le retour y mène. « Le stage », et
+    // non son nom, déjà écrit dans le ciel (20/12/2026).
+    if (retenue && retenue.dataset.adresse) poserLeLien(retenue.dataset.adresse, 'Le stage');
     tous('input[name="notion_page_id"]', journee).forEach(function (radio) {
-      radio.addEventListener('change', function () { if (radio.checked) poserLeSurtitre(radio); });
+      radio.addEventListener('change', function () { if (radio.checked) { poserLeSurtitre(radio); rappelerLaDate(radio); } });
     });
   }
 
@@ -708,19 +710,46 @@
       .replace(/(\d) (?=(janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre)\b)/gi, '$1\u00a0');
   }
 
-  // « samedi 30 janvier », « du samedi 6 au dimanche 7 juin », à l'heure de Paris :
-  // comme les dates des e-mails d'inscription de gestion.
+  // Le sur-titre du ciel : « samedi 30 janvier » pour un jour, à l'heure de Paris. Sur
+  // plusieurs jours, court, pour tenir sans points de suspension (Florent, 20/12/2026) :
+  // « 13 et 14 février », « 30 et 31 janvier, 1er février » jusqu'à trois jours, « du 27
+  // février au 2 mars » au-delà.
   function datesDeLaJournee(debut, fin) {
+    // Dans la fonction : elle sert avant que le script n'ait atteint ces lignes.
+    var MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
     var d = new Date(debut);
     var f = fin ? new Date(fin) : null;
-    var ecrire = function (date, avecMois) {
-      var options = { timeZone: 'Europe/Paris', weekday: 'long', day: 'numeric' };
-      if (avecMois) options.month = 'long';
-      return insecables(new Intl.DateTimeFormat('fr-FR', options).format(date));
-    };
     var jour = function (date) { return new Intl.DateTimeFormat('fr-CA', { timeZone: 'Europe/Paris' }).format(date); };
-    if (!f || isNaN(f) || jour(d) === jour(f)) return ecrire(d, true);
-    return 'du ' + ecrire(d, jour(d).slice(0, 7) !== jour(f).slice(0, 7)) + ' au ' + ecrire(f, true);
+    if (!f || isNaN(f) || jour(d) === jour(f)) {
+      return insecables(new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', weekday: 'long', day: 'numeric', month: 'long' }).format(d));
+    }
+    // Les jours du calendrier, du premier au dernier : [année, mois, jour].
+    var jours = [];
+    var courantJour = new Date(jour(d) + 'T12:00:00Z');
+    var dernier = jour(f);
+    while (jours.length < 62) {
+      var iso = courantJour.toISOString().slice(0, 10);
+      jours.push(iso.split('-').map(Number));
+      if (iso >= dernier) break;
+      courantJour.setUTCDate(courantJour.getUTCDate() + 1);
+    }
+    var quantieme = function (j) { return j[2] === 1 ? '1er' : String(j[2]); };
+    var avecMois = function (j) { return quantieme(j) + '\u00a0' + MOIS[j[1] - 1]; };
+    var premier = jours[0], fin2 = jours[jours.length - 1];
+    if (jours.length > 3) {
+      return 'du ' + (premier[1] === fin2[1] ? quantieme(premier) : avecMois(premier)) + ' au ' + avecMois(fin2);
+    }
+    // Groupés par mois : « 30 et 31 janvier », puis « 1er février ».
+    var groupes = [];
+    jours.forEach(function (j) {
+      var g = groupes[groupes.length - 1];
+      if (g && g[0][1] === j[1]) g.push(j); else groupes.push([j]);
+    });
+    return groupes.map(function (g) {
+      var noms = g.map(quantieme);
+      var liste = noms.length > 1 ? noms.slice(0, -1).join(', ') + ' et ' + noms[noms.length - 1] : noms[0];
+      return liste + '\u00a0' + MOIS[g[0][1] - 1];
+    }).join(', ');
   }
 
   // ——— La version, et la suite d'écrans qui en découle ———
@@ -824,7 +853,7 @@
 
   // Un stage avec questionnaire de santé (19/12/2026) : la barre a deux étapes sur cette
   // page, « Inscription » (le stage, les coordonnées) puis « Questionnaire » (la santé).
-  var ECRANS_INSCRIPTION = ['journee', 'accueil', 'identite'];
+  var ECRANS_INSCRIPTION = ['journee', 'identite'];
   function mesurerUnStage(position, longueur) {
     var ol = document.querySelector('.res-parcours');
     var etapes = ol && ol.dataset.libelles ? ol.dataset.libelles.split('|') : [];

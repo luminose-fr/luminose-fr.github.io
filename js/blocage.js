@@ -46,21 +46,25 @@
   }
 
   // Le texte qui dit jusqu'à quand, puis — l'heure passée — ce qu'il en est. `quoi` :
-  // « Ce créneau » ou « Cette place ». `apresEcheance` est appelé une fois, à l'heure dite.
+  // « Ce créneau » ou « Votre place ». `apresEcheance` est appelé une fois, à l'heure dite.
+  // La place d'un stage, en une phrase courte (Florent, 20/12/2026) : « Votre place est
+  // gardée jusqu'à 20 h 37. »
   function afficher(element, jusqua, quoi, apresEcheance) {
     if (!element) return;
     clearTimeout(element._luminoseEcheance);
     if (!jusqua) { element.hidden = true; element.textContent = ''; return; }
     var reste = new Date(jusqua).getTime() - Date.now();
-    var place = quoi === 'Cette place';
+    var place = quoi === 'Votre place';
     if (!(reste > 0)) {
       element.textContent = place
-        ? 'Cette place n\'est plus gardée : elle reste à vous tant que personne ne la prend.'
+        ? 'Votre place n\'est plus gardée : elle reste à vous tant que personne ne la prend.'
         : 'Ce créneau n\'est plus gardé : il reste à vous tant que personne ne le prend.';
       element.hidden = false;
       return;
     }
-    element.textContent = quoi + ' vous est ' + (place ? 'gardée' : 'gardé') + ' jusqu\'à ' + heure(jusqua) + ', le temps de finir.';
+    element.textContent = place
+      ? 'Votre place est gardée jusqu\'à ' + heure(jusqua) + '.'
+      : quoi + ' vous est gardé jusqu\'à ' + heure(jusqua) + ', le temps de finir.';
     element.hidden = false;
     element._luminoseEcheance = setTimeout(function () {
       afficher(element, jusqua, quoi, null);

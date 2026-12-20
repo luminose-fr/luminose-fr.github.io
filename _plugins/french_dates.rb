@@ -28,7 +28,7 @@ module FrenchDates
 
     def dateEvenement(date)
         date = time(date)
-        day         = date.strftime("%e") # leading zero is replaced by a space
+        day         = date.strftime("%-d") # sans zéro ni espace en tête (« samedi 6 février »)
         month       = date.strftime("%m")
         year        = date.strftime("%Y")
         '<span class="jour">' + day + '</span><span class="mois-annee">' + capitalize(MONTHS[month]) + ' <span class="annee">' + year + '</span></span>'
@@ -36,7 +36,7 @@ module FrenchDates
 
     def dateEvenementTexte(date)
         date = time(date)
-        day         = date.strftime("%e") # leading zero is replaced by a space
+        day         = date.strftime("%-d") # sans zéro ni espace en tête (« samedi 6 février »)
         month       = date.strftime("%m")
         year        = date.strftime("%Y")
         day + "\u00a0" + MONTHS[month] + ' ' + year
@@ -45,7 +45,7 @@ module FrenchDates
     def jourEvenement(date)
         date = time(date)
         day_number  = date.strftime("%u")
-        day         = date.strftime("%e") # leading zero is replaced by a space
+        day         = date.strftime("%-d") # sans zéro ni espace en tête (« samedi 6 février »)
         month       = date.strftime("%m")
         year        = date.strftime("%Y")
         capitalize(DAYS[day_number]) + ' ' + day + "\u00a0" + MONTHS[month] + ' ' + year

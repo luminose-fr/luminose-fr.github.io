@@ -490,7 +490,7 @@
 
     var textePlace = $('[data-place-garde]');
     if (textePlace && blocage && garde.jusqua && window.LuminoseBlocage) {
-      window.LuminoseBlocage.afficher(textePlace, garde.jusqua, 'Cette place', function () { mesurer('Blocage expiré', { quoi: 'place' }); });
+      window.LuminoseBlocage.afficher(textePlace, garde.jusqua, 'Votre place', function () { mesurer('Blocage expiré', { quoi: 'place' }); });
     }
 
     // Le code promo : gestion dit ce qu'il reste à payer. Rien n'est gardé ici que le code.
@@ -607,7 +607,7 @@
           // Le brouillon de l'étape 1 a fait son temps : y revenir ne rouvre plus la saisie.
           if (etapeUne) sessionStorage.removeItem('luminose_questionnaire:' + etapeUne.page);
         } catch (e2) { /* rien à effacer */ }
-        if (textePlace && window.LuminoseBlocage) window.LuminoseBlocage.afficher(textePlace, '', 'Cette place');
+        if (textePlace && window.LuminoseBlocage) window.LuminoseBlocage.afficher(textePlace, '', 'Votre place');
         // Le stage, pour la page de fin : elle y lit s'il demande le questionnaire de santé.
         try { sessionStorage.setItem('luminose_inscription_evenement', evenement); } catch (e3) { /* la fin ne le dira pas */ }
         if (r.paiement.mode === 'aucun') {

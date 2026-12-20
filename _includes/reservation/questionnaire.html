@@ -15,8 +15,8 @@
   - evenements : pour un groupe, les dates proposées : des évènements du site, ou, dans
     une maquette, des dates écrites (id, date, heure, places). Quand la
     page s'ouvre depuis celle d'un évènement (?notion_page_id=<id>, que son bouton
-    « S'inscrire » porte déjà aujourd'hui), cette date est retenue et l'écran du choix
-    est remplacé par un écran d'accueil qui la rappelle ;
+    « S'inscrire » porte déjà aujourd'hui), cette date est retenue, l'écran du choix
+    disparaît et l'inscription commence par les coordonnées, qui la rappellent ;
   - intitule : pour un groupe ou une journée, la phrase qui la nomme ;
   - choix : « non » pour une inscription à un stage du site (Florent, 07/12/2026) : on
     arrive depuis la page du stage, qui l'a déjà choisi. Sans stage retenu, l'écran du
@@ -27,7 +27,6 @@
   - data-version : l'écran ou la question n'existe que dans cette version ;
   - data-si-coordonnees : écrans de la version complète, ou de la version de suivi
     quand la personne choisit de mettre ses informations à jour ;
-  - data-si-journee-retenue : l'accueil d'une inscription dont la date est déjà choisie ;
   - data-si-mineur : l'écran de l'autorisation parentale, entre 16 et 17 ans ;
   - l'écran « identite » ne demande que ce qui manque. Après une réservation sur le site,
     le nom et l'e-mail ne sont jamais redemandés : la séance les porte.
@@ -124,7 +123,6 @@ garder la place (js/blocage.js) — l'inscription part de la page du paiement. {
     {% include reservation/nav.html libelle="Commencer" %}
   </section>
   {% else %}
-  {% capture deroule %}{% if avec_questionnaire %}Vos coordonnées, puis le questionnaire de santé, obligatoire avant le stage (moins de 5&nbsp;minutes)&nbsp;; vous vérifiez tout avant de confirmer.{% else %}Vos coordonnées, puis vous vérifiez tout avant de confirmer.{% endif %}{% endcapture %}
   <section class="res-ecran" data-ecran="journee" data-nom-retour="Le stage">
     {% include reservation/retour.html %}
     {% if include.choix == "non" %}
@@ -134,7 +132,7 @@ garder la place (js/blocage.js) — l'inscription part de la page du paiement. {
     <div hidden>
     {% else %}
     <h1 id="t-journee" tabindex="-1">Choisissez votre stage</h1>
-    <p class="res-intro">{{ include.intitule }} {{ deroule }}</p>
+    <p class="res-intro">{{ include.intitule }}</p>
     {% endif %}
     <div class="res-panneau">
       <div class="res-choix" data-requis role="radiogroup" aria-labelledby="t-journee">
@@ -147,15 +145,19 @@ garder la place (js/blocage.js) — l'inscription part de la page du paiement. {
           {% comment %} Un stage sur plusieurs jours dit aussi son dernier jour (19/12/2026). {% endcomment %}
           {% assign e_j1 = e.date | date: "%Y-%m-%d" %}{% assign e_j2 = e.date_fin | date: "%Y-%m-%d" %}
           {% if e_j1 == e_j2 or e.date_fin == nil %}{% capture e_heure %}de {{ e.date | heure }} à {{ e.date_fin | heure }}{% endcapture %}{% else %}{% capture e_heure %}à {{ e.date | heure }}, jusqu'au {{ e.date_fin | jourEvenement | strip | downcase }} à {{ e.date_fin | heure }}{% endcapture %}{% endif %}
+          {% comment %} Rappelée en tête des coordonnées : sur plusieurs jours, en une phrase
+          (Florent, 20/12/2026), « Du samedi 13 février 2027 à 9 h 30 au dimanche 14 février à 17 h 00 ». {% endcomment %}
+          {% if e_j1 == e_j2 or e.date_fin == nil %}{% capture e_libelle %}{{ e_date }}, {{ e_heure }}{% endcapture %}{% else %}{% assign e_a1 = e.date | date: "%Y" %}{% assign e_a2 = e.date_fin | date: "%Y" %}{% capture e_fin %}{{ e.date_fin | jourEvenement | strip | downcase }}{% endcapture %}{% if e_a1 == e_a2 %}{% assign e_fin = e_fin | split: " " | pop | join: " " %}{% endif %}{% capture e_libelle %}Du {{ e.date | jourEvenement | strip | downcase }} à {{ e.date | heure }} au {{ e_fin }} à {{ e.date_fin | heure }}{% endcapture %}{% endif %}
           {% capture e_places %}{% if e.nombre_places_libres == 1 %}il reste 1 place{% elsif e.nombre_places_libres > 1 and e.nombre_places_libres <= 3 %}il reste {{ e.nombre_places_libres }} places{% endif %}{% endcapture %}
         {% else %}
           {% assign e_id = e.id %}
           {% assign e_date = e.date %}
           {% assign e_heure = e.heure %}
           {% assign e_places = e.places %}
+          {% capture e_libelle %}{{ e.date }}, {{ e.heure }}{% endcapture %}
         {% endif %}
         <div class="res-choix-option">
-          <input class="is-checkradio" id="journee-{{ forloop.index }}" type="radio" name="notion_page_id" value="{{ e_id }}" data-libelle="{{ e_date }}, {{ e_heure }}"{% if e.notion_page_id %}{% capture e_sante %}{% include reservation/stage-sante.html stage=e %}{% endcapture %} data-titre="{{ e.title | escape }}" data-adresse="{{ site.baseurl }}{{ e.url }}" data-debut="{{ e.date | date_to_xmlschema }}" data-fin="{{ e.date_fin | date_to_xmlschema }}" data-sante="{{ e_sante | strip }}"{% endif %}>
+          <input class="is-checkradio" id="journee-{{ forloop.index }}" type="radio" name="notion_page_id" value="{{ e_id }}" data-libelle="{{ e_libelle | strip }}"{% if e.notion_page_id %}{% capture e_sante %}{% include reservation/stage-sante.html stage=e %}{% endcapture %} data-titre="{{ e.title | escape }}" data-adresse="{{ site.baseurl }}{{ e.url }}" data-debut="{{ e.date | date_to_xmlschema }}" data-fin="{{ e.date_fin | date_to_xmlschema }}" data-sante="{{ e_sante | strip }}"{% endif %}>
           <label for="journee-{{ forloop.index }}">{{ e_date }}<span class="res-choix-detail">{{ e_heure }}{% if e_places and e_places != "" %} · {{ e_places }}{% endif %}</span></label>
         </div>
         {% endfor %}
@@ -164,16 +166,6 @@ garder la place (js/blocage.js) — l'inscription part de la page du paiement. {
     </div>
     {% if include.choix == "non" %}</div>{% else %}{% include reservation/nav.html %}{% endif %}
   </section>
-  {% comment %} La date vient de la page de l'évènement : on dit pour quoi on s'inscrit et
-  ce qui va suivre, au lieu de redemander la date. {% endcomment %}
-  <section class="res-ecran" data-ecran="accueil" data-si-journee-retenue data-nom-retour="Votre inscription">
-    {% include reservation/retour.html %}
-    <h1 tabindex="-1">Votre inscription</h1>
-    <p class="res-date" data-journee-libelle></p>
-    <p data-deroule>{{ include.intitule }} {{ deroule }}</p>
-    <p class="help res-garde" data-place-garde aria-live="polite" hidden></p>
-    {% include reservation/nav.html libelle="Commencer" %}
-  </section>
   {% endif %}
 
   {% comment %} Les coordonnées avant la santé, partout (Florent, 15/12/2026 : quoi, qui,
@@ -181,7 +173,18 @@ garder la place (js/blocage.js) — l'inscription part de la page du paiement. {
   Après une réservation sur le site, cet écran ne demande que ce qui manque. {% endcomment %}
   <section class="res-ecran" data-ecran="identite" data-nom-retour="Vos coordonnées">
     {% include reservation/retour.html %}
+    {% if contexte == "groupe" %}
+    {% comment %} Le premier écran d'une inscription à un stage (Florent, 20/12/2026) : l'accueil
+    qui rappelait la date n'ajoutait qu'un clic. La date et la place gardée passent ici, entre
+    le titre et le formulaire. Le stage complet (_includes/reservation/inscription-suite.html)
+    change le titre, dit pourquoi, retire le formulaire et mène à l'agenda. {% endcomment %}
+    <h1 tabindex="-1" data-titre-identite>Vos coordonnées</h1>
+    <p class="res-date" data-journee-libelle hidden></p>
+    <p class="help res-garde" data-place-garde aria-live="polite" hidden></p>
+    <p data-si-complet hidden>Toutes les places sont prises. Les prochains stages sont dans l'agenda.</p>
+    {% else %}
     <h1 tabindex="-1">Vos coordonnées</h1>
+    {% endif %}
     <div class="res-panneau res-coordonnees">
       {% comment %} La civilité, sur sa ligne, juste avant le prénom et le nom (Florent,
       03/12/2026), dans toutes les coordonnées (07/12/2026). Le questionnaire de santé
@@ -217,7 +220,6 @@ garder la place (js/blocage.js) — l'inscription part de la page du paiement. {
     {% if avec_questionnaire %}
     {% include reservation/nav.html %}
     {% else %}
-    {% if contexte == "groupe" %}<p class="help res-garde" data-place-garde hidden></p>{% endif %}
     {% include reservation/envoi.html %}
     {% include reservation/nav.html envoi="oui" libelle=bouton_envoi %}
     {% endif %}
@@ -232,6 +234,9 @@ garder la place (js/blocage.js) — l'inscription part de la page du paiement. {
   <section class="res-ecran" data-ecran="version" data-nom-retour="Votre expérience">
     {% include reservation/retour.html %}
     <h1 id="t-version" tabindex="-1">Avez-vous déjà fait du breathwork avec moi&nbsp;?</h1>
+    {% comment %} Pour un stage, le premier écran du questionnaire, après les coordonnées : sa
+    durée, dite une fois (Florent, 20/12/2026), puisque l'accueil qui la donnait a disparu. {% endcomment %}
+    {% if contexte == "groupe" %}<p class="res-intro">Comptez moins de 5 minutes.</p>{% endif %}
     <div class="res-panneau">
       <div class="res-choix" data-requis role="radiogroup" aria-labelledby="t-version">
         <div class="res-choix-option">
