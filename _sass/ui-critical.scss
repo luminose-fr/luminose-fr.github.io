@@ -595,9 +595,7 @@ body.accueil header.entete-ordinateur {
   z-index: 1;
   margin-top: -(v.$horizon-telephone);
   padding: 2.75rem var(--marge) 3.5rem;
-  border-radius: 50% 50% 0 0 / #{v.$horizon-telephone} #{v.$horizon-telephone} 0 0;
-  background-color: var(--fond);
-  box-shadow: 0 -1px 0 var(--horizon);
+  @include v.horizon(v.$horizon-telephone, $filet: true);
 
   // Le contenu des pages garde ses enveloppes (section.article > .container >
   // .content) : elles ne comptent plus dans la mise en page.
@@ -672,7 +670,7 @@ body.accueil header.entete-ordinateur {
   .clairiere {
     margin-top: -(v.$horizon-ordinateur);
     padding: 4rem var(--marge) 6.5rem;
-    border-radius: 50% 50% 0 0 / #{v.$horizon-ordinateur} #{v.$horizon-ordinateur} 0 0;
+    @include v.horizon(v.$horizon-ordinateur, $filet: true);
   }
 
   // Deux colonnes : le contenu (46rem au plus), et à droite l'auteur puis l'Oracle.
@@ -763,7 +761,7 @@ body.accueil header.entete-ordinateur {
 
   h1 { font-size: 1.75rem; }
   &::before { top: -0.5rem; right: -46px; width: 64px; height: 64px; box-shadow: inset 5px -4px 0 0 var(--fort); }
-  + .clairiere { margin-top: -32px; border-radius: 50% 50% 0 0 / 32px 32px 0 0; }
+  + .clairiere { margin-top: -32px; @include v.horizon(32px, $filet: true); }
 }
 
 .clairiere-centree > * { max-width: v.$colonne-parcours; margin-inline: auto; }
@@ -774,7 +772,7 @@ body.accueil header.entete-ordinateur {
 
     h1 { max-width: v.$colonne-parcours; margin-inline: auto; padding-right: 0; font-size: 2.6875rem; }
     &::before { top: -2.5rem; right: calc(50% - v.$colonne-parcours / 2 - 7rem); width: 104px; height: 104px; }
-    + .clairiere { margin-top: -(v.$horizon-telephone); border-radius: 50% 50% 0 0 / #{v.$horizon-telephone} #{v.$horizon-telephone} 0 0; }
+    + .clairiere { margin-top: -(v.$horizon-telephone); @include v.horizon(v.$horizon-telephone, $filet: true); }
   }
 }
 
@@ -794,6 +792,8 @@ body.accueil header.entete-ordinateur {
     --texte: #2A1845;
     color: #2A1845;
   }
+  .clairiere::before,
+  .clairiere::after,
   .ciel-page::before,
   .ciel-page::after { display: none; }
 }

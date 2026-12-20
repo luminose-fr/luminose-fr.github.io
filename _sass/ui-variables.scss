@@ -1,3 +1,5 @@
+@use "sass:math";
+
 // Les constantes de l'interface (Sass). Les couleurs que les règles emploient sont des
 // propriétés CSS, définies une fois par thème dans _sass/ui-theme.scss : les règles ne
 // connaissent que ces propriétés. Ces constantes ne servent qu'à les écrire, et à régler
@@ -67,6 +69,82 @@ $family-serif: 'Abril Display W05 Italic', serif;
 // --- Les formes ---
 $horizon-telephone: 56px;
 $horizon-ordinateur: 84px;
+
+// L'horizon, en arche régulière (essai du 20/12/2026) : le sommet d'une
+// ellipse plus large que l'écran, dont on ne voit que le haut. Sa demi-largeur vaut
+// $arche-largeur de l'écran (50 % : l'ancienne demi-ellipse, qui plonge à la verticale aux
+// bords ; 100 % : une arche presque plate) ; sa demi-hauteur R est réglée pour que, aux
+// bords, la flèche vaille $h : R = $h / (1 − √(1 − (50 % / $arche-largeur)²)). Une courbe
+// régulière d'un bord à l'autre, qui arrive sur les côtés en pente douce.
+// L'arche monte de $arche-monte × $h au-dessus du haut de l'élément : le sol
+// gagne sur le ciel, le contenu ne bouge pas.
+//
+// Le sol n'est pas arrondi lui-même : un pseudo-élément (::after), du sol, est découpé
+// par l'ellipse ; le filet de l'horizon est un second pseudo-élément (::before), la même
+// ellipse un pixel plus haut. L'élément ne porte son fond que sous l'arc : son contenu
+// n'est jamais rogné (l'image de tête passe au-dessus de l'horizon, entière).
+//   $h           la hauteur de l'arc aux bords ;
+//   $sol         la couleur du haut du sol ;
+//   $fond        le fond de l'élément sous l'arc (un dégradé), $sol par défaut ;
+//   $filet       le filet de l'horizon, var(--horizon) ;
+//   $forme-seule pour un pseudo-élément qui n'est que l'arc : la découpe, sur lui-même.
+$arche-largeur: 100%;
+$arche-monte: math.div(1, 6); // le tiers de la demi-hauteur essayée d’abord
+
+@function arche-monte($h) { @return $h * $arche-monte; }
+
+@function arche-rayon($h) {
+  $q: math.div(50%, $arche-largeur);
+  @return math.div($h, 1 - math.sqrt(1 - $q * $q));
+}
+
+@function arche($h, $haut: 0px) {
+  $r: arche-rayon($h);
+  @return ellipse($arche-largeur $r at 50% ($r + $haut));
+}
+
+@mixin horizon($h, $sol: var(--fond), $fond: null, $filet: false, $forme-seule: false) {
+  border-radius: 0;
+  @if $forme-seule {
+    clip-path: arche($h); // sans monter : les arcs des parcours gardent l’air sous les noms d’étapes
+  } @else {
+    $haut: 0px;
+    @if $filet { $haut: 1px; }
+    @if $fond == null { $fond: linear-gradient($sol, $sol); }
+    position: relative;
+    isolation: isolate;
+    box-shadow: none;
+    background: #{$fond} 0 #{$h + 1px} / 100% calc(100% - #{$h + 1px}) no-repeat;
+
+    &::after {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      top: $haut - arche-monte($h);
+      left: 0;
+      right: 0;
+      height: $h + 2px + arche-monte($h);
+      background-color: $sol;
+      clip-path: arche($h);
+      pointer-events: none;
+    }
+
+    @if $filet {
+      &::before {
+        content: "";
+        position: absolute;
+        z-index: -1;
+        top: -(arche-monte($h));
+        left: 0;
+        right: 0;
+        height: $h + 2px + arche-monte($h);
+        background-color: var(--horizon);
+        clip-path: arche($h);
+        pointer-events: none;
+      }
+    }
+  }
+}
 // La colonne des parcours sur ordinateur (pages sans menu) : le contenu, le titre, et
 // le logo de l'en-tête, qui s'aligne sur elle (Florent, 02/12/2026).
 $colonne-parcours: 42rem;

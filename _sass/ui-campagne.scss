@@ -193,8 +193,7 @@ body.campagne { background-color: var(--fond); }
   z-index: 1;
   margin-top: -(v.$horizon-telephone);
   padding-top: calc(6.5rem + 2rem);
-  border-radius: 50% 50% 0 0 / #{v.$horizon-telephone} #{v.$horizon-telephone} 0 0;
-  box-shadow: 0 -1px 0 var(--horizon);
+  @include v.horizon(v.$horizon-telephone, $filet: true);
 }
 
 .campagne-hero ~ .campagne-section .campagne-conteneur { max-width: 34rem; }
@@ -311,8 +310,7 @@ ol.campagne-chemin {
   position: relative;
   margin-top: 3.5rem;
   padding: 0 0 3rem;
-  border-radius: 50% 50% 0 0 / #{v.$horizon-telephone} #{v.$horizon-telephone} 0 0;
-  background: linear-gradient(180deg, var(--ciel-bas) 0, var(--soir) 55%, var(--nuit) 100%);
+  @include v.horizon(v.$horizon-telephone, $sol: var(--ciel-bas), $fond: linear-gradient(180deg, var(--ciel-bas) 0, var(--soir) 55%, var(--nuit) 100%));
   text-align: center;
   @include t.encre-du-ciel;
 
@@ -407,7 +405,7 @@ ol.campagne-chemin {
   .campagne-hero + .campagne-section {
     margin-top: -(v.$horizon-ordinateur);
     padding-top: 6.5rem;
-    border-radius: 50% 50% 0 0 / #{v.$horizon-ordinateur} #{v.$horizon-ordinateur} 0 0;
+    @include v.horizon(v.$horizon-ordinateur, $filet: true);
   }
 
   .campagne-hero ~ .campagne-section .campagne-conteneur { max-width: 68rem; }
@@ -461,7 +459,7 @@ ol.campagne-chemin {
   .campagne-final {
     margin-top: 2.5rem;
     padding: 4.5rem 0 4rem;
-    border-radius: 50% 50% 0 0 / #{v.$horizon-ordinateur} #{v.$horizon-ordinateur} 0 0;
+    @include v.horizon(v.$horizon-ordinateur, $sol: var(--ciel-bas), $fond: linear-gradient(180deg, var(--ciel-bas) 0, var(--soir) 55%, var(--nuit) 100%));
 
     .campagne-conteneur { max-width: 42rem; }
     h2 { font-size: 2.75rem; }

@@ -8,6 +8,7 @@
 // Les règles sont cantonnées à main.accueil : d'autres pages emploient les mêmes
 // classes du site pour d'autres blocs.
 // ============================================
+@use "sass:math";
 @use "ui-variables" as v;
 
 $tablette: 769px;
@@ -81,8 +82,7 @@ main.accueil {
   z-index: 1;
   margin-top: -(v.$horizon-telephone);
   padding: 0 var(--marge) 2.5rem;
-  border-radius: 50% 50% 0 0 / #{v.$horizon-telephone} #{v.$horizon-telephone} 0 0;
-  background: var(--fond);
+  @include v.horizon(v.$horizon-telephone);
 }
 
 .accueil-auteur {
@@ -265,8 +265,7 @@ main.accueil {
     --sur-plein: #{v.$encre};
     margin-top: 3rem;
     padding: 3.5rem var(--marge) 3rem;
-    border-radius: 50% 50% 0 0 / #{v.$horizon-telephone} #{v.$horizon-telephone} 0 0;
-    background: linear-gradient(180deg, var(--ciel-bas) 0, var(--soir) 58%, var(--nuit) 100%);
+    @include v.horizon(v.$horizon-telephone, $sol: var(--ciel-bas), $fond: linear-gradient(180deg, var(--ciel-bas) 0, var(--soir) 58%, var(--nuit) 100%));
     color: var(--texte);
 
     .title.is-2 { font-size: 2.25rem; line-height: 1.12; }
@@ -311,9 +310,7 @@ main.accueil {
   z-index: 1;
   margin-top: -(v.$horizon-telephone);
   padding: 3.5rem var(--marge) 1rem;
-  border-radius: 50% 50% 0 0 / #{v.$horizon-telephone} #{v.$horizon-telephone} 0 0;
-  background: var(--fond);
-  box-shadow: 0 -1px 0 var(--horizon);
+  @include v.horizon(v.$horizon-telephone, $filet: true);
 
   .temoignages { margin-top: 0; }
   .temoignages h3 { font-size: 2rem; }
@@ -387,7 +384,7 @@ main.accueil section.oracle {
     align-items: start;
     margin-top: -(v.$horizon-ordinateur);
     padding-bottom: 6.5rem;
-    border-radius: 50% 50% 0 0 / #{v.$horizon-ordinateur} #{v.$horizon-ordinateur} 0 0;
+    @include v.horizon(v.$horizon-ordinateur);
   }
 
   .accueil-auteur {
@@ -461,14 +458,21 @@ main.accueil section.oracle {
     min-height: 660px;
     margin-top: 0;
     padding: 6rem var(--marge) calc(5rem + #{v.$horizon-ordinateur});
-    overflow: hidden;
-    border-radius: 50% 50% 0 0 / #{v.$horizon-ordinateur} #{v.$horizon-ordinateur} 0 0;
-    box-shadow: 0 -1px 0 var(--horizon);
+    @include v.horizon(v.$horizon-ordinateur, $filet: true);
   }
 
+  // L'illustration s'arrête à l'horizon : un masque, l'ellipse de l'arche vue depuis sa
+  // boîte (elle commence à 34 % de la largeur : 50 − 34 = 16 %, soit 16 / 66 de la sienne)
+  // sur le haut, plein dessous. Une découpe (clip-path) rognerait le bas de l'image. Elle
+  // monte avec l'arche.
   .accueil-illustration {
+    $h: v.$horizon-ordinateur;
     position: absolute;
-    inset: 0 0 0 34%;
+    inset: -(v.arche-monte($h)) 0 0 34%;
+    $r: v.arche-rayon($h);
+    $masque: radial-gradient(#{math.div(v.$arche-largeur, 0.66)} #{$r} at #{math.div(16%, 0.66)} #{$r + 1px}, #000 99.7%, transparent 100%) 0 0 / 100% #{$h + 2px} no-repeat, linear-gradient(#000, #000) 0 #{$h + 1px} / 100% 100% no-repeat;
+    -webkit-mask: $masque;
+    mask: $masque;
 
     img {
       width: 100%;
@@ -494,7 +498,7 @@ main.accueil section.oracle {
   .accueil-temoignages {
     margin-top: -(v.$horizon-ordinateur);
     padding: 6rem var(--marge) 2rem;
-    border-radius: 50% 50% 0 0 / #{v.$horizon-ordinateur} #{v.$horizon-ordinateur} 0 0;
+    @include v.horizon(v.$horizon-ordinateur, $filet: true);
 
     .temoignages h3 { font-size: 3rem; }
     .temoignages-defile { margin-inline: calc(-1 * var(--marge)); padding-inline: var(--marge); scroll-padding-inline: var(--marge); }
