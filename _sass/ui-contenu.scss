@@ -301,7 +301,9 @@ section.article div.highlight:not(.cell) {
   display: block;
   margin: 0;
 
-  > .column { padding: 0; }
+  // Bulma donne 5/12 de la largeur à la colonne de l'image dès 769 px : ici, l'image
+  // puis la carte du résumé prennent chacune toute la largeur du contenu.
+  > .column { width: auto; padding: 0; }
 
   .banner-image-container {
     display: block;
@@ -345,6 +347,15 @@ section.article div.highlight:not(.cell) {
 @media screen and (min-width: $tablette) {
   .clairiere .section.article:first-child > .container > .content > .banner-image-container:first-child img,
   .clairiere .section.article:first-child > .container > .content > p:first-child > picture img { aspect-ratio: 2.3 / 1; }
+
+  // L'image du résumé d'un article aussi ; la carte de l'auteur monte avec elle, au-dessus
+  // de l'horizon, pour que les deux colonnes partent de la même ligne (20/12/2026).
+  .clairiere .content > .summary-container:first-child img { aspect-ratio: 2.3 / 1; }
+  .avec-banniere + .clairiere .clairiere-colonnes > .right-column {
+    position: relative;
+    z-index: 2;
+    margin-top: -11rem;
+  }
 }
 
 // Les liens de partage : des boutons contour, au plus simple.
@@ -501,9 +512,11 @@ section.article div.highlight:not(.cell) {
   }
 }
 
-// « Qui suis-je ? » : chaque section sur toute la largeur du contenu (1200 px au plus),
-// l'image à gauche (5/12), le texte à droite (7/12) (recette du 01/12/2026).
-body.qui .clairiere-seule > * { max-width: 1200px; }
+// Les pages d'une colonne (« Qui suis-je ? », les outils, l'Oracle) : chaque section sur
+// toute la largeur du contenu (1200 px au plus), l'image à gauche, le texte à droite
+// (recette du 01/12/2026). À 46rem, l'Oracle et les outils laissaient la moitié droite
+// vide sur ordinateur (20/12/2026). Les confirmations gardent leur colonne de 42rem.
+.gabarit-default .clairiere-seule > * { max-width: 1200px; }
 body.qui .content .colonne-logo img { display: block; max-width: 240px; margin: 0 auto; }
 
 @media screen and (min-width: $tablette) {
