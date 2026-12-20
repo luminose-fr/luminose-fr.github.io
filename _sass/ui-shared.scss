@@ -371,7 +371,9 @@ body.blog .content > .columns.is-multiline {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 1.25rem;
-  margin: 1.5rem 0 0;
+  // Sans marge au-dessus : le titre « Blog » est monté dans le ciel, la grille ouvre le
+  // contenu et s'aligne sur la carte de Florent, à droite (20/12/2026).
+  margin: 0;
 
   > .blog-card-container { width: auto; margin: 0; }
 }
