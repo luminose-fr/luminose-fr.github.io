@@ -458,17 +458,17 @@ main.accueil section.oracle {
     min-height: 660px;
     margin-top: 0;
     padding: 6rem var(--marge) calc(5rem + #{v.$horizon-ordinateur});
-    overflow: hidden;
     @include v.horizon(v.$horizon-ordinateur, $filet: true);
   }
 
   // L'illustration s'arrête à l'horizon : un masque, l'ellipse de l'arche vue depuis sa
   // boîte (elle commence à 34 % de la largeur : 50 − 34 = 16 %, soit 16 / 66 de la sienne)
-  // sur le haut, plein dessous. Une découpe (clip-path) rognerait le bas de l'image.
+  // sur le haut, plein dessous. Une découpe (clip-path) rognerait le bas de l'image. Elle
+  // monte avec l'arche.
   .accueil-illustration {
-    position: absolute;
-    inset: 0 0 0 34%;
     $h: v.$horizon-ordinateur;
+    position: absolute;
+    inset: -(v.arche-monte($h)) 0 0 34%;
     $r: v.arche-rayon($h);
     $masque: radial-gradient(#{math.div(v.$arche-largeur, 0.66)} #{$r} at #{math.div(16%, 0.66)} #{$r + 1px}, #000 99.7%, transparent 100%) 0 0 / 100% #{$h + 2px} no-repeat, linear-gradient(#000, #000) 0 #{$h + 1px} / 100% 100% no-repeat;
     -webkit-mask: $masque;

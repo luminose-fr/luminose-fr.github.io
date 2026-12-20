@@ -70,12 +70,14 @@ $family-serif: 'Abril Display W05 Italic', serif;
 $horizon-telephone: 56px;
 $horizon-ordinateur: 84px;
 
-// L'horizon, en arche régulière (essai du 20/12/2026, adouci le même jour) : le sommet d'une
+// L'horizon, en arche régulière (essai du 20/12/2026) : le sommet d'une
 // ellipse plus large que l'écran, dont on ne voit que le haut. Sa demi-largeur vaut
 // $arche-largeur de l'écran (50 % : l'ancienne demi-ellipse, qui plonge à la verticale aux
 // bords ; 100 % : une arche presque plate) ; sa demi-hauteur R est réglée pour que, aux
 // bords, la flèche vaille $h : R = $h / (1 − √(1 − (50 % / $arche-largeur)²)). Une courbe
 // régulière d'un bord à l'autre, qui arrive sur les côtés en pente douce.
+// L'arche monte de $arche-monte × $h au-dessus du haut de l'élément : le sol
+// gagne sur le ciel, le contenu ne bouge pas.
 //
 // Le sol n'est pas arrondi lui-même : un pseudo-élément (::after), du sol, est découpé
 // par l'ellipse ; le filet de l'horizon est un second pseudo-élément (::before), la même
@@ -86,7 +88,10 @@ $horizon-ordinateur: 84px;
 //   $fond        le fond de l'élément sous l'arc (un dégradé), $sol par défaut ;
 //   $filet       le filet de l'horizon, var(--horizon) ;
 //   $forme-seule pour un pseudo-élément qui n'est que l'arc : la découpe, sur lui-même.
-$arche-largeur: 70%;
+$arche-largeur: 100%;
+$arche-monte: 0.5;
+
+@function arche-monte($h) { @return $h * $arche-monte; }
 
 @function arche-rayon($h) {
   $q: math.div(50%, $arche-largeur);
@@ -101,7 +106,7 @@ $arche-largeur: 70%;
 @mixin horizon($h, $sol: var(--fond), $fond: null, $filet: false, $forme-seule: false) {
   border-radius: 0;
   @if $forme-seule {
-    clip-path: arche($h);
+    clip-path: arche($h); // sans monter : les arcs des parcours gardent l’air sous les noms d’étapes
   } @else {
     $haut: 0px;
     @if $filet { $haut: 1px; }
@@ -115,10 +120,10 @@ $arche-largeur: 70%;
       content: "";
       position: absolute;
       z-index: -1;
-      top: $haut;
+      top: $haut - arche-monte($h);
       left: 0;
       right: 0;
-      height: $h + 2px;
+      height: $h + 2px + arche-monte($h);
       background-color: $sol;
       clip-path: arche($h);
       pointer-events: none;
@@ -129,10 +134,10 @@ $arche-largeur: 70%;
         content: "";
         position: absolute;
         z-index: -1;
-        top: 0;
+        top: -(arche-monte($h));
         left: 0;
         right: 0;
-        height: $h + 2px;
+        height: $h + 2px + arche-monte($h);
         background-color: var(--horizon);
         clip-path: arche($h);
         pointer-events: none;
