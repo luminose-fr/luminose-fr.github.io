@@ -1277,9 +1277,9 @@ section.payer-seance .liste-evenements a.evenement .description {
   body.outil-respiration * { font-size: 14px; }
   body.outil-respiration .playpause,
   body.outil-respiration .stop,
-  body.outil-respiration .configure { top: 90%; }
-  body.outil-respiration .track-progress { top: 10%; }
-  body.outil-respiration .panel-config { top: 35%; }
+  body.outil-respiration .configure { top: calc(100% - 72px); }
+  body.outil-respiration .track-progress { top: 24px; }
+  body.outil-respiration .panel-config { bottom: 128px; }
 }
 
 // ============================================
