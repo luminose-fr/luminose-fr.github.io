@@ -1925,3 +1925,7 @@ $ciel-plein: linear-gradient(var(--ciel-haut), var(--ciel-haut)) fill 0 / 0 / 0 
   font-size: 0.9rem;
   color: var(--res-titre);
 }
+
+// Sa ligne est réservée tant que gestion n'a pas répondu (21/12/2026) : le texte arrive
+// sans pousser le formulaire.
+.res-garde[data-en-attente] { visibility: hidden; }

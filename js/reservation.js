@@ -683,12 +683,14 @@
     if (retenue) journee.dataset.inactif = '';
     rappelerLaDate(retenue);
     // Le sur-titre de l'inscription : l'évènement et sa date, dès qu'elle est connue
-    // (06/12/2026) ; « Inscription » avant. Le même libellé que gestion écrit dans ses
-    // e-mails : « Journée de breathwork holotropique — samedi 30 janvier ».
+    // (06/12/2026) ; « Inscription » avant : « Journée de breathwork holotropique — samedi
+    // 30 janvier ». Le script de la page (inscription-suite.html) le pose déjà au premier
+    // affichage ; ceci vaut pour une date choisie sur la page (maquettes).
     var poserLeSurtitre = function (radio) {
       var surtitre = document.querySelector('.res-surtitre');
-      if (!surtitre || !radio || !radio.dataset.titre) return;
-      var texte = radio.dataset.titre + ' — ' + datesDeLaJournee(radio.dataset.debut, radio.dataset.fin);
+      if (!surtitre || !radio || !radio.dataset.surtitre) return;
+      // Écrit à la construction (filtre datesCourtes, _plugins/french_dates.rb).
+      var texte = radio.dataset.surtitre;
       surtitre.firstElementChild.textContent = texte;
       surtitre.title = texte;
     };
@@ -708,48 +710,6 @@
       .replace(/(\d) h (?=\d)/g, '$1\u00a0h\u00a0')
       .replace(/(\d) h\b/g, '$1\u00a0h')
       .replace(/(\d) (?=(janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre)\b)/gi, '$1\u00a0');
-  }
-
-  // Le sur-titre du ciel : « samedi 30 janvier » pour un jour, à l'heure de Paris. Sur
-  // plusieurs jours, court, pour tenir sans points de suspension (Florent, 20/12/2026) :
-  // « 13 et 14 février », « 30 et 31 janvier, 1er février » jusqu'à trois jours, « du 27
-  // février au 2 mars » au-delà.
-  function datesDeLaJournee(debut, fin) {
-    // Dans la fonction : elle sert avant que le script n'ait atteint ces lignes.
-    var MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
-    var d = new Date(debut);
-    var f = fin ? new Date(fin) : null;
-    var jour = function (date) { return new Intl.DateTimeFormat('fr-CA', { timeZone: 'Europe/Paris' }).format(date); };
-    if (!f || isNaN(f) || jour(d) === jour(f)) {
-      return insecables(new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', weekday: 'long', day: 'numeric', month: 'long' }).format(d));
-    }
-    // Les jours du calendrier, du premier au dernier : [année, mois, jour].
-    var jours = [];
-    var courantJour = new Date(jour(d) + 'T12:00:00Z');
-    var dernier = jour(f);
-    while (jours.length < 62) {
-      var iso = courantJour.toISOString().slice(0, 10);
-      jours.push(iso.split('-').map(Number));
-      if (iso >= dernier) break;
-      courantJour.setUTCDate(courantJour.getUTCDate() + 1);
-    }
-    var quantieme = function (j) { return j[2] === 1 ? '1er' : String(j[2]); };
-    var avecMois = function (j) { return quantieme(j) + '\u00a0' + MOIS[j[1] - 1]; };
-    var premier = jours[0], fin2 = jours[jours.length - 1];
-    if (jours.length > 3) {
-      return 'du ' + (premier[1] === fin2[1] ? quantieme(premier) : avecMois(premier)) + ' au ' + avecMois(fin2);
-    }
-    // Groupés par mois : « 30 et 31 janvier », puis « 1er février ».
-    var groupes = [];
-    jours.forEach(function (j) {
-      var g = groupes[groupes.length - 1];
-      if (g && g[0][1] === j[1]) g.push(j); else groupes.push([j]);
-    });
-    return groupes.map(function (g) {
-      var noms = g.map(quantieme);
-      var liste = noms.length > 1 ? noms.slice(0, -1).join(', ') + ' et ' + noms[noms.length - 1] : noms[0];
-      return liste + '\u00a0' + MOIS[g[0][1] - 1];
-    }).join(', ');
   }
 
   // ——— La version, et la suite d'écrans qui en découle ———

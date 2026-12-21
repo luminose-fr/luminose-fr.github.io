@@ -44,6 +44,31 @@
         return;
       }
     }
+    // Le premier affichage, avant les scripts différés (21/12/2026) : sans quoi la page
+    // montre un instant tous ses écrans, « Inscription » dans le ciel, puis les remplace,
+    // et les blocs bougent. Le stage retenu : seul l'écran des coordonnées, sa date et le
+    // sur-titre. Le moteur d'écrans (js/reservation.js) arrive ensuite au même état.
+    var radioRetenu = null;
+    for (var k = 0; k < radios.length; k++) if (connue && radios[k].value === retenue) radioRetenu = radios[k];
+    if (radioRetenu) {
+      var identite = formulaire.querySelector('[data-ecran="identite"]');
+      Array.prototype.forEach.call(formulaire.querySelectorAll('.res-ecran'), function (e) { e.hidden = e !== identite; });
+      // Le retour vers la page du stage, à sa place devant le titre (comme poserLeRetour).
+      var lienStage = formulaire.querySelector('a[data-retour-page]');
+      if (lienStage && radioRetenu.dataset.adresse) {
+        lienStage.setAttribute('href', radioRetenu.dataset.adresse);
+        lienStage.querySelector('[data-retour-libelle]').textContent = 'Le stage';
+        identite.insertBefore(lienStage, identite.querySelector('[data-retour]') || identite.querySelector('h1'));
+        lienStage.hidden = false;
+      }
+      var dateRappelee = formulaire.querySelector('[data-journee-libelle]');
+      if (dateRappelee) { dateRappelee.textContent = radioRetenu.dataset.libelle; dateRappelee.hidden = false; }
+      var ciel = document.querySelector('.res-surtitre');
+      if (ciel && ciel.firstElementChild && radioRetenu.dataset.surtitre) {
+        ciel.firstElementChild.textContent = radioRetenu.dataset.surtitre;
+        ciel.title = radioRetenu.dataset.surtitre;
+      }
+    }
     if (retenue && !connue) {
       var titre = document.getElementById('t-journee');
       var consigne = titre && titre.parentNode.querySelector('.res-intro');
@@ -92,6 +117,7 @@
     }
     function montrer() {
       Array.prototype.forEach.call(textes, function (el, i) {
+        el.removeAttribute('data-en-attente');
         suiteDeLEcran(el, false);
         window.LuminoseBlocage.afficher(el, place ? place.jusqua : '', 'Votre place', i === 0 ? function () {
           formulaire.dispatchEvent(new CustomEvent('res:mesure', { detail: { nom: 'Blocage expiré', proprietes: { quoi: 'place' } } }));
@@ -100,6 +126,7 @@
     }
     function direComplet() {
       Array.prototype.forEach.call(textes, function (el) {
+        el.removeAttribute('data-en-attente');
         el.textContent = '';
         el.hidden = true;
         suiteDeLEcran(el, true);

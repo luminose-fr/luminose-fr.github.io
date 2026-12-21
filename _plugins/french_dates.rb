@@ -1,3 +1,5 @@
+require "date"
+
 module Jekyll
 module FrenchDates
     MONTHS = {"01" => "janvier", "02" => "février", "03" => "mars",
@@ -20,7 +22,7 @@ module FrenchDates
     
             # http://man7.org/linux/man-pages/man3/strftime.3.html
     def dateFrancaise(date)
-        day = time(date).strftime("%e") # leading zero is replaced by a space
+        day = time(date).strftime("%-d") # sans zéro ni espace en tête
         month = time(date).strftime("%m")
         year = time(date).strftime("%Y")
         day + "\u00a0" + MONTHS[month] + ' ' + year
@@ -40,6 +42,31 @@ module FrenchDates
         month       = date.strftime("%m")
         year        = date.strftime("%Y")
         day + "\u00a0" + MONTHS[month] + ' ' + year
+    end
+
+    # Les dates d'un stage, courtes, pour le sur-titre du ciel de l'inscription, qui ne
+    # se coupe jamais (Florent, 20/12/2026) : « samedi 30 janvier » pour un jour ; sur
+    # plusieurs, « 13 et 14 février », « 30 et 31 janvier, 1er février » jusqu'à trois
+    # jours, « du 27 février au 2 mars » au-delà. Calculées ici, et non dans le script,
+    # pour que la page les porte dès son premier affichage, sans que rien ne bouge.
+    def datesCourtes(debut, fin)
+        d = time(debut)
+        f = fin.nil? || fin.to_s.empty? ? d : time(fin)
+        j1 = Date.new(d.year, d.month, d.day)
+        j2 = Date.new(f.year, f.month, f.day)
+        quantieme = lambda { |j| j.day == 1 ? '1er' : j.day.to_s }
+        mois = lambda { |j| MONTHS[format('%02d', j.month)] }
+        return DAYS[j1.cwday.to_s] + ' ' + j1.day.to_s + "\u00a0" + mois.call(j1) if j2 <= j1
+        jours = (j1..j2).to_a
+        if jours.length > 3
+            debut_texte = j1.month == j2.month ? quantieme.call(j1) : quantieme.call(j1) + "\u00a0" + mois.call(j1)
+            return 'du ' + debut_texte + ' au ' + quantieme.call(j2) + "\u00a0" + mois.call(j2)
+        end
+        jours.chunk { |j| [j.year, j.month] }.map { |_, groupe|
+            noms = groupe.map { |j| quantieme.call(j) }
+            liste = noms.length > 1 ? noms[0..-2].join(', ') + ' et ' + noms[-1] : noms[0]
+            liste + "\u00a0" + mois.call(groupe[0])
+        }.join(', ')
     end
 
     def jourEvenement(date)

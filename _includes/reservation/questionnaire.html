@@ -157,7 +157,7 @@ garder la place (js/blocage.js) — l'inscription part de la page du paiement. {
           {% capture e_libelle %}{{ e.date }}, {{ e.heure }}{% endcapture %}
         {% endif %}
         <div class="res-choix-option">
-          <input class="is-checkradio" id="journee-{{ forloop.index }}" type="radio" name="notion_page_id" value="{{ e_id }}" data-libelle="{{ e_libelle | strip }}"{% if e.notion_page_id %}{% capture e_sante %}{% include reservation/stage-sante.html stage=e %}{% endcapture %} data-titre="{{ e.title | escape }}" data-adresse="{{ site.baseurl }}{{ e.url }}" data-debut="{{ e.date | date_to_xmlschema }}" data-fin="{{ e.date_fin | date_to_xmlschema }}" data-sante="{{ e_sante | strip }}"{% endif %}>
+          <input class="is-checkradio" id="journee-{{ forloop.index }}" type="radio" name="notion_page_id" value="{{ e_id }}" data-libelle="{{ e_libelle | strip }}"{% if e.notion_page_id %}{% capture e_sante %}{% include reservation/stage-sante.html stage=e %}{% endcapture %} data-surtitre="{{ e.title | escape }} — {{ e.date | datesCourtes: e.date_fin }}" data-adresse="{{ site.baseurl }}{{ e.url }}" data-sante="{{ e_sante | strip }}"{% endif %}>
           <label for="journee-{{ forloop.index }}">{{ e_date }}<span class="res-choix-detail">{{ e_heure }}{% if e_places and e_places != "" %} · {{ e_places }}{% endif %}</span></label>
         </div>
         {% endfor %}
@@ -180,7 +180,8 @@ garder la place (js/blocage.js) — l'inscription part de la page du paiement. {
     change le titre, dit pourquoi, retire le formulaire et mène à l'agenda. {% endcomment %}
     <h1 tabindex="-1" data-titre-identite>Vos coordonnées</h1>
     <p class="res-date" data-journee-libelle hidden></p>
-    <p class="help res-garde" data-place-garde aria-live="polite" hidden></p>
+    {% comment %} Sa ligne est gardée, vide, jusqu'à la réponse de gestion : rien ne bouge à son arrivée. {% endcomment %}
+    <p class="help res-garde" data-place-garde data-en-attente aria-live="polite">&nbsp;</p>
     <p data-si-complet hidden>Toutes les places sont prises. Les prochains stages sont dans l'agenda.</p>
     {% else %}
     <h1 tabindex="-1">Vos coordonnées</h1>
