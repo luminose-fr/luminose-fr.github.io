@@ -16,7 +16,13 @@
   {% if page.preload_image %}
   <link rel="preload" as="image" type="image/webp" href="{{ page.preload_image }}">
   {% endif %}
+  {% comment %} Les trois polices du premier écran, demandées dès la tête de la page
+  (21/12/2026) : le texte (Futura Book), les titres (Abril) et les boutons (Futura
+  Medium). Sans quoi les deux dernières ne partaient qu'après la lecture des feuilles de
+  style, et les titres changeaient de police sous les yeux. {% endcomment %}
   <link rel="preload" as="font" type="font/woff2" href="/fonts/5313918/7a337894-f253-4a5d-a63e-0d8275cedec5.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="/fonts/5197317/e95ab4d7-0b64-43c7-88ec-c70de2273848.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="/fonts/ext/ext2.woff2" crossorigin>
   {% comment %}
     Le suffixe ?v= change à chaque build. Sans lui, le navigateur garde ces
     feuilles de style jusqu'à 31 jours (cache-control: max-age=2678400) et ne
