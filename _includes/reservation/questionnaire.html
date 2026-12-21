@@ -226,6 +226,8 @@ garder la place (js/blocage.js) — l'inscription part de la page du paiement. {
     {% endif %}
   </section>
 
+  {% if contexte == "groupe" %}{% include reservation/facturation.html %}{% endif %}
+
   {% if avec_questionnaire %}
   {% comment %} ——— La question qui décide de la version. Le serveur ne la déduit jamais :
   afficher ce qu'il sait d'une adresse e-mail dirait à n'importe qui si cette personne

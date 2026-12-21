@@ -456,6 +456,9 @@
     // minutes, que gestion rend à l'inscription.
     var questionnaireJoint = garde.questionnaire && typeof garde.questionnaire === 'object' ? garde.questionnaire : null;
     var blocage = /^[A-Za-z0-9_-]{16,64}$/.test(String(garde.blocage || '')) ? garde.blocage : null;
+    var adresseJointe = garde.adresse && typeof garde.adresse === 'object' && garde.adresse.adresse
+      ? { adresse: String(garde.adresse.adresse), code_postal: String(garde.adresse.code_postal || ''), ville: String(garde.adresse.ville || ''), pays: String(garde.adresse.pays || 'FR') }
+      : null;
     Array.prototype.forEach.call(racine.querySelectorAll('[data-si-payant]'), function (el) { el.hidden = offert; });
     var reglement = $('[data-vue="coordonnees"] .res-reglement');
     var aideCarte = $('[data-vue="coordonnees"] [data-reglement-carte]');
@@ -583,6 +586,8 @@
         site_web: form.elements.site_web.value,
       };
       if (questionnaireJoint) envoi.questionnaire = questionnaireJoint;
+      // L'adresse de facturation de l'étape 1 (21/12/2026), sans rien d'autre que ses quatre champs.
+      if (adresseJointe) envoi.adresse = adresseJointe;
       if (blocage) envoi.blocage = blocage;
       if (codeApplique) envoi.code_promo = codeApplique;
       appeler('/v1/inscriptions', envoi).then(function (r) {
@@ -595,8 +600,8 @@
           // Le code ne vaut plus (sa dernière utilisation vient d'être prise, ou il a pris fin).
           if (r.motif === 'code_invalide') { retirerCode(); erreurCode.hidden = false; return champCode.focus(); }
           if (r.motif === 'invalide' && r.champs && r.champs.indexOf('evenement') >= 0) return montrer('sans-journee');
-          // Le questionnaire manque ou ne passe pas : on reprend l'inscription à l'étape 1.
-          if (r.motif === 'invalide' && r.champs && r.champs.some(function (c) { return /^questionnaire/.test(c); })) return montrer('sans-identite');
+          // Le questionnaire ou l'adresse manque ou ne passe pas : on reprend l'inscription à l'étape 1.
+          if (r.motif === 'invalide' && r.champs && r.champs.some(function (c) { return /^(questionnaire|adresse)/.test(c); })) return montrer('sans-identite');
           return montrer('panne');
         }
         reference = r.inscription;

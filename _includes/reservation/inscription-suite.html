@@ -173,6 +173,8 @@
           // Le questionnaire, joint à l'inscription quand elle partira (packages/contrat,
           // questionnaireJoint) ; et la place gardée, que gestion rend à l'inscription.
           questionnaire: e.detail && e.detail.questionnaire ? e.detail.questionnaire : null,
+          // L'adresse de facturation, saisie après les coordonnées (21/12/2026) ; rien si gestion la connaît.
+          adresse: e.detail && e.detail.adresse ? e.detail.adresse : null,
           blocage: place && place.evenement === v('notion_page_id') ? place.blocage : null,
           jusqua: place && place.evenement === v('notion_page_id') ? place.jusqua : null,
           // Le retour de la page du paiement (17/12/2026) : cette page, sur l'écran quitté.

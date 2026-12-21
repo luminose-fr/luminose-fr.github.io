@@ -81,119 +81,52 @@
     var indice = form.querySelectorAll('[data-reglement-carte]');
     Array.prototype.forEach.call(indice, function (el) { el.hidden = !(carte && carte.checked); });
   }
-  // Par virement, l'adresse de facturation (Florent, 18/12/2026) : Qonto ne facture pas
-  // sans elle. Trois champs, et le pays pour une séance à distance (sans espèces, c'est
-  // qu'elle l'est) ; ils ne se montrent, et ne s'exigent, qu'avec le virement. La même
-  // disposition que l'adresse de la page de paiement (payer-seance.html) : code postal court
-  // et ville sur une ligne, mêmes limites, mêmes pays.
-  var PAYS = [['FR', 'France'], ['BE', 'Belgique'], ['CH', 'Suisse'], ['LU', 'Luxembourg'], ['MC', 'Monaco'], ['ES', 'Espagne']];
-  function champAdresse(id, libelle, nom, auto, erreur, max, classe, format) {
-    var div = document.createElement('div');
-    div.className = 'res-champ' + (classe ? ' ' + classe : '');
-    div.setAttribute('data-requis', '');
-    var label = document.createElement('label');
-    label.htmlFor = id;
-    label.textContent = libelle;
-    var champ = document.createElement('input');
-    champ.className = 'input is-purple-bordered';
-    champ.id = id;
-    champ.type = 'text';
-    champ.name = nom;
-    champ.setAttribute('autocomplete', auto);
-    champ.maxLength = max;
-    if (format) champ.dataset.format = format;
-    var aide = document.createElement('p');
-    aide.className = 'help is-danger res-erreur';
-    aide.textContent = erreur;
-    div.appendChild(label); div.appendChild(champ); div.appendChild(aide);
-    return div;
-  }
-  function ajouterAdresseVirement(bloc) {
-    if (!bloc || bloc.querySelector('[data-adresse-virement]')) return;
-    var prefixe = (form.id || 'res') + '-virement';
-    var zone = document.createElement('div');
-    zone.className = 'res-adresse-virement';
-    zone.setAttribute('data-adresse-virement', '');
-    zone.setAttribute('role', 'group');
-    zone.setAttribute('aria-labelledby', prefixe + '-titre');
-    zone.hidden = true;
-    var intro = document.createElement('p');
-    intro.className = 'res-intro';
-    intro.id = prefixe + '-titre';
-    intro.textContent = 'Votre adresse, pour la facture';
-    zone.appendChild(intro);
-    var panneau = document.createElement('div');
-    panneau.className = 'res-panneau';
-    zone.appendChild(panneau);
-    panneau.appendChild(champAdresse(prefixe + '-adresse', 'Adresse', 'virement[adresse]', 'street-address', 'Indiquez votre adresse.', 200));
-    var ligne = document.createElement('div');
-    ligne.className = 'res-champs-ligne-large';
-    ligne.appendChild(champAdresse(prefixe + '-cp', 'Code postal', 'virement[code_postal]', 'postal-code', 'Indiquez votre code postal.', 12, 'res-champ-court', 'codePostal'));
-    ligne.appendChild(champAdresse(prefixe + '-ville', 'Ville', 'virement[ville]', 'address-level2', 'Indiquez votre ville.', 80));
-    panneau.appendChild(ligne);
-    if (!bloc.querySelector('input[name="paiement"][value="especes"]')) {
-      var champPays = document.createElement('div');
-      champPays.className = 'res-champ';
-      var lab = document.createElement('label');
-      lab.htmlFor = prefixe + '-pays';
-      lab.textContent = 'Pays';
-      var enveloppe = document.createElement('div');
-      enveloppe.className = 'select';
-      var choix = document.createElement('select');
-      choix.className = 'is-purple-bordered';
-      choix.id = prefixe + '-pays';
-      choix.name = 'virement[pays]';
-      choix.setAttribute('autocomplete', 'country');
-      PAYS.forEach(function (p) { var o = document.createElement('option'); o.value = p[0]; o.textContent = p[1]; choix.appendChild(o); });
-      enveloppe.appendChild(choix);
-      champPays.appendChild(lab); champPays.appendChild(enveloppe);
-      panneau.appendChild(champPays);
-    }
-    // Juste sous « Par virement » (Florent, 19/12/2026) : sous les espèces, elle laissait
-    // croire qu'elles la demandaient aussi.
-    var optionVirement = bloc.querySelector('input[name="paiement"][value="virement"]');
-    optionVirement = optionVirement && optionVirement.closest('.res-choix-option');
-    if (optionVirement) optionVirement.parentNode.insertBefore(zone, optionVirement.nextSibling);
-    else bloc.appendChild(zone);
-    suivreLeVirement();
-  }
-  function suivreLeVirement() {
-    var virement = form.querySelector('input[name="paiement"][value="virement"]:checked');
-    tous('[data-adresse-virement]').forEach(function (zone) { zone.hidden = !virement; });
-    if (virement) reprendreLAdresse();
-  }
-  // L'adresse déjà donnée dans le questionnaire de santé (une séance de breathwork, 19/12/2026) :
-  // reprise dans celle du virement, qui reste modifiable. Un champ vide, ou encore tel qu'on l'a
-  // repris, suit l'adresse du questionnaire si elle a été corrigée entre-temps ; un champ que la
-  // personne a changé elle-même ne bouge plus.
-  function reprendreLAdresse() {
-    [['adresse', 'adresse'], ['code_postal', 'code_postal'], ['ville', 'ville']].forEach(function (c) {
-      var source = form.elements['coordonnees_participant[' + c[0] + ']'];
-      var cible = form.elements['virement[' + c[1] + ']'];
-      if (!source || !cible || source.disabled) return;
-      var actuel = cible.value.trim();
-      if (actuel && actuel !== cible.dataset.repris) return;
-      var valeur = String(source.value || '').trim().slice(0, cible.maxLength > 0 ? cible.maxLength : 200);
-      if (!valeur) return;
-      cible.value = valeur;
-      cible.dataset.repris = valeur;
-    });
-  }
-  // L'adresse qui part avec la réservation, par virement seulement.
-  function adresseDuVirement() {
-    var virement = form.querySelector('input[name="paiement"][value="virement"]:checked');
-    if (!virement) return null;
-    var lire = function (nom) { return form.elements[nom] ? String(form.elements[nom].value || '').trim() : ''; };
-    return { adresse: lire('virement[adresse]'), code_postal: lire('virement[code_postal]'), ville: lire('virement[ville]'), pays: lire('virement[pays]') || 'FR' };
-  }
-  form.addEventListener('change', function (e) { if (e.target && e.target.name === 'paiement') { suivreLeReglement(); suivreLeVirement(); } });
-  ajouterAdresseVirement(form.querySelector('[data-reglement]'));
+  form.addEventListener('change', function (e) { if (e.target && e.target.name === 'paiement') suivreLeReglement(); });
   document.addEventListener('DOMContentLoaded', suivreLeReglement);
   if (!rendezVous) {
     try {
       var lueEnAttente = JSON.parse(sessionStorage.getItem(CLE_ATTENTE) || 'null');
       if (lueEnAttente && lueEnAttente.page === location.pathname && lueEnAttente.reservation && lueEnAttente.retour) enAttente = lueEnAttente;
     } catch (e) { /* sans stockage, le questionnaire part seul, comme avant */ }
+  }
+
+  // ——— L'adresse de facturation (Florent, 21/12/2026) ———
+  // Une fois, sur l'écran qui suit les coordonnées (_includes/reservation/facturation.html),
+  // pour toute séance payante et tout stage, quel que soit le règlement. En quittant les
+  // coordonnées, on demande à gestion s'il la connaît (POST /v1/adresse/connue) : il ne
+  // répond que oui ou non, jamais l'adresse. Sans réponse, l'écran s'affiche.
+  var ecranFacturation = form.querySelector('[data-ecran="facturation"]');
+  var adresseADemander = null;
+  var identiteVerifiee = null;
+  var enVerification = false;
+  function lu(nom) {
+    var champ = form.elements[nom];
+    return champ ? String(champ.value || '').trim() : '';
+  }
+  // Les coordonnées que l'écran vient de saisir : celles du rendez-vous (identite[…]) ou
+  // celles de l'inscription à un stage (coordonnees_participant[…]).
+  function identitePourLAdresse() {
+    var rdv = !!form.elements['identite[prenom]'];
+    var p = rdv ? 'identite' : 'coordonnees_participant';
+    var civ = lu(rdv ? 'identite[civilite]' : 'coordonnees_participant[genre]');
+    return {
+      civilite: civ === 'Mme' || civ === 'M.' ? civ : null,
+      prenom: lu(p + '[prenom]'),
+      nom: lu(p + '[nom]'),
+      email: lu(p + '[email]'),
+      telephone: lu(p + '[telephone]') || null,
+    };
+  }
+  // L'adresse saisie sur l'écran, complète, ou rien (l'écran sauté : gestion la connaît).
+  function adresseDeFacturation() {
+    if (!ecranFacturation || adresseADemander === false) return null;
+    var a = { adresse: lu('facturation[adresse]'), code_postal: lu('facturation[code_postal]'), ville: lu('facturation[ville]'), pays: lu('facturation[pays]') || 'FR' };
+    return a.adresse && a.code_postal && a.ville ? a : null;
+  }
+  // Déjà donnée dans ce parcours (ici, ou sur la page du rendez-vous qui précède ce
+  // questionnaire) : l'écran d'adresse du questionnaire de santé ne la redemande pas.
+  function adresseDejaDonnee() {
+    return !!(adresseDeFacturation() || (enAttente && enAttente.reservation && enAttente.reservation.adresse));
   }
 
   // ——— La mesure des étapes (Mixpanel) ———
@@ -354,7 +287,6 @@
       bloc.appendChild(question);
       bloc.appendChild(groupe);
       placeReglement.parentNode.replaceChild(bloc, placeReglement);
-      ajouterAdresseVirement(bloc);
     } else if (placeReglement) {
       placeReglement.parentNode.removeChild(placeReglement);
     }
@@ -738,6 +670,8 @@
     var miseAJour = hypothese && 'miseAJour' in hypothese ? hypothese.miseAJour : reprise() === 'mettre-a-jour';
     if ('inactif' in ecran.dataset) return false;
     if (ecran.dataset.version && ecran.dataset.version !== v) return false;
+    if ('siAdresse' in ecran.dataset) return adresseADemander !== false;
+    if (ecran.dataset.ecran === 'adresse' && adresseDejaDonnee()) return false;
     if ('siCoordonnees' in ecran.dataset) return v === 'complet' || (v === 'suivi' && miseAJour);
     if ('siMineur' in ecran.dataset) return !hypothese && estMineur();
     return true;
@@ -918,7 +852,12 @@
   }
 
   function avancer(parLHistorique) {
-    if (enTransition || enEnvoi || !verifier(courant, true)) return;
+    if (enTransition || enEnvoi || enVerification || !verifier(courant, true)) return;
+    if (!parLHistorique && courant.dataset.ecran === 'identite' && ecranFacturation) {
+      var id = identitePourLAdresse();
+      var cleId = [id.prenom, id.nom, id.email, id.telephone || ''].join('|').toLowerCase();
+      if (cleId !== identiteVerifiee) return verifierLAdresse(id, cleId);
+    }
     var suite = actifs();
     var suivant = suite[suite.indexOf(courant) + 1];
     if (!suivant) {
@@ -931,6 +870,39 @@
       history.pushState({ ecran: suivant.dataset.ecran, rang: rang }, '');
     }
     montrer(suivant, 1);
+  }
+
+  // Gestion connaît-il l'adresse de ces coordonnées ? Sans API (maquettes, local), sans
+  // réponse en 8 s ou sur un refus, l'écran s'affiche : mieux vaut la demander que s'en passer.
+  function verifierLAdresse(id, cleId) {
+    var bouton = courant.querySelector('.res-nav [data-suivant]');
+    function conclure(aDemander) {
+      clearTimeout(delai);
+      enVerification = false;
+      if (bouton) { bouton.disabled = false; bouton.classList.remove('is-loading'); }
+      adresseADemander = aDemander;
+      identiteVerifiee = cleId;
+      // Le saut vaut pour ces coordonnées-là : changées, on redemande.
+      if (!aDemander) tous('input, select', ecranFacturation).forEach(function (c) { if (c.type !== 'hidden') c.value = c.tagName === 'SELECT' ? 'FR' : ''; });
+      avancer();
+    }
+    var delai = null;
+    if (!form.dataset.api || maquette) { identiteVerifiee = cleId; adresseADemander = true; return avancer(); }
+    enVerification = true;
+    if (bouton) { bouton.disabled = true; bouton.classList.add('is-loading'); }
+    var fini = false;
+    var une = function (aDemander) { if (fini) return; fini = true; conclure(aDemander); };
+    delai = setTimeout(function () { une(true); }, 8000);
+    var corps = { identite: id };
+    if (form.elements.site_web) corps.site_web = form.elements.site_web.value;
+    fetch(form.dataset.api.replace(/\/$/, '') + '/v1/adresse/connue', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(corps),
+      credentials: 'omit',
+    }).then(function (r) { return r.json(); }).then(function (r) {
+      une(!(r && r.ok === true && r.a_demander === false));
+    }, function () { une(true); });
   }
 
   function reculer() {
@@ -1031,6 +1003,8 @@
       // Le nom de l'écran quitté : la page suivante le donne à son retour, quand rien n'est
       // encore parti (le questionnaire qui suit le rendez-vous, le paiement d'un stage).
       depart.nomRetour = courant.dataset.nomRetour || null;
+      // L'adresse de facturation d'un stage : elle part avec l'inscription, de la page du paiement.
+      if (contexte === 'groupe') depart.adresse = adresseDeFacturation();
       // Revenu d'un créneau pris : le même repère qu'au premier passage, pour que le
       // questionnaire retrouve ses réponses.
       var precedente = null;
@@ -1308,8 +1282,9 @@
     // Le règlement choisi d'une séance payante : carte, virement, espèces (16/12/2026).
     var reglement = form.querySelector('input[name="paiement"]:checked');
     if (reglement) envoi.paiement = reglement.value;
-    var adresseVirement = adresseDuVirement();
-    if (adresseVirement) envoi.adresse = adresseVirement;
+    // L'adresse de facturation, saisie sur son écran (21/12/2026).
+    var adresseSaisie = adresseDeFacturation();
+    if (adresseSaisie) envoi.adresse = adresseSaisie;
     // Le créneau gardé (js/reservation-rdv.js) : gestion le rend à l'envoi.
     if (/^[A-Za-z0-9_-]{16,64}$/.test(form.dataset.blocage || '')) envoi.blocage = form.dataset.blocage;
     return envoi;
@@ -1330,13 +1305,10 @@
     delete envoi.conditions;
     delete envoi.liste_attente;
     delete envoi.paiement;
-    delete envoi.adresse;
     if (form.elements.conditions && form.elements.conditions.checked) envoi.conditions = { acceptees: true, version: 1 };
     if (form.elements.liste_attente) envoi.liste_attente = !!form.elements.liste_attente.checked;
     var reglement = form.querySelector('input[name="paiement"]:checked');
     if (reglement) envoi.paiement = reglement.value;
-    var adresseVirement = adresseDuVirement();
-    if (adresseVirement) envoi.adresse = adresseVirement;
     return envoi;
   }
 
@@ -1376,14 +1348,16 @@
       declaration: true,
       accord: { accepte: true, version: 1 },
     };
+    var facture = adresseDeFacturation() || (enAttente && enAttente.reservation ? enAttente.reservation.adresse : null);
     if (version !== 'suivi' || valeur('coordonnees_reprises') === 'oui') {
       envoi.coordonnees = {
         civilite: civilite(valeur('coordonnees_participant[genre]')),
         date_naissance: dateIso(valeur('coordonnees_participant[date-naissance]')),
         profession: valeur('coordonnees_participant[profession]'),
-        adresse: valeur('coordonnees_participant[adresse]'),
-        code_postal: valeur('coordonnees_participant[code_postal]'),
-        ville: valeur('coordonnees_participant[ville]'),
+        // Déjà donnée pour la facture : l'écran d'adresse du questionnaire ne s'est pas affiché.
+        adresse: valeur('coordonnees_participant[adresse]') || (facture && facture.adresse) || null,
+        code_postal: valeur('coordonnees_participant[code_postal]') || (facture && facture.code_postal) || null,
+        ville: valeur('coordonnees_participant[ville]') || (facture && facture.ville) || null,
       };
       envoi.confiance = {
         civilite: civilite(valeur('coordonnees_secours[genre]')),

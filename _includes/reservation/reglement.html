@@ -6,8 +6,9 @@
   qui n'aboutit pas ne défait rien : le rendez-vous reste.
 
   Paramètres : id (le préfixe des identifiants), especes (« non » pour une séance à
-  distance). js/reservation.js reprend ce bloc pour le dernier écran du questionnaire, et
-  y ajoute l'adresse de facturation, demandée avec le virement (Florent, 18/12/2026).
+  distance). js/reservation.js reprend ce bloc pour le dernier écran du questionnaire.
+  L'adresse de facturation n'est plus demandée ici : elle a son écran, après les
+  coordonnées, quel que soit le règlement (_includes/reservation/facturation.html, 21/12/2026).
 {% endcomment %}
 {% assign prefixe = include.id | default: "rdv-reglement" %}
 <div class="res-reglement" data-reglement>
@@ -19,7 +20,7 @@
     </div>
     <div class="res-choix-option">
       <input class="is-checkradio" id="{{ prefixe }}-virement" type="radio" name="paiement" value="virement">
-      <label for="{{ prefixe }}-virement">Par virement<span class="res-choix-detail">Dès que possible&nbsp;: les coordonnées bancaires sont dans l'e-mail de confirmation. Votre adresse est demandée pour la facture.</span></label>
+      <label for="{{ prefixe }}-virement">Par virement<span class="res-choix-detail">Dès que possible&nbsp;: les coordonnées bancaires sont dans l'e-mail de confirmation.</span></label>
     </div>
     {% unless include.especes == "non" %}
     <div class="res-choix-option">

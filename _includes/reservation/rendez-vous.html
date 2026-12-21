@@ -241,6 +241,8 @@
     {% include reservation/nav.html %}
   </section>
 
+  {% if payant %}{% if type == "seance_distance" %}{% include reservation/facturation.html pays="oui" %}{% else %}{% include reservation/facturation.html %}{% endif %}{% endif %}
+
   {% if type == "rencontre" %}
   {% comment %} ——— Les trois questions de la rencontre, mot pour mot celles d'aujourd'hui ——— {% endcomment %}
   <section class="res-ecran" data-ecran="questions" data-nom-retour="Avant notre échange">

@@ -1,0 +1,54 @@
+{% comment %}
+  L'adresse de facturation (Florent, 21/12/2026) : demandée une fois, juste après les
+  coordonnées, pour toute séance payante et tout stage, quel que soit le règlement. Qonto ne
+  facture pas sans elle. Les rencontres offertes ne l'incluent pas.
+
+  L'écran ne s'affiche que si gestion ne la connaît pas : js/reservation.js le lui demande
+  en quittant les coordonnées (POST /v1/adresse/connue). Gestion ne répond « connue » que si
+  le prénom, le nom, l'e-mail et le téléphone désignent la même fiche, et ne rend jamais
+  l'adresse. Plus loin, le questionnaire de santé ne la redemande pas.
+
+  La disposition et le contrôle sont ceux de l'adresse du questionnaire et de la page de
+  paiement : code postal court et ville sur une ligne à partir de la tablette.
+  Paramètre : pays (« oui » pour une séance à distance : le pays est demandé ; sinon la France).
+{% endcomment %}
+<section class="res-ecran" data-ecran="facturation" data-si-adresse data-nom-retour="Votre adresse">
+  {% include reservation/retour.html %}
+  <h1 tabindex="-1">Votre adresse</h1>
+  <p class="res-intro">Pour établir vos factures. Elle ne vous sera demandée qu'une fois.</p>
+  <div class="res-panneau">
+    <div class="res-champ" data-requis>
+      <label for="facturation-adresse">Adresse</label>
+      <input class="input is-purple-bordered" id="facturation-adresse" type="text" name="facturation[adresse]" autocomplete="street-address" maxlength="200">
+      <p class="help is-danger res-erreur">Indiquez votre adresse.</p>
+    </div>
+    <div class="res-champs-ligne-large">
+      <div class="res-champ res-champ-court" data-requis>
+        <label for="facturation-code-postal">Code postal</label>
+        <input class="input is-purple-bordered" id="facturation-code-postal" type="text" name="facturation[code_postal]" autocomplete="postal-code" maxlength="12" data-format="codePostal">
+        <p class="help is-danger res-erreur">Indiquez votre code postal.</p>
+      </div>
+      <div class="res-champ" data-requis>
+        <label for="facturation-ville">Ville</label>
+        <input class="input is-purple-bordered" id="facturation-ville" type="text" name="facturation[ville]" autocomplete="address-level2" maxlength="80">
+        <p class="help is-danger res-erreur">Indiquez votre ville.</p>
+      </div>
+    </div>
+    {% if include.pays == "oui" %}
+    <div class="res-champ">
+      <label for="facturation-pays">Pays</label>
+      <div class="select">
+        <select class="is-purple-bordered" id="facturation-pays" name="facturation[pays]" autocomplete="country">
+          <option value="FR" selected>France</option>
+          <option value="BE">Belgique</option>
+          <option value="CH">Suisse</option>
+          <option value="LU">Luxembourg</option>
+          <option value="MC">Monaco</option>
+          <option value="ES">Espagne</option>
+        </select>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+  {% include reservation/nav.html %}
+</section>
