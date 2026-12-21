@@ -313,7 +313,20 @@
     pret = etat === 'choix';
   }
 
+  // Le rendez-vous est déjà réservé, par carte, et l'on revient de sa page de paiement
+  // (21/12/2026) : le créneau est le sien, il n'est plus « libre ». On ne recharge pas les
+  // heures, on ne le garde pas : le moteur d'écrans rouvre « Vérifiez et confirmez ».
+  var dejaReserve = (function () {
+    try {
+      var entree = (window.performance && performance.getEntriesByType && performance.getEntriesByType('navigation')[0]) || {};
+      if (entree.type !== 'reload' && entree.type !== 'back_forward') return false;
+      var r = JSON.parse(sessionStorage.getItem('luminose_rdv_carte') || 'null');
+      return !!(r && r.page === location.pathname && r.expire > Date.now());
+    } catch (e) { return false; }
+  })();
+
   function charger() {
+    if (dejaReserve) return;
     montrerLEtat('attente');
     lireLesCreneaux(function (liste) {
       if (!liste) return montrerLEtat('panne');
@@ -438,7 +451,7 @@
     });
   }
   function garderLeCreneau(debut) {
-    if (!window.LuminoseBlocage || !form.dataset.api || !debut) return;
+    if (!window.LuminoseBlocage || !form.dataset.api || !debut || dejaReserve) return;
     // Déjà gardé pour cette heure (page rechargée, retour du questionnaire) : on ne
     // redemande rien — un rechargement ne doit pas prolonger la garde.
     if (form.dataset.blocage && form.dataset.debutGarde === debut && new Date(form.dataset.jusqua).getTime() > Date.now()) {

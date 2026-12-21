@@ -26,6 +26,10 @@ balises: false
 
         {% comment %} Venu tout droit de la réservation, par carte (16/12/2026) : le rendez-vous
         est déjà réservé, et le reste quoi qu'il arrive au paiement (js/paiement.js). {% endcomment %}
+        {% comment %} Le retour vers « Vérifiez et confirmez » (Florent, 21/12/2026), comme sur les
+        autres pages : venu tout droit de la réservation, on peut encore changer de règlement.
+        js/paiement.js le montre avec la vue « pret », et revient dans l'historique. {% endcomment %}
+        <a class="res-parent" href="#" data-retour-reservation hidden><span class="is-sr-only">Retour&nbsp;: </span><span>Vérifiez et confirmez</span></a>
         <p class="res-intro" data-si-reserve hidden>Votre rendez-vous <span data-reserve-quand></span> est réservé. Il reste à le régler.</p>
 
         <div data-vue="chargement" role="status">
@@ -88,7 +92,11 @@ balises: false
           <h1>Payer la séance</h1>
           <p><strong data-libelle></strong> — <strong data-montant></strong>, par carte bancaire, sur la page sécurisée de Stancer, mon prestataire de paiement.</p>
           <div class="paiement-cadre-conteneur" data-cadre></div>
-          <p class="help">La page de paiement ne s'affiche pas, ou la validation de votre banque reste bloquée&nbsp;? <a href="#" data-payer>Ouvrir la page de paiement</a> (vous reviendrez ensuite ici).</p>
+          {% comment %} Sur téléphone, la page de Stancer prend tout l'écran : ce bouton l'ouvre, et
+          cet écran garde le retour et le virement (Florent, 21/12/2026). {% endcomment %}
+          <div class="res-nav" data-payer-telephone hidden><a class="button is-primary is-medium" href="#" data-payer-bouton>Payer <span data-montant></span> par carte</a></div>
+          <p class="help" data-payer-aide>La page de paiement ne s'affiche pas, ou la validation de votre banque reste bloquée&nbsp;? <a href="#" data-payer>Ouvrir la page de paiement</a> (vous reviendrez ensuite ici).</p>
+          {% include reservation/virement-plutot.html quoi="votre rendez-vous reste réservé" %}
         </div>
 
         <div data-vue="deja-reglee" data-fin hidden>

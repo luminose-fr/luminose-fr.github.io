@@ -1,0 +1,10 @@
+{% comment %}
+  « Régler plutôt par virement » (Florent, 21/12/2026), sous le paiement par carte d'une
+  séance ou d'un stage déjà réservés : le règlement change, la réservation reste.
+  js/paiement.js le montre quand il sait quoi changer, et l'envoie à gestion.
+  Paramètre : quoi (« votre rendez-vous reste réservé », « votre place reste gardée »).
+{% endcomment %}
+<div data-virement-plutot hidden>
+  <p>Vous préférez régler par virement ? <a href="#" data-regler-virement>Régler plutôt par virement</a>. {{ include.quoi | capitalize }}, et les coordonnées bancaires vous arrivent par e-mail.</p>
+  <p class="help is-danger" data-virement-erreur role="alert" hidden>Le changement n'a pas abouti. Réessayez dans un moment, ou écrivez-moi à <a href="mailto:florent@luminose.fr">florent@luminose.fr</a>.</p>
+</div>

@@ -64,10 +64,15 @@
     if (window.App && window.App._config && window.App._config.environment) envoyer();
     else document.addEventListener('DOMContentLoaded', envoyer);
   }
+  // Le retour vers « Vérifiez et confirmez » d'une séance réservée par carte (21/12/2026) :
+  // avec la vue « pret » seulement.
+  var retourReservation = false;
   function montrer(nom) {
     Array.prototype.forEach.call(racine.querySelectorAll('[data-vue]'), function (v) {
       v.hidden = v.dataset.vue !== nom;
     });
+    var lienReservation = $('[data-retour-reservation]');
+    if (lienReservation) lienReservation.hidden = !(retourReservation && nom === 'pret');
     var vue = racine.querySelector('[data-vue="' + nom + '"]');
     if (vue && vue.hasAttribute('data-fin')) terminer();
     var titre = vue && vue.querySelector('h1, h2');
@@ -147,7 +152,22 @@
     // de Stancer en plein écran, plus lisible que dans une fenêtre (choix de Florent,
     // 02/12/2026). Stancer ramène ici (?retour=stancer, le jeton ou la référence après le
     // « # »), et la page vérifie le paiement au retour.
-    if (window.matchMedia('(max-width: 768px), (pointer: coarse)').matches) {
+    // Depuis le 21/12/2026, un écran du site la précède (Florent) : il garde le retour et
+    // « Régler plutôt par virement », que la page de Stancer ne peut pas porter. Son bouton
+    // l'ouvre ; le retour du téléphone ramène à cet écran.
+    var vue = cadre.closest('[data-vue]');
+    var surTelephone = vue && vue.querySelector('[data-payer-telephone]');
+    if (surTelephone) {
+      var telephone = window.matchMedia('(max-width: 768px), (pointer: coarse)').matches;
+      surTelephone.hidden = !telephone;
+      cadre.hidden = telephone;
+      var aide = vue.querySelector('[data-payer-aide]');
+      if (aide) aide.hidden = telephone;
+      if (telephone) {
+        surTelephone.querySelector('[data-payer-bouton]').href = url;
+        return;
+      }
+    } else if (window.matchMedia('(max-width: 768px), (pointer: coarse)').matches) {
       location.assign(url);
       return;
     }
@@ -187,6 +207,44 @@
         });
       }, 4000);
     })();
+  }
+
+  // « Régler plutôt par virement » (21/12/2026) : `changer` demande le changement à gestion,
+  // `ensuite` mène à la suite quand il est fait. Un double clic n'envoie qu'une demande.
+  function proposerLeVirement(changer, ensuite) {
+    var bloc = $('[data-virement-plutot]');
+    if (!bloc) return;
+    bloc.hidden = false;
+    var lien = bloc.querySelector('[data-regler-virement]');
+    var erreur = bloc.querySelector('[data-virement-erreur]');
+    var enCours = false;
+    lien.addEventListener('click', function (e) {
+      e.preventDefault();
+      if (enCours) return;
+      enCours = true;
+      erreur.hidden = true;
+      lien.setAttribute('aria-busy', 'true');
+      changer().then(function (r) {
+        enCours = false;
+        lien.removeAttribute('aria-busy');
+        if (r && r.ok === true) { mesurer('Règlement changé', { mode: 'virement' }); return ensuite(r); }
+        erreur.hidden = false;
+      });
+    });
+  }
+  // La réservation faite par carte a laissé sa page en l'état, pour le retour (js/reservation.js) :
+  // le règlement décidé, elle a fait son temps.
+  function oublierLaReservation(reserve) {
+    if (!reserve || !reserve.page || !/^\/[A-Za-z0-9/_.-]{1,200}$/.test(reserve.page)) return;
+    try {
+      sessionStorage.removeItem('luminose_questionnaire:' + reserve.page);
+      sessionStorage.removeItem('luminose_blocage:' + reserve.page);
+      if (reserve.attente) {
+        sessionStorage.removeItem('luminose_reservation_en_attente');
+        sessionStorage.removeItem('luminose_questionnaire:' + reserve.attente);
+        sessionStorage.removeItem('luminose_blocage:' + reserve.attente);
+      }
+    } catch (e) { /* rien à effacer */ }
   }
 
   // Le retour de Stancer chargé DANS la fenêtre intégrée (son lien « cliquez ici ») : la
@@ -244,6 +302,22 @@
       var quandReserve = $('[data-reserve-quand]');
       if (quandReserve) quandReserve.textContent = reserve.quand ? 'du ' + (reserve.quand.charAt(0).toLowerCase() + reserve.quand.slice(1)).replace(/,\s+à /, ' à ') : '';
       if (!retour) mesurer('Paiement par carte — après la réservation');
+      // Le retour vers « Vérifiez et confirmez », et le virement (Florent, 21/12/2026) : la
+      // réservation est faite, on n'en refait pas une, on change son règlement.
+      if (!retour && reserve.page) {
+        retourReservation = true;
+        var lienRetour = $('[data-retour-reservation]');
+        if (lienRetour) lienRetour.addEventListener('click', function (e) { e.preventDefault(); history.back(); });
+      }
+      if (reserve.fin) proposerLeVirement(function () {
+        return appeler('/v1/paiement-seance/reglement', { jeton: jeton, paiement: 'virement' });
+      }, function () {
+        try { sessionStorage.removeItem('luminose_rdv_carte'); } catch (e) { /* rien à effacer */ }
+        oublierLaReservation(reserve);
+        var fin = new URL(reserve.fin, location.origin);
+        fin.searchParams.set('reglement', 'virement');
+        location.href = fin.pathname + fin.search;
+      });
     }
     if (!jeton && ancien && !retour) {
       history.replaceState({ ancienLien: true }, '', location.pathname);
@@ -259,6 +333,7 @@
 
     var libelle = null;
     function finRecu() {
+      if (reserve) oublierLaReservation(reserve);
       try { sessionStorage.removeItem('luminose_rdv_carte'); } catch (e) { /* rien à effacer */ }
       if (window.Parcours) window.Parcours.oublier();
       if (libelle) { ecrire('[data-libelle]', libelle); $('[data-si-libelle]').hidden = false; }
@@ -431,6 +506,22 @@
       return;
     }
 
+    // Rechargée après l'inscription par carte (le retour du téléphone depuis Stancer, 21/12/2026) :
+    // l'état de l'historique garde la référence ; le paiement reprend, et le virement reste offert.
+    var gardee = history.state && typeof history.state.inscription === 'string' && /^[A-Za-z0-9_-]{16,64}$/.test(history.state.inscription)
+      ? history.state.inscription : null;
+    if (gardee) {
+      reference = gardee;
+      proposerLeVirement(function () {
+        return appeler('/v1/inscriptions/reglement', { inscription: reference, paiement: 'virement' });
+      }, function () {
+        history.replaceState(null, '', location.pathname);
+        montrer('virement');
+      });
+      payer({ inscription: reference });
+      return;
+    }
+
     var garde = null;
     try { garde = JSON.parse(sessionStorage.getItem(CLE_INSCRIPTION) || 'null'); } catch (e) { garde = null; }
     var evenement = garde && garde.evenement ? String(garde.evenement).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 64) : null;
@@ -560,12 +651,60 @@
       return ok;
     }
 
+    // ——— Après l'inscription par carte (Florent, 21/12/2026) ———
+    // La page de carte a un retour vers « Vérifiez et confirmez », et « Régler plutôt par
+    // virement » : l'inscription est enregistrée, on change seulement son règlement.
+    var urlCarte = null;
+    function finVirement() {
+      // La carte de la fin dit le stage : le sur-titre, quand il le nomme.
+      var surtitre = document.querySelector('.res-surtitre');
+      var stage = surtitre ? surtitre.textContent.trim() : '';
+      if (stage && stage !== 'Inscription') { ecrire('[data-stage]', stage); $('[data-si-stage]').hidden = false; }
+      try { history.replaceState(null, '', location.pathname); } catch (e) { /* rien à oublier */ }
+      montrer('virement');
+    }
+    function passerAuVirement() {
+      return appeler('/v1/inscriptions/reglement', { inscription: reference, paiement: 'virement' });
+    }
+    function payerParCarte() {
+      poserLaBarre('carte');
+      montrer('carte');
+      integrer($('[data-cadre]'), urlCarte, $('[data-payer-repli]'), verifierInscription, sonderInscription);
+    }
+    var retourRecap = $('[data-retour-recap]');
+    if (retourRecap) {
+      retourRecap.hidden = false;
+      retourRecap.addEventListener('click', function () {
+        // Le récapitulatif, tel qu'il était ; ce qui ne se change plus s'efface : le retour
+        // vers l'étape 1, le code promo.
+        if (lienRetour) lienRetour.hidden = true;
+        var blocCode = $('[data-code-promo]');
+        if (blocCode) blocCode.hidden = true;
+        suivreLeChoix();
+        montrer('coordonnees');
+      });
+    }
+    proposerLeVirement(passerAuVirement, finVirement);
+
     // Le mode : celui choisi au règlement ; « carte » quand il n'y a rien à payer, gestion
     // répondant alors « aucun » (le montant vient toujours de gestion).
     function envoyer() {
       if (bouton.disabled || !valide()) return;
       var mode = rienAPayer() ? 'carte' : choix();
       if (mode !== 'carte' && mode !== 'virement') return;
+      // Revenu de la page de carte (21/12/2026) : l'inscription est enregistrée. La carte
+      // y ramène ; le virement change son règlement, sans nouvelle inscription.
+      if (urlCarte) {
+        if (mode === 'carte') return payerParCarte();
+        bouton.disabled = true;
+        bouton.classList.add('is-loading');
+        return passerAuVirement().then(function (r) {
+          bouton.disabled = false;
+          bouton.classList.remove('is-loading');
+          if (!r || r.ok !== true) return montrer('panne');
+          finVirement();
+        });
+      }
       bouton.disabled = true;
       bouton.classList.add('is-loading');
       // Une clé par envoi : un double clic, une relance après une coupure rendent la même
@@ -623,16 +762,11 @@
           return location.assign(racine.dataset.suite);
         }
         ecrire('[data-montant]', euros(r.montant_centimes));
-        if (r.paiement.mode === 'virement') {
-          // La carte de la fin dit le stage : le sur-titre, quand il le nomme.
-          var surtitre = document.querySelector('.res-surtitre');
-          var stage = surtitre ? surtitre.textContent.trim() : '';
-          if (stage && stage !== 'Inscription') { ecrire('[data-stage]', stage); $('[data-si-stage]').hidden = false; }
-          return montrer('virement');
-        }
-        poserLaBarre('carte');
-        montrer('carte');
-        integrer($('[data-cadre]'), r.paiement.url_paiement, $('[data-payer-repli]'), verifierInscription, sonderInscription);
+        if (r.paiement.mode === 'virement') return finVirement();
+        urlCarte = r.paiement.url_paiement;
+        // Un rechargement (le retour du téléphone depuis Stancer) retrouve le paiement.
+        try { history.replaceState({ inscription: reference }, '', location.pathname); } catch (e) { /* la page dira de reprendre */ }
+        payerParCarte();
       });
     }
     form.addEventListener('submit', function (e) { e.preventDefault(); envoyer(); });

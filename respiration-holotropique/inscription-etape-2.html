@@ -71,8 +71,8 @@ balises: false
           <div class="res-panneau" data-si-payant>
             <input type="text" name="site_web" value="" class="is-hidden" tabindex="-1" autocomplete="off" aria-hidden="true">
             {% comment %} Le règlement, présenté comme celui des séances (reservation/reglement.html) :
-            un choix, puis un seul bouton. Pas d'espèces pour un stage. Le virement ne demande pas
-            d'adresse ici : gestion ne la reçoit pas pour une inscription. {% endcomment %}
+            un choix, puis un seul bouton. Pas d'espèces pour un stage. L'adresse de facturation a
+            été demandée à l'étape 1, après les coordonnées (21/12/2026). {% endcomment %}
             <div class="res-reglement" data-si-payant>
               <p class="res-intro" id="insc-reglement-titre">Comment souhaitez-vous régler&nbsp;?</p>
               <div class="res-choix" data-requis role="radiogroup" aria-labelledby="insc-reglement-titre">
@@ -116,11 +116,17 @@ balises: false
       </div>
 
       <div data-vue="carte" hidden>
+        {% comment %} Le retour vers « Vérifiez et confirmez » (Florent, 21/12/2026) : l'inscription
+        est enregistrée, on peut encore y changer de règlement. Ouverte par le lien d'un e-mail,
+        la page n'a pas de récapitulatif : pas de retour. {% endcomment %}
+        <button type="button" class="res-parent" data-retour-recap hidden><span class="is-sr-only">Retour&nbsp;: </span><span>Vérifiez et confirmez</span></button>
         <h1>Paiement par carte</h1>
         <p data-libelle hidden></p>
         <p>Votre place est gardée. Il reste à régler <strong data-montant></strong>, par carte bancaire, sur la page sécurisée de Stancer, mon prestataire de paiement.</p>
         <div class="paiement-cadre-conteneur" data-cadre></div>
-        <p class="help">La page de paiement ne s'affiche pas, ou la validation de votre banque reste bloquée&nbsp;? <a href="#" data-payer-repli>Ouvrir la page de paiement</a>.</p>
+        <div class="res-nav" data-payer-telephone hidden><a class="button is-primary is-medium" href="#" data-payer-bouton>Payer <span data-montant></span> par carte</a></div>
+        <p class="help" data-payer-aide>La page de paiement ne s'affiche pas, ou la validation de votre banque reste bloquée&nbsp;? <a href="#" data-payer-repli>Ouvrir la page de paiement</a>.</p>
+        {% include reservation/virement-plutot.html quoi="votre place reste gardée" %}
         <p class="help">Si vous souhaitez recevoir une facture, il vous suffit de me la demander par email ou SMS.</p>
       </div>
 
