@@ -1752,11 +1752,15 @@ $ciel-plein: linear-gradient(var(--ciel-haut), var(--ciel-haut)) fill 0 / 0 / 0 
     grid-template-columns: repeat(2, minmax(0, 1fr));
     column-gap: 16px;
 
+    // Aucune marge sur un champ en sous-grille : Safari ne la comptait pas de la même
+    // façon d'un chargement à l'autre, et la carte changeait de hauteur (21/12/2026).
+    // L'écart entre deux lignes de champs passe au-dessus du libellé, dès la deuxième.
     > .res-champ {
       display: grid;
       grid-row: span 4;
       grid-template-rows: subgrid;
       row-gap: 0;
+      margin-bottom: 0;
 
       > label { grid-row: 1; align-self: end; }
       > .input,
@@ -1764,6 +1768,7 @@ $ciel-plein: linear-gradient(var(--ciel-haut), var(--ciel-haut)) fill 0 / 0 / 0 
       > .help:not(.res-erreur) { grid-row: 3; margin: 0.375rem 0 0; }
       > .res-erreur { grid-row: 4; }
     }
+    > .res-champ:not(.res-champ-civilite) ~ .res-champ:not(.res-champ-civilite) ~ .res-champ > label { padding-top: 1rem; }
 
     // Le champ court (l'âge de l'enfant) garde sa largeur dans sa colonne.
     > .res-champ-court { max-width: none; }
