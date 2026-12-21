@@ -359,6 +359,8 @@
 
   // Tant que les créneaux ne sont pas là, rien n'avance ; et rien ne part sans créneau.
   form.addEventListener('submit', function (e) {
+    // Déjà réservé : l'envoi ne change que le règlement, le créneau est acquis.
+    if (dejaReserve) return;
     if (pret && heureCochee()) return;
     // Un jour est ouvert, sans heure choisie : le moteur le dira au-dessus des heures.
     if (pret && !ecran.hidden && jour) return;

@@ -840,6 +840,12 @@
   // (les heures, sur téléphone) peut nommer son propre retour (data-sous-retour).
   function poserLeRetour(cible) {
     var bouton = cible.querySelector('[data-retour]');
+    // Déjà réservé : ni écran ni page d'avant, quel que soit l'appel qui repose le retour.
+    if (dejaReserve) {
+      if (bouton) bouton.hidden = true;
+      if (lienPage) lienPage.hidden = true;
+      return;
+    }
     var suite = actifs();
     var precedent = suite[suite.indexOf(cible) - 1];
     var nom = cible.dataset.sousRetour || (precedent && precedent.dataset.nomRetour) || '';

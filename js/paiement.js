@@ -567,7 +567,8 @@
       if (!window.Parcours || !ol) return;
       var complet = (questionnaireJoint ? ['Inscription', 'Questionnaire'] : ['Inscription']).concat(['Paiement', 'Confirmation']);
       // La page de Stancer : gestion demande un paiement, la barre a donc son étape Paiement.
-      var sansPaiement = phase !== 'carte' && (rienAPayer() || choix() === 'virement');
+      // « virement » : passé au virement depuis la page de carte, la carte encore cochée.
+      var sansPaiement = phase === 'virement' || (phase !== 'carte' && (rienAPayer() || choix() === 'virement'));
       var voulues = sansPaiement ? complet.filter(function (l) { return l !== 'Paiement'; }) : complet;
       ol.dataset.libelles = complet.join('|');
       if (phase === 'carte') window.Parcours.rendre(voulues, voulues.indexOf('Paiement'), '50%');
@@ -661,6 +662,7 @@
       var stage = surtitre ? surtitre.textContent.trim() : '';
       if (stage && stage !== 'Inscription') { ecrire('[data-stage]', stage); $('[data-si-stage]').hidden = false; }
       try { history.replaceState(null, '', location.pathname); } catch (e) { /* rien à oublier */ }
+      poserLaBarre('virement');
       montrer('virement');
     }
     function passerAuVirement() {
