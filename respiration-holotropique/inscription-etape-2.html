@@ -44,10 +44,32 @@ balises: false
           <p class="help res-garde" data-place-garde aria-live="polite" hidden></p>
           <p data-deja-inscrit class="res-intro" hidden>Votre place est gardée. Il reste à la régler.</p>
           <input type="text" name="site_web" value="" class="is-hidden" tabindex="-1" autocomplete="off" aria-hidden="true">
-          {% comment %} L'ordre (Florent, 22/12/2026) : ce qu'on accepte et le code promo, qui
-          change le prix ; puis la synthèse, juste au-dessus du bouton. L'inscription
-          enregistrée, les premiers s'effacent (data-avant-envoi). {% endcomment %}
-          <div class="res-panneau" data-si-payant data-avant-envoi>
+          {% comment %} L'ordre (Florent, 22/12/2026), le même que pour une séance : la synthèse ;
+          le code promo, qui change le prix ; ce qu'on accepte, juste au-dessus du bouton.
+          L'inscription enregistrée, les deux derniers s'effacent (data-avant-envoi). {% endcomment %}
+          {% comment %} La synthèse, comme celle des séances (19/12/2026) : le stage, sa date,
+          son lieu et son prix, lus plus bas dans les stages du site. {% endcomment %}
+          <div class="res-panneau" data-recap-stage hidden>
+            <dl class="res-recap">
+              <div><dt>Stage</dt><dd data-recap="nom"></dd></div>
+              <div><dt>Date</dt><dd data-recap="quand"></dd></div>
+              <div data-recap-ligne="lieu"><dt>Lieu</dt><dd data-recap="lieu"></dd></div>
+              <div data-recap-ligne="prix"><dt>Tarif</dt><dd data-recap="prix"></dd></div>
+              <div data-recap-ligne="reste" hidden><dt>Reste à payer</dt><dd></dd></div>
+              <div data-si-a-payer><dt>Règlement</dt><dd>Par carte, maintenant</dd></div>
+            </dl>
+          </div>
+          <div class="res-panneau res-panneau-suite res-code-promo" data-code-promo data-si-payant data-avant-envoi>
+            <label for="insc-code">Code promo</label>
+            <div class="res-code-promo-ligne">
+              <input class="input is-purple-bordered" id="insc-code" type="text" name="code_promo" maxlength="40"
+                     autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Entrez votre code promo">
+              <button type="button" class="button is-primary is-outlined" data-appliquer-code>Appliquer</button>
+            </div>
+            <p class="help is-danger" data-code-erreur hidden>Ce code n'est pas valable pour ce stage.</p>
+            <p class="help res-code-ok" data-code-ok hidden role="status"></p>
+          </div>
+          <div class="res-panneau res-panneau-suite" data-si-payant data-avant-envoi>
             <div data-conditions-stage>
               <p><strong>Modalités de paiement</strong></p>
               <ul>
@@ -69,28 +91,6 @@ balises: false
               <label for="insc-conditions">J'ai lu et j'accepte les modalités de paiement et d'annulation.</label>
               <p class="help is-danger res-erreur">Cochez cette case pour continuer.</p>
             </div>
-          </div>
-          <div class="res-panneau res-panneau-suite res-code-promo" data-code-promo data-si-payant data-avant-envoi>
-            <label for="insc-code">Code promo</label>
-            <div class="res-code-promo-ligne">
-              <input class="input is-purple-bordered" id="insc-code" type="text" name="code_promo" maxlength="40"
-                     autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Entrez votre code promo">
-              <button type="button" class="button is-primary is-outlined" data-appliquer-code>Appliquer</button>
-            </div>
-            <p class="help is-danger" data-code-erreur hidden>Ce code n'est pas valable pour ce stage.</p>
-            <p class="help res-code-ok" data-code-ok hidden role="status"></p>
-          </div>
-          {% comment %} La synthèse, comme celle des séances (19/12/2026) : le stage, sa date,
-          son lieu et son prix, lus plus bas dans les stages du site. {% endcomment %}
-          <div class="res-panneau res-panneau-suite" data-recap-stage hidden>
-            <dl class="res-recap">
-              <div><dt>Stage</dt><dd data-recap="nom"></dd></div>
-              <div><dt>Date</dt><dd data-recap="quand"></dd></div>
-              <div data-recap-ligne="lieu"><dt>Lieu</dt><dd data-recap="lieu"></dd></div>
-              <div data-recap-ligne="prix"><dt>Tarif</dt><dd data-recap="prix"></dd></div>
-              <div data-recap-ligne="reste" hidden><dt>Reste à payer</dt><dd></dd></div>
-              <div data-si-a-payer><dt>Règlement</dt><dd>Par carte, maintenant</dd></div>
-            </dl>
           </div>
           <div class="res-nav">
             <button type="submit" class="button is-primary is-medium" data-continuer>Confirmer l'inscription</button>

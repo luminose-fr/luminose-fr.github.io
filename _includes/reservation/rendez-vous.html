@@ -281,16 +281,25 @@
   {% comment %} ——— Le règlement, quand il y a un choix : carte ou espèces, en présence ——— {% endcomment %}
   {% if payant and type != "seance_distance" %}{% include reservation/reglement.html tarif=tarif %}{% endif %}
 
-  {% comment %} ——— Accepter, vérifier, confirmer ———
-  Les cases d'abord, dans leur carte ; la synthèse ensuite, juste au-dessus du bouton
-  (Florent, 22/12/2026). Réservé par carte, les cases s'effacent et le paiement s'ouvre
-  sous la synthèse. {% endcomment %}
+  {% comment %} ——— Vérifier, accepter, confirmer ———
+  La synthèse d'abord ; les cases ensuite, dans leur carte, juste au-dessus du bouton
+  (Florent, 22/12/2026, sur l'avis de l'Expert UX : on relit la date et le prix, on accepte,
+  on confirme). Réservé par carte, les cases s'effacent et le paiement s'ouvre à leur place. {% endcomment %}
   <section class="res-ecran" data-ecran="recapitulatif" data-nom-retour="Vérifiez et confirmez"{% if payant %} data-montant="{{ tarif }}"{% endif %}>
     {% include reservation/retour.html %}
     <h1 tabindex="-1">Vérifiez et confirmez</h1>
     <p class="res-intro" data-deja-reserve hidden>Votre rendez-vous est réservé. Il reste à le régler.</p>
+    <div class="res-panneau">
+      <dl class="res-recap">
+        <div><dt>Rendez-vous</dt><dd data-rdv-recap-quand></dd></div>
+        <div><dt>Durée</dt><dd>{{ duree }}{% if type == "seance_breathwork" %}<span class="res-recap-detail">Une séance d'intégration de 30&nbsp;minutes suit, une à deux semaines après.</span>{% endif %}</dd></div>
+        <div><dt>Lieu</dt><dd>{{ lieu }}</dd></div>
+        <div><dt>Tarif</dt><dd>{{ tarif }}</dd></div>
+        {% if payant %}<div><dt>Règlement</dt><dd data-recap-reglement>Par carte, maintenant</dd></div>{% endif %}
+      </dl>
+    </div>
     {% if payant or liste_attente %}
-    <div class="res-panneau" data-avant-envoi>
+    <div class="res-panneau res-panneau-suite" data-avant-envoi>
       {% if payant %}
       <div class="res-declaration" data-requis>
         <input class="is-checkradio" id="rdv-conditions" type="checkbox" name="conditions" value="on">
@@ -306,15 +315,6 @@
       {% endif %}
     </div>
     {% endif %}
-    <div class="res-panneau res-panneau-suite">
-      <dl class="res-recap">
-        <div><dt>Rendez-vous</dt><dd data-rdv-recap-quand></dd></div>
-        <div><dt>Durée</dt><dd>{{ duree }}{% if type == "seance_breathwork" %}<span class="res-recap-detail">Une séance d'intégration de 30&nbsp;minutes suit, une à deux semaines après.</span>{% endif %}</dd></div>
-        <div><dt>Lieu</dt><dd>{{ lieu }}</dd></div>
-        <div><dt>Tarif</dt><dd>{{ tarif }}</dd></div>
-        {% if payant %}<div><dt>Règlement</dt><dd data-recap-reglement>Par carte, maintenant</dd></div>{% endif %}
-      </dl>
-    </div>
     {% if type == "seance_distance" %}<input type="hidden" name="paiement" value="carte">{% endif %}
     <p class="help res-garde" data-rdv-garde hidden></p>
     {% include reservation/envoi.html objet="rendez-vous" %}

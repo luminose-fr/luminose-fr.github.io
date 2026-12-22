@@ -52,7 +52,8 @@
   }
   function leRecapitulatif() {
     if (!recapDiffere) return null;
-    var texte = function (el) { return el ? el.textContent.trim().replace(/\s+/g, ' ') : ''; };
+    // Les seules espaces ordinaires se réduisent : une insécable (« 9 h 30 », « 80 € ») se garde.
+    var texte = function (el) { return el ? el.textContent.trim().replace(/[ \t\r\n]+/g, ' ') : ''; };
     var lignes = Array.prototype.map.call(recapDiffere.querySelectorAll('.res-recap > div'), function (ligne) {
       var dd = ligne.querySelector('dd');
       var detail = dd && dd.querySelector('.res-recap-detail');

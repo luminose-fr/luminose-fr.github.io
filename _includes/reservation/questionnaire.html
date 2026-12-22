@@ -501,7 +501,10 @@ garder la place (js/blocage.js) — l'inscription part de la page du paiement. {
     {% include reservation/retour.html %}
     <h1 tabindex="-1">Vérifiez et confirmez</h1>
     <p class="res-intro" data-deja-reserve hidden>Votre rendez-vous est réservé. Il reste à le régler.</p>
-    <div class="res-panneau" data-avant-envoi>
+    <div class="res-panneau">
+      <dl class="res-recap" data-attente-recap></dl>
+    </div>
+    <div class="res-panneau res-panneau-suite" data-avant-envoi>
       <div class="res-declaration" data-requis data-attente-conditions>
         <input class="is-checkradio" id="q-conditions" type="checkbox" name="conditions" value="on">
         <label for="q-conditions"></label>
@@ -511,9 +514,6 @@ garder la place (js/blocage.js) — l'inscription part de la page du paiement. {
         <input class="is-checkradio" id="q-attente" type="checkbox" name="liste_attente" value="on">
         <label for="q-attente"></label>
       </div>
-    </div>
-    <div class="res-panneau res-panneau-suite">
-      <dl class="res-recap" data-attente-recap></dl>
     </div>
     <p class="help res-garde" data-rdv-garde hidden></p>
     {% include reservation/envoi.html objet="rendez-vous" %}
