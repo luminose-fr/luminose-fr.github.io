@@ -1,8 +1,10 @@
 // Garder un créneau ou une place quinze minutes, le temps de finir (Florent, 15/12/2026).
 //
 // Dès que la personne choisit son créneau — ou le stage —, la page demande à gestion
-// de le lui garder : POST /v1/reservation/blocage ou /v1/inscriptions/blocage. Gestion
-// rend un jeton et l'heure limite ; l'envoi final rend le jeton. La demande ne porte
+// de le lui garder : POST /v1/reservation/blocage ou /v1/inscriptions/blocage. Le site tire
+// le jeton et le joint à sa demande ; gestion rend l'heure limite, et l'envoi final rend le
+// jeton. Le site le connaît donc même si la réponse tarde : sans quoi gestion refuserait le
+// créneau à la personne qui le tient (22/12/2026). La demande ne porte
 // rien de la personne, et rien ne part de chez gestion : ni agenda, ni alerte, ni message.
 //
 // Le blocage est un confort, pas une condition : sans réponse de gestion, le parcours
@@ -72,5 +74,11 @@
     }, Math.min(reste + 500, 2147483000));
   }
 
-  window.LuminoseBlocage = { garder: garder, afficher: afficher, heure: heure };
+  // Le jeton : 24 caractères au hasard, le même pour tout le parcours (packages/contrat, blocage.ts).
+  function tirerJeton() {
+    var octets = window.crypto.getRandomValues(new Uint8Array(18));
+    return btoa(String.fromCharCode.apply(null, octets)).replace(/\+/g, '-').replace(/\//g, '_');
+  }
+
+  window.LuminoseBlocage = { tirerJeton: tirerJeton, garder: garder, afficher: afficher, heure: heure };
 })();

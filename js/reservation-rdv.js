@@ -441,8 +441,7 @@
   var CLE_GARDE = 'luminose_blocage:' + location.pathname;
   function retenirLaGarde() {
     try {
-      if (form.dataset.blocage) sessionStorage.setItem(CLE_GARDE, JSON.stringify({ blocage: form.dataset.blocage, jusqua: form.dataset.jusqua, debut: heureCochee() }));
-      else sessionStorage.removeItem(CLE_GARDE);
+      if (form.dataset.blocage) sessionStorage.setItem(CLE_GARDE, JSON.stringify({ blocage: form.dataset.blocage, jusqua: form.dataset.jusqua || null, debut: form.dataset.debutGarde }));
     } catch (e) { /* sans stockage, un rechargement demandera un autre blocage */ }
   }
   function montrerLaGarde() {
@@ -461,22 +460,20 @@
       return;
     }
     var ici = ++demande;
-    var corps = { type: type, debut: debut };
-    if (form.dataset.blocage) corps.remplace = form.dataset.blocage;
-    window.LuminoseBlocage.garder(form.dataset.api, '/v1/reservation/blocage', corps, function (r) {
+    // Le jeton est retenu avant la réponse : qu'elle tarde ou se perde, l'envoi final le rend.
+    if (!form.dataset.blocage) form.dataset.blocage = window.LuminoseBlocage.tirerJeton();
+    form.dataset.debutGarde = debut;
+    delete form.dataset.jusqua;
+    retenirLaGarde();
+    window.LuminoseBlocage.garder(form.dataset.api, '/v1/reservation/blocage', { type: type, debut: debut, jeton: form.dataset.blocage }, function (r) {
       if (ici !== demande || heureCochee() !== debut) return;
       if (r && r.ok === true) {
-        form.dataset.blocage = r.blocage;
         form.dataset.jusqua = r.jusqua;
-        form.dataset.debutGarde = debut;
         retenirLaGarde();
         montrerLaGarde();
         form.dispatchEvent(new CustomEvent('res:mesure', { detail: { nom: 'Créneau gardé', proprietes: { quoi: 'creneau' } } }));
         return;
       }
-      delete form.dataset.blocage;
-      delete form.dataset.jusqua;
-      retenirLaGarde();
       montrerLaGarde();
       // Pris à l'instant par quelqu'un d'autre : on le retire, et l'on fait choisir.
       if (r && r.ok === false && r.motif === 'creneau_pris') form.dispatchEvent(new CustomEvent('res:refus', { detail: { motif: 'creneau_pris' } }));
@@ -550,12 +547,12 @@
     fuseau.hidden = Intl.DateTimeFormat().resolvedOptions().timeZone === FUSEAU;
   } catch (e) { /* sans cette information, on ne dit rien */ }
 
-  // Un blocage encore valable, posé avant un rechargement ou le passage au questionnaire.
+  // Le jeton de cet onglet, et sa garde si elle vaut encore, posés avant un rechargement ou le passage au questionnaire.
   try {
     var gardee = JSON.parse(sessionStorage.getItem('luminose_blocage:' + location.pathname) || 'null');
-    if (gardee && /^[A-Za-z0-9_-]{16,64}$/.test(String(gardee.blocage || '')) && new Date(gardee.jusqua).getTime() > Date.now()) {
+    if (gardee && /^[A-Za-z0-9_-]{16,64}$/.test(String(gardee.blocage || ''))) {
       form.dataset.blocage = gardee.blocage;
-      form.dataset.jusqua = gardee.jusqua;
+      if (new Date(gardee.jusqua).getTime() > Date.now()) form.dataset.jusqua = gardee.jusqua;
       form.dataset.debutGarde = String(gardee.debut || '');
     } else {
       sessionStorage.removeItem('luminose_blocage:' + location.pathname);

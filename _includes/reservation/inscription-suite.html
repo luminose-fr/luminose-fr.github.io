@@ -80,7 +80,7 @@
     var CLE_PLACE = 'luminose_blocage_place';
     var place = null;
     try { place = JSON.parse(sessionStorage.getItem(CLE_PLACE) || 'null'); } catch (e) { place = null; }
-    if (place && !(new Date(place.jusqua).getTime() > Date.now())) place = null;
+    if (place && !(new Date(place.jusqua).getTime() > Date.now())) place.jusqua = null;
     var textes = formulaire.querySelectorAll('[data-place-garde]');
     // Un stage complet (18/12/2026), dit sur l'écran des coordonnées, le premier depuis le
     // 20/12/2026 : le titre change, la date reste, une phrase dit pourquoi, le formulaire
@@ -119,7 +119,7 @@
       Array.prototype.forEach.call(textes, function (el, i) {
         el.removeAttribute('data-en-attente');
         suiteDeLEcran(el, false);
-        window.LuminoseBlocage.afficher(el, place ? place.jusqua : '', 'Votre place', i === 0 ? function () {
+        window.LuminoseBlocage.afficher(el, (place && place.jusqua) || '', 'Votre place', i === 0 ? function () {
           formulaire.dispatchEvent(new CustomEvent('res:mesure', { detail: { nom: 'Blocage expiré', proprietes: { quoi: 'place' } } }));
         } : null);
       });
@@ -132,21 +132,25 @@
         suiteDeLEcran(el, true);
       });
     }
+    function retenirLaPlace() {
+      try { sessionStorage.setItem(CLE_PLACE, JSON.stringify(place)); } catch (e) { /* un rechargement redemandera */ }
+    }
     function garderLaPlace(evenement) {
       if (!window.LuminoseBlocage || !formulaire.dataset.api || !evenement) return;
-      if (place && place.evenement === evenement) return montrer();
-      var corps = { evenement: evenement };
-      if (place) corps.remplace = place.blocage;
-      window.LuminoseBlocage.garder(formulaire.dataset.api, '/v1/inscriptions/blocage', corps, function (r) {
+      if (place && place.evenement === evenement && place.jusqua) return montrer();
+      // Le jeton est retenu avant la réponse (js/blocage.js) : qu'elle tarde ou se perde,
+      // l'inscription le rend, et la personne ne se heurte pas à sa propre place gardée.
+      place = { blocage: place ? place.blocage : window.LuminoseBlocage.tirerJeton(), jusqua: null, evenement: evenement };
+      retenirLaPlace();
+      window.LuminoseBlocage.garder(formulaire.dataset.api, '/v1/inscriptions/blocage', { evenement: evenement, jeton: place.blocage }, function (r) {
+        if (place.evenement !== evenement) return;
         if (r && r.ok === true) {
-          place = { blocage: r.blocage, jusqua: r.jusqua, evenement: evenement };
-          try { sessionStorage.setItem(CLE_PLACE, JSON.stringify(place)); } catch (e) { /* un rechargement redemandera */ }
+          place.jusqua = r.jusqua;
+          retenirLaPlace();
           montrer();
           formulaire.dispatchEvent(new CustomEvent('res:mesure', { detail: { nom: 'Créneau gardé', proprietes: { quoi: 'place' } } }));
           return;
         }
-        place = null;
-        try { sessionStorage.removeItem(CLE_PLACE); } catch (e) { /* rien à effacer */ }
         if (r && r.ok === false && r.motif === 'journee_complete') direComplet(); else montrer();
       });
     }
