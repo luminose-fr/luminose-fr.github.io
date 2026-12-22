@@ -11,7 +11,7 @@ balises: false
   et l'identité, qui ne se redemande pas ici et ne se modifie pas en ligne (Florent,
   03/12/2026, comme pour les séances) ; ici, la personne accepte les modalités, puis gestion
   garde sa place et crée le paiement chez Stancer — au prix de la journée, que le site
-  n'envoie jamais. Le formulaire de Stancer s'ouvre sous la synthèse (22/12/2026), avec un
+  n'envoie jamais. Le formulaire de Stancer s'ouvre à la place de la synthèse (22/12/2026), avec un
   lien vers sa page en repli ; sur téléphone, sa page prend tout l'écran. La mécanique : js/paiement.js. Pas de Tag Manager sur cette page
   (balises: false).
 
@@ -39,7 +39,7 @@ balises: false
           rien n'est encore parti. js/paiement.js lui donne son adresse, quand l'étape 1 l'a
           laissée dans l'onglet ; ouverte par le lien d'un e-mail, la page n'a pas de retour. {% endcomment %}
           {% include reservation/retour.html page="oui" %}
-          <h1 tabindex="-1">Vérifiez et confirmez</h1>
+          <h1 tabindex="-1"><span data-hors-paiement>Vérifiez et confirmez</span><span data-au-paiement hidden>Paiement par carte</span></h1>
           {% comment %} La place gardée depuis l'étape 1 (js/blocage.js, 15/12/2026). {% endcomment %}
           <p class="help res-garde" data-place-garde aria-live="polite" hidden></p>
           <p data-deja-inscrit class="res-intro" hidden>Votre place est gardée. Il reste à la régler.</p>
@@ -49,6 +49,7 @@ balises: false
           L'inscription enregistrée, les deux derniers s'effacent (data-avant-envoi). {% endcomment %}
           {% comment %} La synthèse, comme celle des séances (19/12/2026) : le stage, sa date,
           son lieu et son prix, lus plus bas dans les stages du site. {% endcomment %}
+          <div data-hors-paiement>
           <div class="res-panneau" data-recap-stage hidden>
             <dl class="res-recap">
               <div><dt>Stage</dt><dd data-recap="nom"></dd></div>
@@ -58,6 +59,7 @@ balises: false
               <div data-recap-ligne="reste" hidden><dt>Reste à payer</dt><dd></dd></div>
               <div data-si-a-payer><dt>Règlement</dt><dd>Par carte, maintenant</dd></div>
             </dl>
+          </div>
           </div>
           <div class="res-panneau res-panneau-suite res-code-promo" data-code-promo data-si-payant data-avant-envoi>
             <label for="insc-code">Code promo</label>

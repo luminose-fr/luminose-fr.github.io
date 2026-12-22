@@ -965,7 +965,7 @@
     suivreLeReglement();
     if (courant) { poserLeRetour(courant); mesurer(); }
   }
-  // Le paiement par carte, sous la synthèse (_includes/reservation/paiement-ici.html).
+  // Le paiement par carte, à la place de la synthèse (_includes/reservation/paiement-ici.html).
   function ouvrirLePaiement() {
     if (!window.LuminosePaiement) { location.href = dejaReserve.url; return; }
     var nav = dernierEcran().querySelector('.res-nav');

@@ -210,10 +210,21 @@
     })();
     return function () { fini = true; clearTimeout(minuterie); f.remove(); };
   }
-  // Le paiement s'ouvre sous une synthèse : on l'amène dans la vue.
-  function amener(element) {
+  function surUnTelephone() { return window.matchMedia('(max-width: 768px), (pointer: coarse)').matches; }
+  // Sur ordinateur, le paiement prend la place du récapitulatif : la synthèse vient d'être
+  // relue, elle ne se répète pas (Florent, 22/12/2026). L'écran change de titre, et revient
+  // tel qu'il était si le paiement se ferme ou échoue. Sur téléphone, Stancer est en plein
+  // écran : rien ne change ici.
+  function auPaiement(ecran, oui) {
+    if (!ecran) return;
+    if (oui && surUnTelephone()) return;
+    Array.prototype.forEach.call(ecran.querySelectorAll('[data-hors-paiement]'), function (el) { el.hidden = oui; });
+    Array.prototype.forEach.call(ecran.querySelectorAll('[data-au-paiement]'), function (el) { el.hidden = !oui; });
+    if (!oui) return;
+    var titre = ecran.querySelector('h1');
+    if (titre) titre.focus({ preventScroll: true });
     var doux = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    element.scrollIntoView({ block: 'start', behavior: doux ? 'smooth' : 'auto' });
+    ecran.scrollIntoView({ block: 'start', behavior: doux ? 'smooth' : 'auto' });
   }
 
   // La réservation faite par carte a laissé sa page en l'état, pour y revenir (js/reservation.js) :
@@ -414,11 +425,13 @@
   function reservation() {
     var fermerLeCadre = null;
     var tour = 0;
+    var ecran = racine.closest('[data-ecran]');
     function fermer() {
       tour += 1;
       if (fermerLeCadre) fermerLeCadre();
       fermerLeCadre = null;
       racine.hidden = true;
+      auPaiement(ecran, false);
     }
     function ouvrir(lien, rendu) {
       fermer();
@@ -426,12 +439,13 @@
       var jeton = (/#paiement=([A-Za-z0-9._-]{1,512})$/.exec(lien) || [])[1];
       if (!jeton) { location.assign(lien); return; }
       function enCours() { return ici === tour; }
-      function rater(vue) { montrer(vue); rendu(); }
+      function rater(vue) { auPaiement(ecran, false); montrer(vue); rendu(); }
       function etat() {
         return appeler('/v1/paiement-seance/etat', { jeton: jeton }).then(function (e) { return e && e.ok ? e.paiement : null; });
       }
       racine.hidden = false;
       montrer('chargement');
+      auPaiement(ecran, true);
       mesurer('Paiement par carte — après la réservation');
       var essais = 0;
       (function encore() {
@@ -441,8 +455,7 @@
           if (r.ok !== true || r.adresse_requise || r.paiement === 'recu') { location.assign(lien); return; }
           if (r.paiement === 'pret' && r.url_paiement) {
             // Sur téléphone, la page de Stancer part tout de suite : l'écran attend.
-            var telephone = window.matchMedia('(max-width: 768px), (pointer: coarse)').matches;
-            if (!telephone) montrer('pret');
+            if (!surUnTelephone()) montrer('pret');
             fermerLeCadre = integrer($('[data-cadre]'), r.url_paiement, $('[data-payer]'), function () {
               fermerLeCadre = null;
               etat().then(function (e) {
@@ -451,7 +464,6 @@
                 location.assign(racine.dataset.page + '?retour=stancer#paiement=' + jeton);
               });
             }, etat) || null;
-            if (!telephone) amener(racine);
             return;
           }
           // Le paiement se prépare chez Stancer : quelques secondes, d'ordinaire.
@@ -690,7 +702,7 @@
     }
 
     // ——— Le paiement, sur le récapitulatif (Florent, 22/12/2026) ———
-    // Sur ordinateur, le formulaire de Stancer s'ouvre sous la synthèse ; sur téléphone, sa
+    // Sur ordinateur, le formulaire de Stancer remplace la synthèse ; sur téléphone, sa
     // page prend tout l'écran, et en revenir ramène ici, avec le même bouton.
     var urlCarte = null;
     var zone = recap.querySelector('[data-paiement-ici]');
@@ -702,16 +714,18 @@
     function rendreLeBouton() {
       nav.hidden = false;
       zone.hidden = true;
+      auPaiement(recap, false);
       bouton.disabled = false;
       bouton.classList.remove('is-loading');
     }
     function payerIci() {
       nav.hidden = true;
+      auPaiement(recap, true);
       direDansLaZone('chargement');
       if (urlCarte) return ouvrirIci();
       // La page rechargée ne sait plus l'adresse du paiement : gestion la redonne.
       appeler('/v1/inscriptions/paiement', { inscription: reference }).then(function (r) {
-        if (!r) { nav.hidden = false; return direDansLaZone('panne'); }
+        if (!r) { nav.hidden = false; auPaiement(recap, false); return direDansLaZone('panne'); }
         if (r.ok !== true) return montrer(r.motif === 'lien_invalide' ? 'invalide' : r.motif === 'journee_complete' ? 'complet' : 'panne');
         if (r.paiement === 'recu' || !r.url_paiement) { ecrire('[data-libelle-texte]', r.libelle); return montrer('deja-reglee'); }
         urlCarte = r.url_paiement;
@@ -719,10 +733,8 @@
       });
     }
     function ouvrirIci() {
-      var telephone = window.matchMedia('(max-width: 768px), (pointer: coarse)').matches;
-      if (!telephone) direDansLaZone('pret');
+      if (!surUnTelephone()) direDansLaZone('pret');
       integrer(zone.querySelector('[data-cadre]'), urlCarte, zone.querySelector('[data-payer-repli]'), verifierInscription, sonderInscription);
-      if (!telephone) amener(zone);
     }
     // Revenu de la page de Stancer sans rechargement : la page est telle qu'on l'a quittée.
     window.addEventListener('pageshow', function (e) { if (e.persisted && dejaInscrit) rendreLeBouton(); });

@@ -499,9 +499,9 @@ garder la place (js/blocage.js) — l'inscription part de la page du paiement. {
   {% include reservation/reglement.html id="q-reglement" attente="oui" %}
   <section class="res-ecran" data-ecran="verifier" data-si-attente data-nom-retour="Vérifiez et confirmez">
     {% include reservation/retour.html %}
-    <h1 tabindex="-1">Vérifiez et confirmez</h1>
+    <h1 tabindex="-1"><span data-hors-paiement>Vérifiez et confirmez</span><span data-au-paiement hidden>Paiement par carte</span></h1>
     <p class="res-intro" data-deja-reserve hidden>Votre rendez-vous est réservé. Il reste à le régler.</p>
-    <div class="res-panneau">
+    <div class="res-panneau" data-hors-paiement>
       <dl class="res-recap" data-attente-recap></dl>
     </div>
     <div class="res-panneau res-panneau-suite" data-avant-envoi>
