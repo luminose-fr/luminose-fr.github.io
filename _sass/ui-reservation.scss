@@ -1286,7 +1286,7 @@ $ciel-plein: linear-gradient(var(--ciel-haut), var(--ciel-haut)) fill 0 / 0 / 0 
   // Le bas du ciel, dans les étapes d'un parcours : les noms d'étapes portent l'horizon,
   // avec assez d'air dessous pour que l'arc ne les touche pas.
   ol.res-parcours:not(:last-child) {
-    padding-bottom: calc(0.25rem + 32px);
+    padding-bottom: calc(0.25rem + #{v.$horizon-telephone-compact});
     border-image: linear-gradient(180deg, var(--ciel-haut), var(--ciel-bas)) fill 0 / 0 / 0 100vw;
 
     // L'horizon : le sol monte en arc sous les noms d'étapes.
@@ -1296,8 +1296,8 @@ $ciel-plein: linear-gradient(var(--ciel-haut), var(--ciel-haut)) fill 0 / 0 / 0 
       left: calc(50% - 50vw);
       bottom: -1px;
       width: 100vw;
-      height: 32px;
-      @include v.horizon(32px, $forme-seule: true);
+      height: v.$horizon-telephone-compact;
+      @include v.horizon(v.$horizon-telephone-compact, $forme-seule: true);
       background: var(--res-page);
     }
   }
@@ -1854,9 +1854,9 @@ $ciel-plein: linear-gradient(var(--ciel-haut), var(--ciel-haut)) fill 0 / 0 / 0 
     .res-parcours-traits::before { right: calc(-1 * min(7rem, var(--marge) + 1rem)); width: 96px; height: 96px; box-shadow: inset 7px -6px 0 0 #{v.$ivoire}; }
 
     ol.res-parcours:not(:last-child) {
-      padding-bottom: calc(0.5rem + #{v.$horizon-telephone});
+      padding-bottom: calc(0.5rem + #{v.$horizon-ordinateur-compact});
 
-      &::after { height: v.$horizon-telephone; @include v.horizon(v.$horizon-telephone, $forme-seule: true); }
+      &::after { height: v.$horizon-ordinateur-compact; @include v.horizon(v.$horizon-ordinateur-compact, $forme-seule: true); }
     }
 
     .res-parcours ~ h1,

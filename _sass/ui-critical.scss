@@ -757,22 +757,22 @@ body.accueil header.entete-ordinateur {
 // Le ciel compact des pages de parcours (gabarit essentiel) : un titre plus petit,
 // un arc plus plat ; une colonne centrée.
 .ciel-page.ciel-compact {
-  padding: 0.5rem var(--marge) calc(0.875rem + 32px);
+  padding: 0.5rem var(--marge) calc(0.875rem + #{v.$horizon-telephone-compact});
 
   h1 { font-size: 1.75rem; }
   &::before { top: -0.5rem; right: -46px; width: 64px; height: 64px; box-shadow: inset 5px -4px 0 0 var(--fort); }
-  + .clairiere { margin-top: -32px; @include v.horizon(32px, $filet: true); }
+  + .clairiere { margin-top: -(v.$horizon-telephone-compact); @include v.horizon(v.$horizon-telephone-compact, $filet: true); }
 }
 
 .clairiere-centree > * { max-width: v.$colonne-parcours; margin-inline: auto; }
 
 @media screen and (min-width: $tablette) {
   .ciel-page.ciel-compact {
-    padding: 0.5rem var(--marge) calc(1.25rem + #{v.$horizon-telephone});
+    padding: 0.5rem var(--marge) calc(1.25rem + #{v.$horizon-ordinateur-compact});
 
     h1 { max-width: v.$colonne-parcours; margin-inline: auto; padding-right: 0; font-size: 2.6875rem; }
     &::before { top: -2.5rem; right: calc(50% - v.$colonne-parcours / 2 - 7rem); width: 104px; height: 104px; }
-    + .clairiere { margin-top: -(v.$horizon-telephone); @include v.horizon(v.$horizon-telephone, $filet: true); }
+    + .clairiere { margin-top: -(v.$horizon-ordinateur-compact); @include v.horizon(v.$horizon-ordinateur-compact, $filet: true); }
   }
 }
 

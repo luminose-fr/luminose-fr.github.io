@@ -67,8 +67,12 @@ $family-medium: 'Futura LT W05 Medium', 'Futura LT W05 Book', sans-serif;
 $family-serif: 'Abril Display W05 Italic', serif;
 
 // --- Les formes ---
-$horizon-telephone: 56px;
+// Sur téléphone, l'arche est aplatie (Florent, 22/12/2026) : 40 et 24 px, au lieu de 56 et 32.
+// Les « compact » : les pages de parcours, au ciel plus court.
+$horizon-telephone: 40px;
+$horizon-telephone-compact: 24px;
 $horizon-ordinateur: 84px;
+$horizon-ordinateur-compact: 56px;
 
 // L'horizon, en arche régulière (essai du 20/12/2026) : le sommet d'une
 // ellipse plus large que l'écran, dont on ne voit que le haut. Sa demi-largeur vaut
