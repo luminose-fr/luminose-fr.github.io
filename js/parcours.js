@@ -6,7 +6,7 @@
 //    questionnaire, quand elle suit la réservation, reprend celui du rendez-vous.
 // 2. Les étapes réelles de la personne : « Paiement » n'est là que si elle règle par
 //    carte. Tant que le règlement n'est pas choisi, on compte le parcours le plus long
-//    (la page le déclare en entier) ; un virement ou des espèces retirent l'étape.
+//    (la page le déclare en entier) ; des espèces retirent l'étape.
 // 3. La barre ne recule pas : en changeant de page, les étapes passées restent faites.
 //
 // Le passage d'une page à l'autre : le titre et les étapes, gardés dans l'onglet
@@ -122,7 +122,9 @@
       ? complet.filter(function (l) { return l !== 'Paiement'; })
       : complet;
     if (voulues.join('|') === etat.libelles.join('|')) return;
-    rendre(voulues, voulues.indexOf(enCours));
+    // Réservé par carte, puis passé aux espèces : l'étape en cours s'en va, on est juste avant la fin.
+    var place = voulues.indexOf(enCours);
+    rendre(voulues, place >= 0 ? place : voulues.length - 2);
   }
 
   document.addEventListener('change', function (e) {

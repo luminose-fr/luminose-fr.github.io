@@ -2,7 +2,8 @@
   Les scripts des parcours : écrits ici seulement, chaque page l'appelle.
   js/reservation.js est le moteur d'écrans (rendez-vous, questionnaire, inscription) ;
   js/reservation-rdv.js y ajoute le calendrier et se charge avant lui ; js/blocage.js
-  (le créneau ou la place gardés quinze minutes, 15/12/2026) se charge avant les deux.
+  (le créneau ou la place gardés quinze minutes, 15/12/2026) se charge avant les deux ;
+  js/paiement.js ouvre le paiement par carte sur le récapitulatif (22/12/2026).
 
   Paramètre :
   - calendrier : « oui » sur une page qui prend un rendez-vous (_includes/reservation/rendez-vous.html).
@@ -12,4 +13,5 @@
 {% endcomment %}
 <script defer src="{{ site.baseurl }}/js/blocage.js?v={{ site.time | date: "%s" }}"></script>
 {% if include.calendrier == "oui" %}<script defer src="{{ site.baseurl }}/js/reservation-rdv.js?v={{ site.time | date: "%s" }}"></script>
-{% endif %}<script defer src="{{ site.baseurl }}/js/reservation.js?v={{ site.time | date: "%s" }}"></script>
+{% endif %}<script defer src="{{ site.baseurl }}/js/paiement.js?v={{ site.time | date: "%s" }}"></script>
+<script defer src="{{ site.baseurl }}/js/reservation.js?v={{ site.time | date: "%s" }}"></script>

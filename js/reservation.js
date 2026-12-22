@@ -43,7 +43,10 @@
   // (détaché, il reste lisible : js/reservation-rdv.js y écrit la date), et la page du
   // questionnaire le reprend, cases comprises (luminose_reservation_en_attente).
   var recapDiffere = null;
+  var reglementDiffere = null;
   if (differe) {
+    reglementDiffere = form.querySelector('[data-ecran="reglement"]');
+    if (reglementDiffere) reglementDiffere.parentNode.removeChild(reglementDiffere);
     recapDiffere = form.querySelector('[data-ecran="recapitulatif"]');
     if (recapDiffere) recapDiffere.parentNode.removeChild(recapDiffere);
   }
@@ -61,33 +64,41 @@
       var champ = recapDiffere.querySelector('input[name="' + nom + '"]');
       return champ ? texte(recapDiffere.querySelector('label[for="' + champ.id + '"]')) : null;
     };
-    // Le règlement d'une séance payante : la question et ses choix, tels que la page les écrit.
-    var bloc = recapDiffere.querySelector('[data-reglement]');
-    var reglement = bloc ? {
-      question: texte(bloc.querySelector('.res-intro')),
-      options: Array.prototype.map.call(bloc.querySelectorAll('input[name="paiement"]'), function (champ) {
-        var label = recapDiffere.querySelector('label[for="' + champ.id + '"]');
-        var sans = label ? label.cloneNode(true) : null;
-        var detail = sans && sans.querySelector('.res-choix-detail');
-        if (detail) sans.removeChild(detail);
-        return { valeur: champ.value, libelle: texte(sans), detail: texte(detail) };
-      }),
-    } : null;
-    return { lignes: lignes, conditions: etiquette('conditions'), liste_attente: etiquette('liste_attente'), reglement: reglement };
+    // Le règlement d'une séance payante : ce qu'elle propose (carte, espèces), et son tarif.
+    var reglement = reglementDiffere
+      ? Array.prototype.map.call(reglementDiffere.querySelectorAll('input[name="paiement"]'), function (champ) { return champ.value; })
+      : null;
+    return { lignes: lignes, conditions: etiquette('conditions'), liste_attente: etiquette('liste_attente'), reglement: reglement, montant: recapDiffere.dataset.montant || '' };
   }
-  // Par carte, le rendez-vous confirmé mène à la page de paiement : la page le dit, à côté du bouton.
+  // Le règlement choisi : « carte », « especes », ou rien (pas encore choisi, séance offerte).
+  // À distance, seule la carte est possible : la page la pose elle-même, sans rien demander.
+  function reglementChoisi() {
+    var champ = form.querySelector('input[name="paiement"]:checked, input[name="paiement"][type="hidden"]');
+    return champ ? champ.value : '';
+  }
+  // Le dernier écran suit le règlement : la ligne de la synthèse, le bouton (« Payer 80 €
+  // par carte », « Confirmer le rendez-vous ») et ce qui se passe ensuite.
+  var REGLEMENTS = { carte: 'Par carte, maintenant', especes: 'En espèces, le jour de la séance' };
+  function dernierEcran() { return form.querySelector('[data-ecran="recapitulatif"], [data-ecran="verifier"]'); }
   function suivreLeReglement() {
-    var carte = form.querySelector('input[name="paiement"][value="carte"]');
-    var indice = form.querySelectorAll('[data-reglement-carte]');
-    Array.prototype.forEach.call(indice, function (el) { el.hidden = !(carte && carte.checked); });
+    var ecran = dernierEcran();
+    if (!ecran) return;
+    var choix = reglementChoisi();
+    var ligne = ecran.querySelector('[data-recap-reglement]');
+    if (ligne) ligne.textContent = REGLEMENTS[choix] || '';
+    var bouton = ecran.querySelector('.res-nav [type="submit"]');
+    if (bouton) bouton.textContent = choix === 'carte' ? 'Payer ' + (ecran.dataset.montant ? ecran.dataset.montant + ' ' : '') + 'par carte' : 'Confirmer le rendez-vous';
+    var indice = ecran.querySelector('[data-reglement-carte]');
+    if (indice) indice.hidden = choix !== 'carte' || !!dejaReserve;
   }
   form.addEventListener('change', function (e) { if (e.target && e.target.name === 'paiement') suivreLeReglement(); });
   document.addEventListener('DOMContentLoaded', suivreLeReglement);
   // ——— Déjà réservé, par carte (Florent, 21/12/2026) ———
-  // La page de paiement a un retour vers « Vérifiez et confirmez ». Revenu par l'historique,
-  // on retrouve cet écran tel qu'il était ; la réservation est faite : seul le règlement s'y
-  // change encore (POST /v1/paiement-seance/reglement), la carte ramène au paiement. Toute
-  // autre arrivée sur la page oublie cette réservation et repart de zéro.
+  // Le paiement s'ouvre sur « Vérifiez et confirmez » (22/12/2026). La réservation est faite :
+  // il ne reste que cet écran et « Votre règlement », où l'on passe encore aux espèces
+  // (POST /v1/paiement-seance/reglement). Rechargée, ou revenue de la page de Stancer sur
+  // téléphone, la page reprend là. Toute autre arrivée oublie cette réservation et repart
+  // de zéro.
   var dejaReserve = null;
   (function () {
     var nav = (window.performance && performance.getEntriesByType && performance.getEntriesByType('navigation')[0]) || {};
@@ -263,56 +274,25 @@
       };
       (recap.lignes || []).forEach(function (l) { if (l.titre) ajouter(l.titre, l.valeur, l.detail); });
     }
-    // Le règlement, s'il y en a un à choisir : les mêmes choix que la page du rendez-vous.
-    var placeReglement = form.querySelector('[data-attente-reglement]');
-    if (placeReglement && recap.reglement && recap.reglement.options && recap.reglement.options.length) {
-      var r = recap.reglement;
-      var bloc = document.createElement('div');
-      bloc.className = 'res-reglement';
-      bloc.setAttribute('data-reglement', '');
-      var question = document.createElement('p');
-      question.className = 'res-intro';
-      question.id = 'q-reglement-titre';
-      question.textContent = r.question || 'Comment souhaitez-vous régler ?';
-      var groupe = document.createElement('div');
-      groupe.className = 'res-choix';
-      groupe.setAttribute('data-requis', '');
-      groupe.setAttribute('role', 'radiogroup');
-      groupe.setAttribute('aria-labelledby', question.id);
-      r.options.forEach(function (o) {
-        if (!/^(carte|virement|especes)$/.test(o.valeur)) return;
-        var option = document.createElement('div');
-        option.className = 'res-choix-option';
-        var champ = document.createElement('input');
-        champ.className = 'is-checkradio';
-        champ.type = 'radio';
-        champ.name = 'paiement';
-        champ.value = o.valeur;
-        champ.id = 'q-reglement-' + o.valeur;
-        var label = document.createElement('label');
-        label.htmlFor = champ.id;
-        label.textContent = o.libelle;
-        if (o.detail) { var d = document.createElement('span'); d.className = 'res-choix-detail'; d.textContent = o.detail; label.appendChild(d); }
-        option.appendChild(champ);
-        option.appendChild(label);
-        groupe.appendChild(option);
-      });
-      var erreur = document.createElement('p');
-      erreur.className = 'help is-danger res-erreur';
-      erreur.textContent = 'Choisissez comment régler.';
-      groupe.appendChild(erreur);
-      bloc.appendChild(question);
-      bloc.appendChild(groupe);
-      placeReglement.parentNode.replaceChild(bloc, placeReglement);
-    } else if (placeReglement) {
-      placeReglement.parentNode.removeChild(placeReglement);
-    }
+    // Le règlement : l'écran de la page du rendez-vous, avec les seuls choix qu'elle proposait.
+    var choixReglement = recap.reglement || [];
+    var ecranReglement = form.querySelector('[data-ecran="reglement"]');
+    var ecranVerifier = form.querySelector('[data-ecran="verifier"]');
+    if (recap.montant && ecranVerifier) ecranVerifier.dataset.montant = recap.montant;
+    if (ecranReglement && !choixReglement.length) ecranReglement.parentNode.removeChild(ecranReglement);
+    else if (ecranReglement) ecranReglement.querySelector('[data-a-regler]').textContent = recap.montant || '';
+    if (liste) Array.prototype.forEach.call(liste.querySelectorAll('dt'), function (dt) {
+      if (dt.textContent === 'Règlement') dt.nextElementSibling.setAttribute('data-recap-reglement', '');
+    });
     [['[data-attente-conditions]', recap.conditions], ['[data-attente-liste]', recap.liste_attente]].forEach(function (c) {
       var bloc = form.querySelector(c[0]);
       if (!bloc) return;
       if (!c[1]) return bloc.parentNode.removeChild(bloc);
       bloc.querySelector('label').textContent = c[1];
     });
+    // Un rendez-vous offert : aucune case à cocher, pas de carte vide.
+    var cartesCases = form.querySelector('[data-ecran="verifier"] [data-avant-envoi]');
+    if (cartesCases && !cartesCases.querySelector('.res-declaration')) cartesCases.parentNode.removeChild(cartesCases);
     // Le questionnaire n'envoie plus : « Continuer » mène à la vérification, qui réserve.
     tous('[data-ecran]:not([data-ecran="verifier"]) .res-nav [type="submit"]').forEach(function (b) { b.textContent = 'Continuer'; });
     if (window.LuminoseBlocage && enAttente.jusqua) {
@@ -686,6 +666,10 @@
     var v = (hypothese && hypothese.version) || version();
     var miseAJour = hypothese && 'miseAJour' in hypothese ? hypothese.miseAJour : reprise() === 'mettre-a-jour';
     if ('inactif' in ecran.dataset) return false;
+    // Un écran retiré de la page (« Vérifiez et confirmez » d'un questionnaire ouvert par un lien).
+    if (!form.contains(ecran)) return false;
+    // Déjà réservé : il ne reste que le règlement et le récapitulatif.
+    if (dejaReserve) return ['reglement', 'recapitulatif', 'verifier'].indexOf(ecran.dataset.ecran) >= 0;
     if (ecran.dataset.version && ecran.dataset.version !== v) return false;
     if ('siAdresse' in ecran.dataset) return adresseADemander !== false;
     if (ecran.dataset.ecran === 'adresse' && adresseDejaDonnee()) return false;
@@ -781,10 +765,18 @@
     var position = actifs().indexOf(courant);
     var longueur = longueurPrevue();
     if (annonce) annonce.textContent = 'Écran ' + (position + 1) + ' sur ' + longueur;
+    if (dejaReserve) return avancerAuPaiement();
     if (mesurerUnStage(position, longueur)) return;
     // Relu à chaque fois : js/parcours.js peut réécrire l'étapier (le règlement choisi).
     var avancement = document.querySelector('[data-avancement]');
     if (avancement) avancement.style.width = Math.round(((position + 1) / (longueur + 1)) * 100) + '%';
+  }
+
+  // Réservé, la carte choisie : la barre est à l'étape Paiement.
+  function avancerAuPaiement() {
+    var ol = document.querySelector('.res-parcours');
+    var etapes = ol && ol.dataset.libelles ? ol.dataset.libelles.split('|') : [];
+    if (window.Parcours && reglementChoisi() === 'carte' && etapes.indexOf('Paiement') >= 0) window.Parcours.rendre(etapes, etapes.indexOf('Paiement'), '50%');
   }
 
   // ——— Passer d'un écran à l'autre : il glisse dans le sens de la marche ———
@@ -793,6 +785,7 @@
     // Un changement en cours est mené à son terme avant d'en commencer un autre.
     clearTimeout(minuterie);
     var sortant = courant;
+    if (sortant) fermerLePaiement();
     courant = cible;
     enTransition = true;
 
@@ -840,12 +833,6 @@
   // (les heures, sur téléphone) peut nommer son propre retour (data-sous-retour).
   function poserLeRetour(cible) {
     var bouton = cible.querySelector('[data-retour]');
-    // Déjà réservé : ni écran ni page d'avant, quel que soit l'appel qui repose le retour.
-    if (dejaReserve) {
-      if (bouton) bouton.hidden = true;
-      if (lienPage) lienPage.hidden = true;
-      return;
-    }
     var suite = actifs();
     var precedent = suite[suite.indexOf(cible) - 1];
     var nom = cible.dataset.sousRetour || (precedent && precedent.dataset.nomRetour) || '';
@@ -854,7 +841,8 @@
       bouton.hidden = !nom;
     }
     if (!lienPage) return;
-    var avecLien = !nom && !precedent && lienPage.hasAttribute('href');
+    // Déjà réservé, on ne revient plus à la page d'avant.
+    var avecLien = !dejaReserve && !nom && !precedent && lienPage.hasAttribute('href');
     if (avecLien && lienPage.parentNode !== cible) cible.insertBefore(lienPage, bouton || cible.querySelector('h1'));
     lienPage.hidden = !avecLien;
   }
@@ -929,7 +917,6 @@
   }
 
   function reculer() {
-    if (dejaReserve) return;
     var suite = actifs();
     var precedent = suite[suite.indexOf(courant) - 1];
     if (precedent) montrer(precedent, -1);
@@ -963,30 +950,40 @@
     return actifs().filter(function (e) { return !verifier(e, false); })[0] || null;
   }
 
-  // ——— Le mode « déjà réservé » (21/12/2026) ———
+  // ——— Le mode « déjà réservé » (21 et 22/12/2026) ———
+  // La réservation est faite, la carte pas encore payée : les cases s'effacent, l'écran dit
+  // ce qu'il reste à faire, et le bouton ouvre le paiement.
   function entrerDejaReserve() {
-    if (!dejaReserve || !courant) return;
-    // Ni retour vers l'écran ou la page d'avant : la réservation est faite.
-    tous('[data-retour]', courant).forEach(function (b) { b.hidden = true; });
-    if (lienPage) lienPage.hidden = true;
-    if (!courant.querySelector('[data-deja-reserve]')) {
-      var note = document.createElement('p');
-      note.className = 'res-intro';
-      note.setAttribute('data-deja-reserve', '');
-      note.textContent = 'Votre rendez-vous est réservé. Vous pouvez encore changer de règlement.';
-      var titre = courant.querySelector('h1');
-      if (titre) titre.parentNode.insertBefore(note, titre.nextSibling);
-    }
+    var ecran = dernierEcran();
+    if (!dejaReserve || !ecran) return;
+    tous('[data-deja-reserve]', ecran).forEach(function (el) { el.hidden = false; });
+    tous('[data-avant-envoi], [data-rdv-garde]', ecran).forEach(function (el) { el.hidden = true; });
+    if (window.LuminoseBlocage) tous('[data-rdv-garde]').forEach(function (el) { window.LuminoseBlocage.afficher(el, ''); });
     var quand = form.querySelector('[data-rdv-recap-quand]');
     if (quand && !quand.textContent.trim() && dejaReserve.quand) quand.textContent = dejaReserve.quand;
     suivreLeReglement();
+    if (courant) { poserLeRetour(courant); mesurer(); }
   }
+  // Le paiement par carte, sous la synthèse (_includes/reservation/paiement-ici.html).
+  function ouvrirLePaiement() {
+    if (!window.LuminosePaiement) { location.href = dejaReserve.url; return; }
+    var nav = dernierEcran().querySelector('.res-nav');
+    nav.hidden = true;
+    window.LuminosePaiement.ouvrir(dejaReserve.url, function () { nav.hidden = false; });
+  }
+  function fermerLePaiement() {
+    if (!dejaReserve) return;
+    if (window.LuminosePaiement) window.LuminosePaiement.fermer();
+    var nav = dernierEcran() && dernierEcran().querySelector('.res-nav');
+    if (nav) nav.hidden = false;
+  }
+  // Le bouton du récapitulatif, une fois réservé : la carte ouvre le paiement ; les espèces
+  // changent le règlement, et mènent à la fin.
   function changerDeReglement() {
     if (!verifier(courant, true)) return;
-    var choix = form.querySelector('input[name="paiement"]:checked');
+    var choix = reglementChoisi();
     if (!choix) return;
-    // La carte : retour au paiement, rien ne change.
-    if (choix.value === 'carte') { location.href = dejaReserve.url; return; }
+    if (choix === 'carte') return ouvrirLePaiement();
     var jeton = (/#paiement=([A-Za-z0-9._-]{1,512})$/.exec(dejaReserve.url) || [])[1];
     var bouton = courant.querySelector('[type="submit"]') || courant.querySelector('.res-nav [data-suivant]');
     // L'échec de l'envoi dit que rien n'est réservé : ici, c'est faux. Un message à lui.
@@ -1023,15 +1020,17 @@
       } catch (e) { /* rien à effacer */ }
       oublier();
       envoye = true;
-      mesurerEtape('Règlement changé', { reglement: choix.value });
+      mesurerEtape('Règlement changé', { reglement: choix });
+      // La fin reprend la barre telle qu'elle est ici, sans l'étape Paiement.
+      if (window.Parcours) window.Parcours.retenir();
       var suite = new URL(dejaReserve.fin || '/', location.origin);
-      suite.searchParams.set('reglement', choix.value);
+      suite.searchParams.set('reglement', choix);
       location.href = suite.pathname + suite.search;
     };
     fetch(form.dataset.api.replace(/\/$/, '') + '/v1/paiement-seance/reglement', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ jeton: jeton, paiement: choix.value }),
+      body: JSON.stringify({ jeton: jeton, paiement: choix }),
       credentials: 'omit',
     }).then(function (r) { return r.json(); }).then(function (r) { fin(!!(r && r.ok === true)); }, function () { fin(false); });
   }
@@ -1118,16 +1117,16 @@
         versLaFin.searchParams.set('event_start_time', debutReserve);
         if (enAttente) versLaFin.searchParams.set('reserve', 'oui');
         // Le règlement choisi : la page de fin dit la suite qui lui correspond.
-        var regleFin = form.querySelector('input[name="paiement"]:checked');
-        if (regleFin && (rendezVous || enAttente)) versLaFin.searchParams.set('reglement', regleFin.value);
+        var regleFin = reglementChoisi();
+        if (regleFin && (rendezVous || enAttente)) versLaFin.searchParams.set('reglement', regleFin);
         depart.suite = versLaFin.pathname + versLaFin.search + versLaFin.hash;
       }
       // L'étapier suit sur la page suivante : même titre, mêmes étapes (js/parcours.js).
       if (window.Parcours) window.Parcours.retenir();
       form.dispatchEvent(new CustomEvent('res:envoye', { detail: depart }));
-      // Par carte (16/12/2026) : la page de paiement de la séance, que gestion vient de
-      // rendre, plutôt que la page de fin. Elle dit que le rendez-vous est réservé ; une
-      // carte qui n'aboutit pas ne défait rien.
+      // Par carte (16/12/2026) : le paiement de la séance, que gestion vient de rendre, plutôt
+      // que la page de fin. Il s'ouvre sur ce même écran (22/12/2026) ; une carte qui
+      // n'aboutit pas ne défait rien.
       var parCarte = false;
       if (form.dataset.urlPaiement) {
         try {
@@ -1136,15 +1135,16 @@
           sessionStorage.setItem('luminose_rdv_carte', JSON.stringify({
             expire: Date.now() + 2 * 3600000,
             quand: (quandRecap && quandRecap.textContent.trim()) || (ligneQuand && ligneQuand.valeur) || '',
-            // Pour le retour vers « Vérifiez et confirmez » (21/12/2026) : cette page, la page
+            // Pour y revenir (21/12/2026) : cette page, la page
             // du rendez-vous qui la précédait, le paiement, et la fin d'un autre règlement.
             page: location.pathname,
             attente: enAttente ? enAttente.retour : null,
             url: form.dataset.urlPaiement,
             fin: depart.suite,
           }));
-          parCarte = true;
-        } catch (e) { /* la page de paiement s'ouvre sans le rappel du rendez-vous */ }
+          dejaReserve = JSON.parse(sessionStorage.getItem('luminose_rdv_carte'));
+          parCarte = !!dejaReserve;
+        } catch (e) { /* sans stockage, la page de paiement s'ouvre à part */ }
         depart.suite = form.dataset.urlPaiement;
       }
       if (differe && reel) {
@@ -1192,11 +1192,20 @@
       // Un vrai rendez-vous pris : le signal pour Tag Manager (un premier échange seulement),
       // puis la suite — au plus une seconde plus tard, qu'il ait répondu ou non
       // (App.signalerReservation).
+      var partir = function () { location.href = depart.suite; };
+      // Par carte, la page reste : le récapitulatif passe au règlement, et le paiement s'ouvre.
+      if (parCarte) {
+        enEnvoi = false;
+        bouton.disabled = false;
+        bouton.classList.remove('is-loading');
+        entrerDejaReserve();
+        partir = ouvrirLePaiement;
+      }
       var typeReserve = rendezVous ? form.dataset.type : enAttente ? enAttente.reservation.type : '';
       if (typeReserve && reel && !maquette && window.App && typeof window.App.signalerReservation === 'function') {
-        window.App.signalerReservation(typeReserve, numeroCommande, function () { location.href = depart.suite; });
+        window.App.signalerReservation(typeReserve, numeroCommande, partir);
       } else {
-        location.href = depart.suite;
+        partir();
       }
     }
 
@@ -1293,8 +1302,8 @@
         mesurerEtape('Questionnaire envoyé');
         var modeJoint = enAttente.reservation.mode || MODES[enAttente.reservation.type] || '';
         var proprietesJointes = modeJoint ? { mode: modeJoint } : {};
-        var regleJoint = form.querySelector('input[name="paiement"]:checked');
-        if (regleJoint) proprietesJointes.reglement = regleJoint.value;
+        var regleJoint = reglementChoisi();
+        if (regleJoint) proprietesJointes.reglement = regleJoint;
         mesurerEtape('Rendez-vous réservé', proprietesJointes);
         return;
       }
@@ -1310,8 +1319,8 @@
       var choisi = form.querySelector('input[name="mode"]:checked');
       var mode = choisi ? choisi.value : (MODES[form.dataset.type] || '');
       var proprietes = mode ? { mode: mode } : {};
-      var regle = form.querySelector('input[name="paiement"]:checked');
-      if (regle) proprietes.reglement = regle.value;
+      var regle = reglementChoisi();
+      if (regle) proprietes.reglement = regle;
       mesurerEtape('Rendez-vous réservé', proprietes);
       return;
     }
@@ -1387,9 +1396,9 @@
     if (provenance) envoi.provenance = provenance;
     if (form.elements.conditions && form.elements.conditions.checked) envoi.conditions = { acceptees: true, version: 1 };
     if (form.elements.liste_attente) envoi.liste_attente = !!form.elements.liste_attente.checked;
-    // Le règlement choisi d'une séance payante : carte, virement, espèces (16/12/2026).
-    var reglement = form.querySelector('input[name="paiement"]:checked');
-    if (reglement) envoi.paiement = reglement.value;
+    // Le règlement choisi d'une séance payante : carte ou espèces (16/12/2026 ; plus de virement sur le site, 22/12/2026).
+    var reglement = reglementChoisi();
+    if (reglement) envoi.paiement = reglement;
     // L'adresse de facturation, saisie sur son écran (21/12/2026).
     var adresseSaisie = adresseDeFacturation();
     if (adresseSaisie) envoi.adresse = adresseSaisie;
@@ -1415,8 +1424,8 @@
     delete envoi.paiement;
     if (form.elements.conditions && form.elements.conditions.checked) envoi.conditions = { acceptees: true, version: 1 };
     if (form.elements.liste_attente) envoi.liste_attente = !!form.elements.liste_attente.checked;
-    var reglement = form.querySelector('input[name="paiement"]:checked');
-    if (reglement) envoi.paiement = reglement.value;
+    var reglement = reglementChoisi();
+    if (reglement) envoi.paiement = reglement;
     return envoi;
   }
 
@@ -1504,8 +1513,9 @@
 
   window.addEventListener('pageshow', function (e) {
     if (e.persisted && parCarteLaissee()) {
-      // Revenu de la page de paiement par carte : la page est telle qu'on l'a quittée.
+      // Revenu de la page de Stancer, sur téléphone : la page est telle qu'on l'a quittée.
       enEnvoi = false;
+      fermerLePaiement();
       tous('.res-nav .is-loading').forEach(function (b) { b.classList.remove('is-loading'); b.disabled = false; });
       entrerDejaReserve();
       return;
@@ -1623,8 +1633,7 @@
     if (!suiteDeDepart.length) return;
     var depart = suiteDeDepart[0];
     if (dejaReserve) {
-      // Déjà réservé : « Vérifiez et confirmez », le dernier écran, sans revérifier ceux
-      // d'avant (le créneau n'est plus « libre » : il est à cette personne).
+      // Déjà réservé : « Vérifiez et confirmez », le dernier écran.
       depart = suiteDeDepart[suiteDeDepart.length - 1];
     } else if (brouillon && brouillon.ecran) {
       // Page rechargée : on reprend à l'écran quitté, sans dépasser le premier écran qui

@@ -517,7 +517,7 @@
     suite.searchParams.set('event_start_time', heureCochee());
     suite.searchParams.set('type', type);
     // Le règlement choisi (16/12/2026) : la page de fin dit la suite qui lui correspond.
-    var reglement = form.querySelector('input[name="paiement"]:checked');
+    var reglement = form.querySelector('input[name="paiement"]:checked, input[name="paiement"][type="hidden"]');
     if (reglement) suite.searchParams.set('reglement', reglement.value);
     if (form.dataset.transmettreIdentite === 'oui') {
       var lire = function (nom) { return form.elements[nom] ? String(form.elements[nom].value || '').trim() : ''; };

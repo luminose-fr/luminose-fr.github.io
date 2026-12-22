@@ -29,7 +29,7 @@
     // Le règlement choisi (?reglement=…, 16/12/2026) choisit sa ligne de « La suite » ; sans
     // lui (un lien d'e-mail, une séance offerte), la ligne d'avant reste.
     var reglement = new URLSearchParams(location.search).get('reglement') || '';
-    if (!/^(carte|virement|especes)$/.test(reglement)) reglement = '';
+    if (!/^(carte|especes)$/.test(reglement)) reglement = '';
     Array.prototype.forEach.call(document.querySelectorAll('[data-si-reglement]'), function (ligne) {
       if (ligne.dataset.siReglement !== reglement) ligne.remove();
     });

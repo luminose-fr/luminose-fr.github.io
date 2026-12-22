@@ -24,13 +24,11 @@ balises: false
       <div class="res-page res-fin" data-paiement="seance" data-api="{{ site.api_origine | default: "https://api.luminose.fr" }}">
         {% include reservation/parcours.html surtitre="Paiement de votre séance" etape=1 libelles="Paiement|Confirmation" %}
 
-        {% comment %} Venu tout droit de la réservation, par carte (16/12/2026) : le rendez-vous
-        est déjà réservé, et le reste quoi qu'il arrive au paiement (js/paiement.js). {% endcomment %}
-        {% comment %} Le retour vers « Vérifiez et confirmez » (Florent, 21/12/2026), comme sur les
-        autres pages : venu tout droit de la réservation, on peut encore changer de règlement.
-        js/paiement.js le montre avec la vue « pret », et revient dans l'historique. {% endcomment %}
-        <div><a class="res-parent" href="#" data-retour-reservation hidden><span class="is-sr-only">Retour&nbsp;: </span><span>Vérifiez et confirmez</span></a></div>
-        <p class="res-intro" data-si-reserve hidden>Votre rendez-vous <span data-reserve-quand></span> est réservé. Il reste à le régler.</p>
+        {% comment %} Venu de la réservation, par carte (16/12/2026) : le rendez-vous est déjà
+        réservé, et le reste quoi qu'il arrive au paiement (js/paiement.js). Le paiement se fait
+        d'ordinaire sur le récapitulatif (22/12/2026) ; cette page dit qu'il est reçu, et sert
+        les liens des e-mails. {% endcomment %}
+        <p class="res-intro" data-si-reserve-intro hidden>Votre rendez-vous <span data-reserve-quand></span> est réservé. Il reste à le régler.</p>
 
         <div data-vue="chargement" role="status">
           <h1>Paiement</h1>
@@ -93,10 +91,9 @@ balises: false
           <p><strong data-libelle></strong> — <strong data-montant></strong>, par carte bancaire, sur la page sécurisée de Stancer, mon prestataire de paiement.</p>
           <div class="paiement-cadre-conteneur" data-cadre></div>
           {% comment %} Sur téléphone, la page de Stancer prend tout l'écran : ce bouton l'ouvre, et
-          cet écran garde le retour et le virement (Florent, 21/12/2026). {% endcomment %}
+          le retour du téléphone ramène à cet écran (Florent, 21/12/2026). {% endcomment %}
           <div class="res-nav" data-payer-telephone hidden><a class="button is-primary is-medium" href="#" data-payer-bouton><span>Payer <span data-montant></span> par carte</span></a></div>
           <p class="help" data-payer-aide>La page de paiement ne s'affiche pas, ou la validation de votre banque reste bloquée&nbsp;? <a href="#" data-payer>Ouvrir la page de paiement</a> (vous reviendrez ensuite ici).</p>
-          {% include reservation/virement-plutot.html quoi="votre rendez-vous reste réservé" %}
         </div>
 
         <div data-vue="deja-reglee" data-fin hidden>
@@ -132,8 +129,9 @@ balises: false
 
         <div data-vue="echoue" hidden>
           <h1>Le paiement n'a pas abouti</h1>
-          <p data-si-reserve hidden>Votre rendez-vous reste réservé. Le lien de paiement vous arrive aussi par e-mail&nbsp;: vous pourrez régler plus tard, ou par virement.</p>
-          <p>Vous pouvez réessayer depuis le lien de l'e-mail, ou m'écrire à <a href="mailto:florent@luminose.fr?subject=Paiement séance">florent@luminose.fr</a>.</p>
+          <p data-si-reserve hidden>Votre rendez-vous reste réservé. Le lien de paiement vous arrive aussi par e-mail&nbsp;: vous pourrez régler plus tard.</p>
+          <p>Vous pouvez réessayer maintenant, ou m'écrire à <a href="mailto:florent@luminose.fr?subject=Paiement séance">florent@luminose.fr</a>.</p>
+          <div class="res-actions"><button type="button" class="button is-primary" data-reessayer>Réessayer le paiement</button></div>
           {% include reservation/sortie.html %}
         </div>
 

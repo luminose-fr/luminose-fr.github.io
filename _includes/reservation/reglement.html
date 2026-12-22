@@ -1,33 +1,34 @@
 {% comment %}
-  Le règlement d'une séance payante, choisi au « Vérifiez et confirmez » (Florent,
-  15 et 16/12/2026) : par carte tout de suite, par virement dès que possible, ou en
-  espèces le jour de la séance — jamais pour une séance à distance. Le choix part avec
-  la réservation (`paiement`) ; par carte, la page de paiement suit l'envoi, et une carte
-  qui n'aboutit pas ne défait rien : le rendez-vous reste.
+  L'écran « Votre règlement » d'une séance payante (Florent, 22/12/2026) : par carte tout de
+  suite, ou en espèces le jour de la séance. Il vient avant « Vérifiez et confirmez » : après
+  les coordonnées et l'adresse, ou après le questionnaire de santé quand il y en a un. Le
+  virement ne se propose plus sur le site ; il se règle dans Gestion, avec Florent.
 
-  Paramètres : id (le préfixe des identifiants), especes (« non » pour une séance à
-  distance). js/reservation.js reprend ce bloc pour le dernier écran du questionnaire.
-  L'adresse de facturation n'est plus demandée ici : elle a son écran, après les
-  coordonnées, quel que soit le règlement (_includes/reservation/facturation.html, 21/12/2026).
+  Une séance à distance ne se paie que par carte : elle n'a pas cet écran, rien n'y est à
+  choisir. Le choix part avec la réservation (`paiement`), et se change encore tant que la
+  carte n'est pas payée (js/reservation.js, « déjà réservé »).
+
+  Paramètres : id (le préfixe des identifiants) ; tarif (« 80 € ») ; attente (« oui » à la
+  fin du questionnaire : le tarif et l'écran lui-même dépendent de la page du rendez-vous).
 {% endcomment %}
 {% assign prefixe = include.id | default: "rdv-reglement" %}
-<div class="res-reglement" data-reglement>
-  <p class="res-intro" id="{{ prefixe }}-titre">Comment souhaitez-vous régler&nbsp;?</p>
-  <div class="res-choix" data-requis role="radiogroup" aria-labelledby="{{ prefixe }}-titre">
-    <div class="res-choix-option">
-      <input class="is-checkradio" id="{{ prefixe }}-carte" type="radio" name="paiement" value="carte">
-      <label for="{{ prefixe }}-carte">Par carte, maintenant<span class="res-choix-detail">Le paiement sécurisé s'ouvre juste après la confirmation.</span></label>
+<section class="res-ecran" data-ecran="reglement" data-nom-retour="Votre règlement"{% if include.attente == "oui" %} data-si-attente{% endif %}>
+  {% include reservation/retour.html %}
+  <h1 tabindex="-1">Votre règlement</h1>
+  <p class="res-intro">À régler&nbsp;: <strong data-a-regler>{{ include.tarif }}</strong></p>
+  <div class="res-panneau">
+    <p class="res-intro" id="{{ prefixe }}-titre">Comment souhaitez-vous régler&nbsp;?</p>
+    <div class="res-choix" data-requis role="radiogroup" aria-labelledby="{{ prefixe }}-titre">
+      <div class="res-choix-option">
+        <input class="is-checkradio" id="{{ prefixe }}-carte" type="radio" name="paiement" value="carte">
+        <label for="{{ prefixe }}-carte">Par carte, maintenant<span class="res-choix-detail">Le paiement sécurisé s'ouvre à l'étape suivante.</span></label>
+      </div>
+      <div class="res-choix-option">
+        <input class="is-checkradio" id="{{ prefixe }}-especes" type="radio" name="paiement" value="especes">
+        <label for="{{ prefixe }}-especes">En espèces, le jour de la séance</label>
+      </div>
+      <p class="help is-danger res-erreur">Choisissez comment régler.</p>
     </div>
-    <div class="res-choix-option">
-      <input class="is-checkradio" id="{{ prefixe }}-virement" type="radio" name="paiement" value="virement">
-      <label for="{{ prefixe }}-virement">Par virement<span class="res-choix-detail">Dès que possible&nbsp;: les coordonnées bancaires sont dans l'e-mail de confirmation.</span></label>
-    </div>
-    {% unless include.especes == "non" %}
-    <div class="res-choix-option">
-      <input class="is-checkradio" id="{{ prefixe }}-especes" type="radio" name="paiement" value="especes">
-      <label for="{{ prefixe }}-especes">En espèces, le jour de la séance</label>
-    </div>
-    {% endunless %}
-    <p class="help is-danger res-erreur">Choisissez comment régler.</p>
   </div>
-</div>
+  {% include reservation/nav.html %}
+</section>

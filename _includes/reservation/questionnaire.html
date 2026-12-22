@@ -496,13 +496,12 @@ garder la place (js/blocage.js) — l'inscription part de la page du paiement. {
   rien, 15/12/2026) : vérifier, puis envoyer le rendez-vous et le questionnaire ensemble.
   Le récapitulatif et les cases viennent de la page du rendez-vous (js/reservation.js) ;
   ouvert par le lien d'un e-mail, cet écran est retiré. {% endcomment %}
+  {% include reservation/reglement.html id="q-reglement" attente="oui" %}
   <section class="res-ecran" data-ecran="verifier" data-si-attente data-nom-retour="Vérifiez et confirmez">
     {% include reservation/retour.html %}
     <h1 tabindex="-1">Vérifiez et confirmez</h1>
-    <div class="res-panneau">
-      <dl class="res-recap" data-attente-recap></dl>
-      {% comment %} Le règlement d'une séance payante, repris de la page du rendez-vous (js/reservation.js). {% endcomment %}
-      <div data-attente-reglement></div>
+    <p class="res-intro" data-deja-reserve hidden>Votre rendez-vous est réservé. Il reste à le régler.</p>
+    <div class="res-panneau" data-avant-envoi>
       <div class="res-declaration" data-requis data-attente-conditions>
         <input class="is-checkradio" id="q-conditions" type="checkbox" name="conditions" value="on">
         <label for="q-conditions"></label>
@@ -513,10 +512,14 @@ garder la place (js/blocage.js) — l'inscription part de la page du paiement. {
         <label for="q-attente"></label>
       </div>
     </div>
+    <div class="res-panneau res-panneau-suite">
+      <dl class="res-recap" data-attente-recap></dl>
+    </div>
     <p class="help res-garde" data-rdv-garde hidden></p>
     {% include reservation/envoi.html objet="rendez-vous" %}
     {% include reservation/nav.html envoi="oui" libelle="Confirmer le rendez-vous" %}
-    <p class="help" data-reglement-carte hidden>Après la confirmation, la page de paiement s'ouvre. Si le paiement n'aboutit pas, votre rendez-vous reste réservé&nbsp;: le lien de paiement vous arrive aussi par e-mail.</p>
+    <p class="help" data-reglement-carte hidden>La page sécurisée de Stancer, mon prestataire de paiement, s'ouvre ensuite. Si le paiement n'aboutit pas, votre rendez-vous est réservé quand même&nbsp;: le lien de paiement vous arrive par e-mail.</p>
+    {% include reservation/paiement-ici.html %}
     <p class="help">Vous recevrez une confirmation par e-mail. Pour déplacer ou annuler un rendez-vous, il suffit de m'écrire ou de m'appeler.</p>
   </section>
   {% endif %}

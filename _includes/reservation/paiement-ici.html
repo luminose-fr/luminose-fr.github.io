@@ -1,0 +1,17 @@
+{% comment %}
+  Le paiement par carte d'une séance, sur le récapitulatif (Florent, 22/12/2026) : après
+  « Payer 80 € par carte », la réservation est enregistrée et le formulaire de Stancer
+  s'ouvre ici, sous la synthèse. Sur téléphone, la page de Stancer prend tout l'écran ; en
+  revenir ramène au récapitulatif, avec le même bouton. La mécanique : js/paiement.js
+  (reservation()), appelée par js/reservation.js. Le paiement reçu se dit sur
+  payer-seance.html, comme au retour d'un lien d'e-mail.
+{% endcomment %}
+<div data-paiement="reservation" data-page="{{ site.baseurl }}/payer-seance.html" data-api="{{ site.api_origine | default: "https://api.luminose.fr" }}" hidden>
+  <p data-vue="chargement" role="status">Je prépare votre paiement…</p>
+  <div data-vue="pret" hidden>
+    <div class="paiement-cadre-conteneur" data-cadre></div>
+    <p class="help">La page de paiement ne s'affiche pas, ou la validation de votre banque reste bloquée&nbsp;? <a href="#" data-payer>Ouvrir la page de paiement</a> (vous reviendrez ensuite sur le site).</p>
+  </div>
+  <p data-vue="echoue" role="alert" hidden>Le paiement n'a pas abouti. Votre rendez-vous reste réservé&nbsp;: vous pouvez réessayer, ou régler plus tard avec le lien envoyé par e-mail.</p>
+  <p data-vue="panne" role="alert" hidden>Le paiement est momentanément indisponible. Votre rendez-vous reste réservé&nbsp;: réessayez dans un moment, ou réglez plus tard avec le lien envoyé par e-mail.</p>
+</div>

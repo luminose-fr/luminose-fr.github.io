@@ -341,10 +341,6 @@ h1.icon-text {
 
 // La déclaration, puis l'accord pour conserver les réponses : deux blocs séparés.
 .res-declaration + .res-declaration { margin-top: 0.75rem; }
-// Le règlement d'une séance payante (16/12/2026), sous le récapitulatif, avant les cases.
-.res-reglement { margin-top: 1.5rem; }
-.res-reglement .res-intro { margin-bottom: 0.75rem; }
-.res-reglement + .res-declaration { margin-top: 1.5rem; }
 
 // Le bouton qui déplie les précisions sur les données, sous le panneau.
 .res-panneau + p { margin-top: 1rem; }
@@ -545,6 +541,13 @@ h1.icon-text {
   margin-top: 1rem;
   text-align: center;
 }
+
+// Au récapitulatif, plusieurs textes et le paiement suivent le bouton : ils s'alignent à
+// gauche et gardent leur distance, même quand le premier est masqué (réservation faite).
+.res-nav ~ .help,
+.res-nav ~ [data-paiement],
+.res-nav ~ [data-paiement-ici] { margin-top: 1rem; }
+.res-nav + [data-reglement-carte] { text-align: left; }
 
 // Avant le dernier bouton : ce qu'il faut savoir avant d'envoyer (le remboursement
 // d'une journée), puis ce qui se passe pendant l'envoi — attente, échec.
