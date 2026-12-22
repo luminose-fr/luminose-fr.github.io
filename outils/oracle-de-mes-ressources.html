@@ -26,8 +26,9 @@ redirect_from:
             <li>Une pochette en coton</li>
             <li>Une boîte à tiroir</li>
           </ul>
-          <div class="carte-achat-prix">
-            <span class="prix">35&nbsp;€</span>
+          {% comment %} Le prix est réglé dans Gestion, jamais écrit ici : js/prix-oracle.js le pose. Sans réponse, la page s'en passe. {% endcomment %}
+          <div class="carte-achat-prix" data-prix-oracle="{{ site.api_origine | default: "https://api.luminose.fr" }}">
+            <span class="prix" data-avec-prix data-prix></span>
             <span class="livraison">Livraison comprise<br>en France métropolitaine</span>
           </div>
           <a class="button is-primary is-medium carte-achat-bouton" href="{{ site.baseurl }}/outils/oracle/commande.html" data-track="bt_achat_oracle">Commander</a>
@@ -87,7 +88,7 @@ redirect_from:
             <span class="rappel-achat-vignette">{% img_optimized "contenus/oracle-ressources-apercu.jpg" alt="" %}</span>
             <div class="rappel-achat-texte">
               <p class="rappel-achat-titre">L’Oracle de mes ressources</p>
-              <p>35&nbsp;€, livraison comprise en France métropolitaine</p>
+              <p data-prix-oracle="{{ site.api_origine | default: "https://api.luminose.fr" }}"><span data-avec-prix hidden><span data-prix></span>, livraison comprise en France métropolitaine</span><span data-sans-prix>Livraison comprise en France métropolitaine</span></p>
             </div>
             <a class="button is-primary is-medium" href="{{ site.baseurl }}/outils/oracle/commande.html" data-track="bt_achat_oracle_bas">Commander</a>
           </div>
@@ -96,3 +97,4 @@ redirect_from:
     </div>
   </div>
 </section>
+<script defer src="{{ site.baseurl }}/js/prix-oracle.js?v={{ site.time | date: "%s" }}"></script>

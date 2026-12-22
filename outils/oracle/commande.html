@@ -13,6 +13,8 @@ balises: false
   personne arrive sur la page de confirmation, à son adresse de toujours
   (confirmation-achat.html). Ouverte en entier, la page de Stancer ramène ici
   (?retour=stancer#<référence>). La mécanique : js/paiement.js (data-paiement="oracle").
+  Le prix affiché est celui réglé dans Gestion (GET /v1/oracle/prix, js/prix-oracle.js) :
+  aucun montant ne s'écrit ici.
   Pas de Tag Manager sur cette page (balises: false).
 {% endcomment %}
 <section class="campagne-section campagne-etape res-section">
@@ -28,15 +30,15 @@ balises: false
           <div class="res-panneau">
             <div class="columns is-gapless is-mobile">
               <div class="column is-9">L'Oracle de mes ressources</div>
-              <div class="column is-3 has-text-right">27,00 €</div>
+              <div class="column is-3 has-text-right"><span data-prix-livre></span></div>
             </div>
             <div class="columns is-gapless is-mobile">
               <div class="column is-9">Frais de port (Colissimo)</div>
-              <div class="column is-3 has-text-right">8,00 €</div>
+              <div class="column is-3 has-text-right"><span data-prix-port></span></div>
             </div>
             <div class="columns is-gapless is-mobile">
               <div class="column is-9"><strong>Total</strong></div>
-              <div class="column is-3 has-text-right"><strong>35,00 €</strong></div>
+              <div class="column is-3 has-text-right"><strong data-prix-total></strong></div>
             </div>
           </div>
 
@@ -190,4 +192,5 @@ balises: false
       </div>
   </div>
 </section>
+<script defer src="{{ site.baseurl }}/js/prix-oracle.js?v={{ site.time | date: "%s" }}"></script>
 <script defer src="{{ site.baseurl }}/js/paiement.js?v={{ site.time | date: "%s" }}"></script>

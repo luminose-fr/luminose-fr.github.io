@@ -564,6 +564,10 @@ body.qui .content .colonne-logo img { display: block; max-width: 240px; margin: 
     line-height: 1;
     color: var(--fort);
     white-space: nowrap;
+
+    // Sa place, le temps que Gestion le donne : rien ne bouge quand il arrive.
+    &:empty { min-width: 4.25rem; min-height: 2rem; }
+    &[hidden] { display: none; }
   }
 
   .livraison { font-size: 0.875rem; line-height: 1.35; }

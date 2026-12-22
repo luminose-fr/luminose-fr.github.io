@@ -847,6 +847,23 @@
     var bouton = $('[data-continuer]');
     var reference = null;
     var cle = null;
+    var prixAffiche = false;
+
+    // Le formulaire, avec le prix réglé dans Gestion. On ne commande pas sans l'avoir vu : le
+    // bouton attend le prix ; sans prix, la commande est indisponible.
+    function commander() {
+      montrer('coordonnees');
+      if (prixAffiche) return;
+      bouton.disabled = true;
+      window.PrixOracle.lire(API).then(function (p) {
+        if (!p) return montrer('panne');
+        ecrire('[data-prix-livre]', window.PrixOracle.euros(p.prix - p.port, true));
+        ecrire('[data-prix-port]', window.PrixOracle.euros(p.port, true));
+        ecrire('[data-prix-total]', window.PrixOracle.euros(p.prix, true));
+        prixAffiche = true;
+        bouton.disabled = false;
+      });
+    }
 
     function sonder() {
       return appeler('/v1/oracle/etat', { commande: reference }).then(function (e) { return e && e.ok ? e.paiement : null; });
@@ -872,7 +889,7 @@
       reference = luRetour[1];
       verifier();
     } else {
-      montrer('coordonnees');
+      commander();
     }
     var reessayerVerification = $('[data-reessayer-verification]');
     if (reessayerVerification) reessayerVerification.addEventListener('click', verifier);
@@ -945,7 +962,7 @@
     form.addEventListener('submit', function (e) { e.preventDefault(); envoyer(); });
     // Après un paiement manqué : la même clé rend la même commande, et un nouvel essai.
     var reessayer = $('[data-reessayer]');
-    if (reessayer) reessayer.addEventListener('click', function () { if (cle) { montrer('coordonnees'); envoyer(); } else montrer('coordonnees'); });
+    if (reessayer) reessayer.addEventListener('click', function () { if (cle) { montrer('coordonnees'); envoyer(); } else commander(); });
   }
 
   if (racine.dataset.paiement === 'reservation') reservation();
