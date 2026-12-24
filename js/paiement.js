@@ -24,8 +24,10 @@
 //   l'adresse du paiement chez Stancer ;
 // - après le paiement, POST /v1/inscriptions/etat jusqu'à « recu », puis l'étape 3.
 //   Au retour d'une page Stancer ouverte en entier : ?retour=stancer#inscription=…
-// - le paiement se fait par carte, sur le récapitulatif (22/12/2026) : le virement ne se
-//   propose plus sur le site. Un stage offert n'a pas de règlement, gestion répond « aucun » ;
+// - le règlement se choisit au récapitulatif (24/12/2026) : par carte, le paiement s'ouvre
+//   sur la même page ; par virement, la place est gardée et les coordonnées bancaires partent
+//   par e-mail. Par carte et pas encore payée, l'inscription peut passer au virement
+//   (POST /v1/inscriptions/reglement). Un stage offert n'a pas de règlement, gestion répond « aucun » ;
 // - un lien de paiement part dans les e-mails d'une inscription pas encore payée ;
 // - ce lien (#paiement=<jeton>) rouvre la page sur le paiement, sans redemander les
 //   coordonnées : POST /v1/inscriptions/paiement. Après un paiement manqué, « Réessayer »
@@ -52,7 +54,7 @@
   // place gardée par gestion), « Paiement commencé » (la page de Stancer ouverte),
   // « Paiement abouti » (le paiement vérifié par gestion). Ce qui part : le parcours
   // (paiement : une séance ; inscription : un stage ; oracle : la commande de l'Oracle) et
-  // le mode de l'inscription (carte, aucun). « Paiement par carte — après la
+  // le mode de l'inscription (carte, virement, aucun). « Paiement par carte — après la
   // réservation » : le paiement ouvert tout droit après un rendez-vous réservé (16/12/2026). Jamais un montant, un libellé, un
   // nom, une date, un jeton ni une référence.
   var PARCOURS = { seance: 'paiement', inscription: 'inscription', oracle: 'oracle', reservation: 'paiement' };
@@ -495,6 +497,8 @@
     var bouton = $('[data-continuer]');
     var reference = null;
     var cle = null;
+    // De quoi fermer la fenêtre de Stancer, tant qu'elle est ouverte.
+    var fermerLeCadre = null;
     // Un stage offert (data-offert, posé par la page d'après le prix du stage, 19/12/2026) :
     // ni modalités, ni paiement, ni code promo ; « Confirmer l'inscription » suffit.
     var offert = racine.hasAttribute('data-offert');
@@ -589,31 +593,48 @@
     Array.prototype.forEach.call(racine.querySelectorAll('[data-si-payant]'), function (el) { el.hidden = offert; });
     var recap = $('[data-vue="coordonnees"]');
     function rienAPayer() { return offert || codeSoldeTout; }
+    // Le règlement choisi : « carte », « virement », ou rien encore. Inscrite par carte, la
+    // personne n'a plus ce choix sous les yeux : « Régler plutôt par virement » le change.
+    function choix() {
+      if (dejaInscrit) return 'carte';
+      var coche = form.querySelector('input[name="paiement"]:checked');
+      return coche ? coche.value : null;
+    }
+    function parVirement() { return choix() === 'virement'; }
     // Ce qu'il y a à payer, en centimes : le prix affiché du stage (data-prix, posé par la
     // page), puis ce que gestion dit. Inconnu : le bouton ne donne pas de montant.
     var prix = /^\d+$/.test(racine.dataset.prix || '') ? Number(racine.dataset.prix) : null;
     var aPayer = dejaInscrit && history.state.montant > 0 ? Number(history.state.montant) : prix;
 
     // La barre (19/12/2026) : Inscription, Questionnaire quand le stage le demande, Paiement
-    // quand il y a à payer, Confirmation. Le récapitulatif clôt l'étape d'avant le paiement ;
+    // quand il y a à payer par carte, Confirmation. Le récapitulatif clôt l'étape d'avant le paiement ;
     // l'inscription enregistrée, il porte l'étape Paiement (22/12/2026).
     function poserLaBarre() {
       var ol = document.querySelector('.res-parcours');
       if (!window.Parcours || !ol) return;
       var complet = (questionnaireJoint || garde.avecQuestionnaire ? ['Inscription', 'Questionnaire'] : ['Inscription']).concat(['Paiement', 'Confirmation']);
-      var voulues = rienAPayer() ? complet.filter(function (l) { return l !== 'Paiement'; }) : complet;
+      var sansPaiement = rienAPayer() || parVirement();
+      var voulues = sansPaiement ? complet.filter(function (l) { return l !== 'Paiement'; }) : complet;
       ol.dataset.libelles = complet.join('|');
       if (dejaInscrit) window.Parcours.rendre(voulues, voulues.indexOf('Paiement'), '50%');
-      else window.Parcours.rendre(voulues, voulues.indexOf(rienAPayer() ? 'Confirmation' : 'Paiement') - 1, '90%');
+      else window.Parcours.rendre(voulues, voulues.indexOf(sansPaiement ? 'Confirmation' : 'Paiement') - 1, '90%');
     }
     // Le récapitulatif dit ce qui va se passer : le montant, le règlement, et le bouton —
-    // « Payer 30 € par carte », ou « Confirmer l'inscription » s'il n'y a rien à payer.
+    // « Payer 30 € par carte », ou « Confirmer l'inscription » par virement ou sans rien à payer.
     function suivre() {
       var payant = !rienAPayer();
-      bouton.textContent = payant ? 'Payer ' + (aPayer ? insecables(euros(aPayer)) + ' ' : '') + 'par carte' : 'Confirmer l\'inscription';
+      var parCarte = payant && choix() === 'carte';
+      bouton.textContent = parCarte ? 'Payer ' + (aPayer ? insecables(euros(aPayer)) + ' ' : '') + 'par carte' : 'Confirmer l\'inscription';
       Array.prototype.forEach.call(recap.querySelectorAll('[data-si-a-payer]'), function (el) { el.hidden = !payant; });
       var aide = recap.querySelector('[data-reglement-carte]');
-      if (aide) aide.hidden = !payant || dejaInscrit;
+      if (aide) aide.hidden = !parCarte || dejaInscrit;
+      var ligneReglement = recap.querySelector('[data-recap-ligne="reglement"]');
+      if (ligneReglement) {
+        ligneReglement.hidden = !payant || !choix();
+        ligneReglement.querySelector('dd').textContent = parVirement() ? 'Par virement, dès que possible' : 'Par carte, maintenant';
+      }
+      var plutot = recap.querySelector('[data-virement-plutot]');
+      if (plutot) plutot.hidden = !dejaInscrit || !payant;
       // Une réduction : la synthèse dit ce qu'il reste à payer, sous le tarif.
       var reste = recap.querySelector('[data-recap-ligne="reste"]');
       if (reste) {
@@ -628,6 +649,12 @@
     }
     suivre();
     montrer('coordonnees');
+    Array.prototype.forEach.call(form.querySelectorAll('input[name="paiement"]'), function (c) {
+      c.addEventListener('change', function () {
+        c.closest('[data-requis]').classList.remove('est-en-erreur');
+        suivre();
+      });
+    });
 
     var textePlace = $('[data-place-garde]');
     if (textePlace && blocage && garde.jusqua && window.LuminoseBlocage) {
@@ -734,8 +761,45 @@
     }
     function ouvrirIci() {
       if (!surUnTelephone()) direDansLaZone('pret');
-      integrer(zone.querySelector('[data-cadre]'), urlCarte, zone.querySelector('[data-payer-repli]'), verifierInscription, sonderInscription);
+      fermerLeCadre = integrer(zone.querySelector('[data-cadre]'), urlCarte, zone.querySelector('[data-payer-repli]'), function () {
+        fermerLeCadre = null;
+        verifierInscription();
+      }, sonderInscription) || null;
     }
+
+    // La place gardée, à régler par virement : la fin de l'inscription. Plus rien n'est à
+    // reprendre ici, l'e-mail porte les coordonnées bancaires et le lien pour payer par carte.
+    function finVirement() {
+      if (fermerLeCadre) fermerLeCadre();
+      fermerLeCadre = null;
+      try { sessionStorage.removeItem(CLE_INSCRIPTION); } catch (e) { /* rien à effacer */ }
+      try { history.replaceState(null, '', location.pathname); } catch (e) { /* rien à oublier */ }
+      if (aPayer) ecrire('[data-montant]', euros(aPayer));
+      if (garde.surtitre && garde.surtitre !== 'Inscription') { ecrire('[data-stage]', garde.surtitre); $('[data-si-stage]').hidden = false; }
+      if (window.Parcours) window.Parcours.oublier();
+      montrer('virement');
+    }
+    // « Régler plutôt par virement » : un double clic n'envoie qu'une demande.
+    var lienVirement = recap.querySelector('[data-regler-virement]');
+    var changement = false;
+    if (lienVirement) lienVirement.addEventListener('click', function (e) {
+      e.preventDefault();
+      if (changement || !reference) return;
+      changement = true;
+      var erreur = recap.querySelector('[data-virement-erreur]');
+      erreur.hidden = true;
+      lienVirement.setAttribute('aria-busy', 'true');
+      appeler('/v1/inscriptions/reglement', { inscription: reference, paiement: 'virement' }).then(function (r) {
+        changement = false;
+        lienVirement.removeAttribute('aria-busy');
+        if (!r || r.ok !== true) { erreur.hidden = false; return; }
+        mesurer('Règlement changé', { mode: 'virement' });
+        dejaInscrit = false;
+        form.elements.paiement.value = 'virement';
+        poserLaBarre();
+        finVirement();
+      });
+    });
     // Revenu de la page de Stancer sans rechargement : la page est telle qu'on l'a quittée.
     window.addEventListener('pageshow', function (e) { if (e.persisted && dejaInscrit) rendreLeBouton(); });
 
@@ -760,7 +824,8 @@
           email: identite.email,
           telephone: identite.telephone || null,
         },
-        paiement: 'carte',
+        // Rien à payer : gestion confirme sans regarder le règlement, mais elle en attend un.
+        paiement: parVirement() ? 'virement' : 'carte',
         site_web: form.elements.site_web.value,
       };
       if (questionnaireJoint) envoi.questionnaire = questionnaireJoint;
@@ -783,7 +848,7 @@
           return montrer('panne');
         }
         reference = r.inscription;
-        mesurer('Inscription envoyée', { mode: ['carte', 'aucun'].indexOf(r.paiement && r.paiement.mode) >= 0 ? r.paiement.mode : 'carte' });
+        mesurer('Inscription envoyée', { mode: ['carte', 'virement', 'aucun'].indexOf(r.paiement && r.paiement.mode) >= 0 ? r.paiement.mode : 'carte' });
         try {
           // Du stage, il ne reste que de quoi réécrire le récapitulatif : ni nom, ni réponse.
           sessionStorage.setItem(CLE_INSCRIPTION, JSON.stringify({ evenement: evenement, surtitre: garde.surtitre || null, faite: reference, avecQuestionnaire: !!questionnaireJoint }));
@@ -803,8 +868,9 @@
           return location.assign(racine.dataset.suite);
         }
         ecrire('[data-montant]', euros(r.montant_centimes));
-        urlCarte = r.paiement.url_paiement;
         aPayer = Number(r.montant_centimes);
+        if (r.paiement.mode === 'virement') return finVirement();
+        urlCarte = r.paiement.url_paiement;
         dejaInscrit = true;
         // Un rechargement (le retour du téléphone depuis Stancer) retrouve le paiement.
         try { history.replaceState({ inscription: reference, montant: aPayer }, '', location.pathname); } catch (e) { /* la page dira de reprendre */ }

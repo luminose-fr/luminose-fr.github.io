@@ -17,10 +17,11 @@ balises: false
 
   Une inscription vaut sans paiement (Florent, 03/12/2026) : la place reste gardée, et un lien
   pour payer part par e-mail. Ce lien (#paiement=<jeton>) rouvre cette page sur le paiement,
-  sans redemander les coordonnées. Le virement ne se propose plus sur le site (Florent,
-  22/12/2026) : la carte est le seul règlement d'un stage, rien n'est à choisir.
+  sans redemander les coordonnées. Un stage se règle par carte ou par virement (Florent,
+  24/12/2026) ; pas d'espèces. Par virement, la place est gardée tout de suite, et les
+  coordonnées bancaires partent par e-mail, avec un lien pour payer par carte.
 
-  Le texte des modalités (tarif, annulation) est celui d'avant, sans le virement.
+  Le texte des modalités (tarif, annulation) est celui d'avant.
   Le code promo : « Appliquer » demande à gestion ce qu'il reste à payer
   (/v1/inscriptions/code-promo) ; l'inscription renvoie le code, et gestion refait le
   calcul — le montant ne vient jamais d'ici. Un code à 100 % confirme l'inscription
@@ -45,8 +46,8 @@ balises: false
           <p data-deja-inscrit class="res-intro" hidden>Votre place est gardée. Il reste à la régler.</p>
           <input type="text" name="site_web" value="" class="is-hidden" tabindex="-1" autocomplete="off" aria-hidden="true">
           {% comment %} L'ordre (Florent, 22/12/2026), le même que pour une séance : la synthèse ;
-          le code promo, qui change le prix ; ce qu'on accepte, juste au-dessus du bouton.
-          L'inscription enregistrée, les deux derniers s'effacent (data-avant-envoi). {% endcomment %}
+          le code promo, qui change le prix ; le règlement ; ce qu'on accepte, juste au-dessus du
+          bouton. L'inscription enregistrée, ces trois-là s'effacent (data-avant-envoi). {% endcomment %}
           {% comment %} La synthèse, comme celle des séances (19/12/2026) : le stage, sa date,
           son lieu et son prix, lus plus bas dans les stages du site. {% endcomment %}
           <div data-hors-paiement>
@@ -57,7 +58,7 @@ balises: false
               <div data-recap-ligne="lieu"><dt>Lieu</dt><dd data-recap="lieu"></dd></div>
               <div data-recap-ligne="prix"><dt>Tarif</dt><dd data-recap="prix"></dd></div>
               <div data-recap-ligne="reste" hidden><dt>Reste à payer</dt><dd></dd></div>
-              <div data-si-a-payer><dt>Règlement</dt><dd>Par carte, maintenant</dd></div>
+              <div data-recap-ligne="reglement" hidden><dt>Règlement</dt><dd></dd></div>
             </dl>
           </div>
           </div>
@@ -71,13 +72,27 @@ balises: false
             <p class="help is-danger" data-code-erreur hidden>Ce code n'est pas valable pour ce stage.</p>
             <p class="help res-code-ok" data-code-ok hidden role="status"></p>
           </div>
+          <div class="res-panneau res-panneau-suite" data-si-a-payer data-avant-envoi>
+            <p class="res-intro" id="insc-reglement-titre">Comment souhaitez-vous régler&nbsp;?</p>
+            <div class="res-choix" data-requis role="radiogroup" aria-labelledby="insc-reglement-titre">
+              <div class="res-choix-option">
+                <input class="is-checkradio" id="insc-reglement-carte" type="radio" name="paiement" value="carte">
+                <label for="insc-reglement-carte">Par carte, maintenant<span class="res-choix-detail">Le paiement sécurisé s'ouvre juste après.</span></label>
+              </div>
+              <div class="res-choix-option">
+                <input class="is-checkradio" id="insc-reglement-virement" type="radio" name="paiement" value="virement">
+                <label for="insc-reglement-virement">Par virement, dès que possible<span class="res-choix-detail">Votre place est gardée dès maintenant&nbsp;: les coordonnées bancaires vous arrivent par e-mail.</span></label>
+              </div>
+              <p class="help is-danger res-erreur">Choisissez comment régler.</p>
+            </div>
+          </div>
           <div class="res-panneau res-panneau-suite" data-si-payant data-avant-envoi>
             <div data-conditions-stage>
               <p><strong>Modalités de paiement</strong></p>
               <ul>
                 <li>Prix du stage : <span class="is-styled-tag is-white" data-prix-stage>160€ TTC</span></li>
                 <li>La totalité du paiement s'effectue à l'avance. L'inscription ne sera validée qu'à réception du paiement.</li>
-                <li>Le paiement s'effectue par CB (sur cette page).</li>
+                <li>Le paiement s'effectue de préférence par CB (sur cette page). Vous pouvez également payer par virement.</li>
                 <li><em>Note : le tarif inclut des collations et boissons mais n'inclut pas le déjeuner de midi.</em></li>
               </ul>
               <p><strong>Modalités d'annulation</strong></p>
@@ -106,6 +121,12 @@ balises: false
             </div>
             <p data-etat="panne" role="alert" hidden>Le paiement est momentanément indisponible. Votre place reste gardée&nbsp;: réessayez dans un moment, ou réglez plus tard avec le lien envoyé par e-mail.</p>
           </div>
+          {% comment %} L'inscription enregistrée par carte et pas encore payée : son règlement peut
+          changer, la place reste gardée (Florent, 21 et 24/12/2026). {% endcomment %}
+          <div data-virement-plutot hidden>
+            <p class="help">Vous préférez régler par virement&nbsp;? <a href="#" data-regler-virement>Régler plutôt par virement</a>. Votre place reste gardée, et les coordonnées bancaires vous arrivent par e-mail.</p>
+            <p class="help is-danger" data-virement-erreur role="alert" hidden>Le changement n'a pas abouti. Réessayez dans un moment, ou écrivez-moi à <a href="mailto:florent@luminose.fr?subject=Inscription stage">florent@luminose.fr</a>.</p>
+          </div>
           <p class="help" data-si-payant>Si vous souhaitez recevoir une facture, il vous suffit de me la demander par email ou SMS.</p>
         </div>
       </form>
@@ -125,8 +146,19 @@ balises: false
         <p class="help">Si vous souhaitez recevoir une facture, il vous suffit de me la demander par email ou SMS.</p>
       </div>
 
-      {% comment %} La fin (corrections du 07/12/2026) : la barre à sa dernière étape,
+      {% comment %} Les deux fins (corrections du 07/12/2026) : la barre à sa dernière étape,
       le titre à la coche, la carte qui dit le stage et ce qui reste à régler, la sortie. {% endcomment %}
+      <div data-vue="virement" data-fin hidden>
+        <h1 class="res-titre-coche">{% include coche.html %}<span>Votre place est gardée</span></h1>
+        <div class="res-panneau res-fin-carte">
+          <p class="res-fin-date" data-si-stage hidden><strong data-stage></strong></p>
+          <p>Reste à régler&nbsp;: <strong data-montant></strong>, par virement, dès que possible.</p>
+          <p>Je vous envoie par e-mail les coordonnées bancaires pour votre virement. Merci de préciser votre <strong>nom, prénom et la date du stage</strong> dans l'objet du virement.</p>
+          <p>Dès réception, je vous confirme votre inscription. Si vous préférez finalement payer par carte, le lien est dans l'e-mail.</p>
+        </div>
+        {% include reservation/sortie.html %}
+      </div>
+
       <div data-vue="deja-reglee" data-fin hidden>
         <h1 class="res-titre-coche">{% include coche.html %}<span>Votre inscription est réglée</span></h1>
         <div class="res-panneau res-fin-carte">
