@@ -25,7 +25,7 @@
     <form id="newsletter-form" method="post" action="" data-api="{{ site.api_origine | default: "https://api.luminose.fr" }}" novalidate>
       <div class="field has-addons">
         <div class="control is-expanded">
-          <input class="input is-purple-bordered" type="email" id="EMAIL" name="email" autocomplete="email" placeholder="Adresse e-mail" required />
+          <input class="input is-purple-bordered" type="email" id="EMAIL" name="email" autocomplete="email" pattern="{{ site.data.formats.email }}" title="Une adresse complète, comme prenom@exemple.fr" placeholder="Adresse e-mail" required />
         </div>
         <div class="control">
           <button type="submit" data-track="bt_inscription_newsletter" class="button is-white is-purple-bordered">S’inscrire à la newsletter</button>

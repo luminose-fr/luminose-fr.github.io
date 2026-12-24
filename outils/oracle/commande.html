@@ -58,14 +58,14 @@ balises: false
             </div>
             <div class="res-champ" data-requis>
               <label for="or-email">E-mail</label>
-              <input class="input is-purple-bordered" id="or-email" name="email" type="email" autocomplete="email" required maxlength="254">
+              <input class="input is-purple-bordered" id="or-email" name="email" type="email" autocomplete="email" pattern="{{ site.data.formats.email }}" required maxlength="254">
               <p class="help is-danger res-erreur">Indiquez une adresse e-mail valide.</p>
             </div>
             <div class="res-champ" data-requis data-facultatif>
               <label for="or-telephone">Téléphone (facultatif)</label>
               <p class="help" id="or-telephone-aide">Pour le transporteur, s'il en a besoin.</p>
-              <input class="input is-purple-bordered" id="or-telephone" name="telephone" type="tel" autocomplete="tel" maxlength="30" pattern="[0-9+ \(\)\.\-]*" aria-describedby="or-telephone-aide">
-              <p class="help is-danger res-erreur">Indiquez un numéro de téléphone valide.</p>
+              <input class="input is-purple-bordered" id="or-telephone" name="telephone" type="tel" autocomplete="tel" maxlength="30" pattern="{{ site.data.formats.telephone }}" aria-describedby="or-telephone-aide">
+              <p class="help is-danger res-erreur">Indiquez un numéro à dix chiffres, ou avec l'indicatif du pays (+33…).</p>
             </div>
           </div>
 

@@ -444,8 +444,9 @@
 
   // ——— Vérification, à l'endroit où l'erreur se corrige ———
   var formats = {
-    email: function (v) { return /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)+$/.test(v); },
-    telephone: function (v) { return /^\+?[\d\s().-]+$/.test(v) && v.replace(/\D/g, '').length >= 8; },
+    // L'adresse et le numéro : la règle est dans la page, l'attribut `pattern` (_data/formats.yml).
+    email: function (v, champ) { return champ.checkValidity(); },
+    telephone: function (v, champ) { return champ.checkValidity(); },
     // Le contrôle du code postal de la page de paiement (payer-seance.html), à l'identique.
     // Au moins une lettre ou un chiffre : « -- » n'est pas un code postal (19/12/2026).
     codePostal: function (v) { return /^(?=.*[A-Za-z0-9])[A-Za-z0-9 \-]{2,12}$/.test(v); }
@@ -493,7 +494,7 @@
       return true;
     }
     var format = champs[0].dataset.format;
-    return !format || formats[format](valeur) ? '' : true;
+    return !format || formats[format](valeur, champs[0]) ? '' : true;
   }
 
   // L'erreur s'affiche avec les moyens du site (.is-danger sur le champ, une aide

@@ -207,15 +207,15 @@ garder la place (js/blocage.js) — l'inscription part de la page du paiement. {
       </div>
       <div class="res-champ" data-requis data-identite="email">
         <label for="email">E-mail</label>
-        <input class="input is-purple-bordered" id="email" type="email" name="coordonnees_participant[email]" autocomplete="email" data-format="email">
+        <input class="input is-purple-bordered" id="email" type="email" name="coordonnees_participant[email]" autocomplete="email" data-format="email" pattern="{{ site.data.formats.email }}">
         <p class="help is-danger res-erreur">Indiquez une adresse e-mail valide.</p>
       </div>
       <div class="res-champ" data-requis data-identite="telephone">
         {% comment %} Le même libellé et la même aide qu'à la réservation (06/12/2026). {% endcomment %}
         <label for="telephone">Téléphone portable</label>
         <p class="help" id="telephone-aide">Pour le rappel par SMS.</p>
-        <input class="input is-purple-bordered" id="telephone" type="tel" name="coordonnees_participant[telephone]" autocomplete="tel" data-format="telephone" aria-describedby="telephone-aide">
-        <p class="help is-danger res-erreur">Indiquez un numéro de téléphone valide.</p>
+        <input class="input is-purple-bordered" id="telephone" type="tel" name="coordonnees_participant[telephone]" autocomplete="tel" data-format="telephone" pattern="{{ site.data.formats.telephone }}" aria-describedby="telephone-aide">
+        <p class="help is-danger res-erreur">Indiquez un numéro à dix chiffres, ou avec l'indicatif du pays (+33…).</p>
       </div>
     </div>
     {% if avec_questionnaire %}
@@ -448,12 +448,12 @@ garder la place (js/blocage.js) — l'inscription part de la page du paiement. {
       </div>
       <div class="res-champ" data-requis>
         <label for="pc-tel">Téléphone</label>
-        <input class="input is-purple-bordered" id="pc-tel" type="tel" name="coordonnees_secours[telephone]" autocomplete="off" data-format="telephone">
-        <p class="help is-danger res-erreur">Indiquez un numéro de téléphone valide.</p>
+        <input class="input is-purple-bordered" id="pc-tel" type="tel" name="coordonnees_secours[telephone]" autocomplete="off" data-format="telephone" pattern="{{ site.data.formats.telephone }}">
+        <p class="help is-danger res-erreur">Indiquez un numéro à dix chiffres, ou avec l'indicatif du pays (+33…).</p>
       </div>
       <div class="res-champ" data-requis data-facultatif>
         <label for="pc-email">E-mail (facultatif)</label>
-        <input class="input is-purple-bordered" id="pc-email" type="email" name="coordonnees_secours[email]" autocomplete="off" data-format="email">
+        <input class="input is-purple-bordered" id="pc-email" type="email" name="coordonnees_secours[email]" autocomplete="off" data-format="email" pattern="{{ site.data.formats.email }}">
         <p class="help is-danger res-erreur">Cette adresse e-mail n'est pas valide.</p>
       </div>
     </div>

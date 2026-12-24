@@ -182,14 +182,14 @@
       </div>
       <div class="res-champ" data-requis>
         <label for="rdv-email">E-mail<span class="is-sr-only"> du parent</span></label>
-        <input class="input is-purple-bordered" id="rdv-email" type="email" name="identite[email]" autocomplete="email" data-format="email">
+        <input class="input is-purple-bordered" id="rdv-email" type="email" name="identite[email]" autocomplete="email" data-format="email" pattern="{{ site.data.formats.email }}">
         <p class="help is-danger res-erreur">Indiquez une adresse e-mail valide.</p>
       </div>
       <div class="res-champ" data-requis>
         <label for="rdv-telephone">Téléphone portable<span class="is-sr-only"> du parent</span></label>
         <p class="help" id="rdv-telephone-aide">Pour le rappel par SMS.</p>
-        <input class="input is-purple-bordered" id="rdv-telephone" type="tel" name="identite[telephone]" autocomplete="tel" data-format="telephone" aria-describedby="rdv-telephone-aide">
-        <p class="help is-danger res-erreur">Indiquez un numéro de téléphone valide.</p>
+        <input class="input is-purple-bordered" id="rdv-telephone" type="tel" name="identite[telephone]" autocomplete="tel" data-format="telephone" pattern="{{ site.data.formats.telephone }}" aria-describedby="rdv-telephone-aide">
+        <p class="help is-danger res-erreur">Indiquez un numéro à dix chiffres, ou avec l'indicatif du pays (+33…).</p>
       </div>
     </div>
     {% else %}
@@ -211,14 +211,14 @@
       </div>
       <div class="res-champ" data-requis>
         <label for="rdv-email">E-mail</label>
-        <input class="input is-purple-bordered" id="rdv-email" type="email" name="identite[email]" autocomplete="email" data-format="email">
+        <input class="input is-purple-bordered" id="rdv-email" type="email" name="identite[email]" autocomplete="email" data-format="email" pattern="{{ site.data.formats.email }}">
         <p class="help is-danger res-erreur">Indiquez une adresse e-mail valide.</p>
       </div>
       <div class="res-champ" data-requis>
         <label for="rdv-telephone">Téléphone portable</label>
         <p class="help" id="rdv-telephone-aide">Pour le rappel par SMS.</p>
-        <input class="input is-purple-bordered" id="rdv-telephone" type="tel" name="identite[telephone]" autocomplete="tel" data-format="telephone" aria-describedby="rdv-telephone-aide">
-        <p class="help is-danger res-erreur">Indiquez un numéro de téléphone valide.</p>
+        <input class="input is-purple-bordered" id="rdv-telephone" type="tel" name="identite[telephone]" autocomplete="tel" data-format="telephone" pattern="{{ site.data.formats.telephone }}" aria-describedby="rdv-telephone-aide">
+        <p class="help is-danger res-erreur">Indiquez un numéro à dix chiffres, ou avec l'indicatif du pays (+33…).</p>
       </div>
     </div>
     {% endif %}
