@@ -1631,7 +1631,7 @@
     form.hidden = true;
     bloc.hidden = false;
     // Sans rendez-vous, la barre ne coche pas l'étape « Rendez-vous ».
-    if (nom === 'sans_lien') Array.prototype.forEach.call(document.querySelectorAll('.res-parcours, .res-parcours-traits'), function (el) { el.style.display = 'none'; });
+    if (nom === 'sans_lien') Array.prototype.forEach.call(document.querySelectorAll('.res-parcours > *, .res-parcours-traits > *'), function (el) { el.style.visibility = 'hidden'; });
     var titre = bloc.querySelector('h1');
     if (titre) titre.focus({ preventScroll: true });
   }
