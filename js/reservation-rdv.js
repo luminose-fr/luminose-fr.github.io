@@ -71,6 +71,7 @@
   // et « 21 décembre » ne se coupent pas en fin de ligne.
   function insecables(texte) {
     return String(texte)
+      .replace(/(^|\D)1 (?=(janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre)\b)/gi, '$11er\u00a0')
       .replace(/(\d) h (?=\d)/g, '$1\u00a0h\u00a0')
       .replace(/(\d) h\b/g, '$1\u00a0h')
       .replace(/(\d) (?=(janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre)\b)/gi, '$1\u00a0');
@@ -377,6 +378,7 @@
     if (caseJour) {
       direUneErreur('');
       erreurHeure.textContent = erreurHeure.dataset.defaut;
+      listeHeures.classList.remove('est-en-erreur');
       // Le même jour, rouvert, garde l'heure déjà choisie.
       choisirLeJour(caseJour.dataset.jour, caseJour.dataset.jour === jour ? heureCochee() : '');
       if (!coteACote.matches) {
@@ -493,6 +495,8 @@
     if (creneauxDu(memeJour).length) {
       choisirLeJour(memeJour);
       erreurHeure.textContent = 'Ce créneau vient d\'être pris. Choisissez une autre heure.';
+      // Le message ne se voit que sur un bloc marqué en erreur (js/reservation.js, « marquer »).
+      listeHeures.classList.add('est-en-erreur');
     } else {
       choisirLeJour('');
       direUneErreur('Ce créneau vient d\'être pris, et ce jour n\'a plus de place. Choisissez un autre jour.');

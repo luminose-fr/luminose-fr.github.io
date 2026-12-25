@@ -5,11 +5,13 @@
 #   « : »                : espace insécable avant (U+00A0) ;
 #   « … »                : espace insécable à l'intérieur des guillemets ;
 #   35 €, 20 %, 5 000    : le nombre ne se sépare pas de son unité ni de ses milliers ;
-#   11 h 00              : l'heure reste d'un bloc.
+#   11 h 00              : l'heure reste d'un bloc ;
+#   1er février          : le premier du mois ne s'écrit pas « 1 février ».
 #
-# Seuls les espaces ordinaires déjà écrits sont changés : aucun espace n'est ajouté ni
-# retiré, aucun mot ne change. Le texte des balises seulement : ni les attributs (une
-# adresse, une description), ni <script>, <style>, <pre>, <code>, <textarea>.
+# Hors du premier du mois, seuls les espaces ordinaires déjà écrits sont changés : aucun
+# espace n'est ajouté ni retiré, aucun mot ne change. Le texte des balises seulement : ni
+# les attributs (une adresse, une description), ni <script>, <style>, <pre>, <code>,
+# <textarea>.
 # Les sources ne bougent pas : un nouveau texte suit la règle sans qu'on y pense.
 module Typographie
   FINE = "\u202F"
@@ -27,6 +29,7 @@ module Typographie
     [/(\d) h (\d)/, "\\1#{INSECABLE}h#{INSECABLE}\\2"],
     [/(\d) h\b/, "\\1#{INSECABLE}h"],
     [/(\d) (?=\d{3}\b)/, "\\1#{INSECABLE}"],
+    [/(?<![\d.,])1(?=[ \u00A0](?:janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre|janv\.|févr\.|juil\.|sept\.|oct\.|nov\.|déc\.))/, "1er"],
   ].freeze
 
   def self.texte(t)
