@@ -799,6 +799,8 @@
         changement = false;
         lienVirement.removeAttribute('aria-busy');
         if (!r || r.ok !== true) { erreur.hidden = false; return; }
+        // La carte vient d'être débitée : la fin d'un paiement abouti (25/12/2026).
+        if (r.paiement === 'recu') return verifierInscription();
         mesurer('Règlement changé', { mode: 'virement' });
         dejaInscrit = false;
         form.elements.paiement.value = 'virement';

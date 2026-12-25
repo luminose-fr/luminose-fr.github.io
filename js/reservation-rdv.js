@@ -491,7 +491,17 @@
     retenirLaGarde();
     montrerLaGarde();
     var pris = heureCochee();
-    creneaux = creneaux.filter(function (iso) { return iso !== pris; });
+    // Les heures ont pu partir depuis l'ouverture de la page : gestion les redonne toutes
+    // (25/12/2026). Sans réponse, on retire au moins l'heure refusée.
+    if (!form.dataset.api) return faireRechoisir(pris, null);
+    montrerLEtat('attente');
+    form.dispatchEvent(new CustomEvent('res:aller', { detail: { ecran: 'creneau' } }));
+    lireLesCreneaux(function (liste) { faireRechoisir(pris, liste); });
+  });
+  function faireRechoisir(pris, liste) {
+    creneaux = (liste || creneaux).filter(function (iso) { return iso !== pris; });
+    if (!creneaux.length) return montrerLEtat('vide');
+    montrerLEtat('choix');
     // MAQUETTE : le refus ne se produit qu'une fois.
     adresse.delete('simuler');
     history.replaceState(history.state, '', location.pathname + (adresse.toString() ? '?' + adresse : ''));
@@ -507,7 +517,7 @@
     }
     form.dispatchEvent(new CustomEvent('res:aller', { detail: { ecran: 'creneau' } }));
     montrerLaVue(jour ? 'heure' : 'jour');
-  });
+  }
 
   // La réservation a abouti : la page suivante reçoit de quoi dire ce qui est réservé.
   // Dans l'adresse : la date et le type, rien de personnel ; après le « # », la référence

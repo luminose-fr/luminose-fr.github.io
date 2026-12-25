@@ -1048,7 +1048,16 @@
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ jeton: jeton, paiement: choix }),
       credentials: 'omit',
-    }).then(function (r) { return r.json(); }).then(function (r) { fin(!!(r && r.ok === true)); }, function () { fin(false); });
+    }).then(function (r) { return r.json(); }).then(function (r) {
+      // La carte vient d'être débitée : pas d'espèces à prévoir. La page de paiement le dit,
+      // comme après un paiement abouti (25/12/2026).
+      if (r && r.ok === true && r.paiement === 'recu') {
+        envoye = true;
+        location.href = dejaReserve.url.replace('#', (dejaReserve.url.indexOf('?') < 0 ? '?' : '&') + 'retour=stancer#');
+        return;
+      }
+      fin(!!(r && r.ok === true));
+    }, function () { fin(false); });
   }
 
   var questionnaireDuStage = null;
