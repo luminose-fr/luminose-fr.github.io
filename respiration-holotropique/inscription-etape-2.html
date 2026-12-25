@@ -21,7 +21,7 @@ balises: false
   24/12/2026) ; pas d'espèces. Par virement, la place est gardée tout de suite, et les
   coordonnées bancaires partent par e-mail, avec un lien pour payer par carte.
 
-  Le texte des modalités (tarif, annulation) est celui d'avant.
+  Les modalités (tarif, annulation) sont celles du stage choisi, écrites dans gestion.
   Le code promo : « Appliquer » demande à gestion ce qu'il reste à payer
   (/v1/inscriptions/code-promo) ; l'inscription renvoie le code, et gestion refait le
   calcul — le montant ne vient jamais d'ici. Un code à 100 % confirme l'inscription
@@ -88,27 +88,17 @@ balises: false
             </div>
           </div>
           <div class="res-panneau res-panneau-suite" data-si-payant data-avant-envoi>
-            <div data-conditions-stage>
-              <p><strong>Modalités de paiement</strong></p>
-              <ul>
-                <li>Prix du stage : <span class="is-styled-tag is-white" data-prix-stage>160€ TTC</span></li>
-                <li>La totalité du paiement s'effectue à l'avance. L'inscription ne sera validée qu'à réception du paiement.</li>
-                <li>Le paiement s'effectue de préférence par CB (sur cette page). Vous pouvez également payer par virement.</li>
-                <li><em>Note : le tarif inclut des collations et boissons mais n'inclut pas le déjeuner de midi.</em></li>
-              </ul>
-              <p><strong>Modalités d'annulation</strong></p>
-              <ul>
-                <li>Annulation au moins 15 jours avant : remboursement intégral de 160€.</li>
-                <li>Annulation entre 15 jours et une semaine avant : remboursement de 60€.</li>
-                <li>Annulation moins d'une semaine avant : aucun remboursement.</li>
-                <li>Report possible sur une autre date si je trouve une personne pour vous remplacer.</li>
-              </ul>
-            </div>
+            <div data-conditions-stage></div>
             <div class="res-declaration" data-requis>
               <input class="is-checkradio" id="insc-conditions" type="checkbox" name="conditions" required>
               <label for="insc-conditions">J'ai lu et j'accepte les modalités de paiement et d'annulation.</label>
               <p class="help is-danger res-erreur">Cochez cette case pour continuer.</p>
             </div>
+          </div>
+          {% comment %} Un stage payant sans ses conditions ne s'inscrit pas en ligne : rien à accepter
+          (Florent, 25/12/2026). Gestion ne l'envoie pas au site ; ce message est le filet. {% endcomment %}
+          <div class="res-panneau res-panneau-suite" data-sans-conditions role="alert" hidden>
+            <p>Les conditions de ce stage ne sont pas encore en ligne&nbsp;: l'inscription n'est pas ouverte. Écrivez-moi à <a href="mailto:florent@luminose.fr?subject=Inscription stage">florent@luminose.fr</a> et je vous réponds rapidement.</p>
           </div>
           <div class="res-nav">
             <button type="submit" class="button is-primary is-medium" data-continuer>Confirmer l'inscription</button>
@@ -227,11 +217,12 @@ balises: false
 {% comment %}
   Le prix affiché : celui du stage choisi (son « HTML Prix »), depuis que tous les stages
   passent par ce paiement (Florent, 07/12/2026). Le montant payé, lui, vient toujours de
-  gestion. Sans prix publié pour ce stage, le texte écrit plus haut reste.
+  gestion.
 
   Les modalités de paiement et d'annulation dépendent du montant du stage (Florent,
   07/12/2026) : celles du stage choisi (son « HTML Conditions », écrit par Florent, titres
-  et listes) remplacent tout le panneau. Sans elles, le texte écrit plus haut reste.
+  et listes). Le site n'a pas de texte par défaut (25/12/2026) : il disait les 160 € et le
+  déjeuner du breathwork pour un stage de méditation à 30 €. Sans elles, pas d'inscription.
 {% endcomment %}
 {% include reservation/stages-du-site.html %}
 <script>
@@ -255,6 +246,11 @@ balises: false
     // le vrai montant, confirme de toute façon un stage à 0 € sans paiement.
     var offert = /^(offert|gratuit|0\s*€(\s*TTC)?)\.?$/i.test(propre);
     if (offert) document.querySelector('[data-paiement]').setAttribute('data-offert', '');
+    if (garde && garde.evenement && !offert && !a(conditions)) {
+      document.querySelector('[data-sans-conditions]').hidden = false;
+      var formulaire = document.querySelector('[data-inscription]');
+      Array.prototype.forEach.call(formulaire.querySelectorAll('[data-avant-envoi], .res-nav'), function (el) { el.style.display = 'none'; });
+    }
     // Un prix simple (« 160 € TTC ») se dit sur le bouton, « Payer 160 € par carte ». Tout autre
     // texte (deux tarifs, une condition) : le bouton ne donne pas de montant.
     var simple = /^(\d{1,4})(?:[.,](\d{2}))?\s*€(\s*TTC)?\.?$/i.exec(propre);
@@ -271,9 +267,6 @@ balises: false
       if (propre) ddPrix.textContent = propre; else zoneRecap.querySelector('[data-recap-ligne="prix"]').hidden = true;
       zoneRecap.hidden = false;
     }
-    var zone = document.querySelector('[data-prix-stage]');
-    if (!zone || !texte) return;
-    zone.textContent = /\d/.test(texte) && !/TTC/.test(texte) ? texte + ' TTC' : texte;
   })();
 </script>
 <script defer src="{{ site.baseurl }}/js/blocage.js?v={{ site.time | date: "%s" }}"></script>
