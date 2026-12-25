@@ -13,7 +13,7 @@
     {%- for evenement in evenements_affiches limit:2 %}
     <li><a class="res-fin-evenement" href="{{ evenement.url }}">
       <span class="res-fin-evenement-date"><span class="res-fin-evenement-jour">{{ evenement.date | date: "%-d" }}</span> <span class="res-fin-evenement-mois">{{ evenement.date | moisAbrege }}</span></span>
-      <span class="res-fin-evenement-texte"><span class="res-fin-evenement-titre">{{ evenement.title }}</span> <span class="res-fin-evenement-detail">de {{ evenement.date | heureTexte }} à {{ evenement.date_fin | heureTexte }} · {{ evenement.ville }}</span></span>
+      <span class="res-fin-evenement-texte"><span class="res-fin-evenement-titre">{{ evenement.title }}</span> <span class="res-fin-evenement-detail">{% include evenement-quand.html evenement=evenement forme="texte" %} · {{ evenement.ville }}</span></span>
       <span class="res-chevron" aria-hidden="true"></span>
     </a></li>
     {%- endfor %}

@@ -204,6 +204,12 @@ balises: false
         {% include reservation/sortie.html %}
       </div>
 
+      <div data-vue="refus" hidden>
+        <h1>Votre inscription n'est pas passée</h1>
+        <p>Rien n'est enregistré, et rien n'est à payer. Réessayez dans quelques minutes, ou appelez-moi au <a href="tel:+33637332655">06&nbsp;37&nbsp;33&nbsp;26&nbsp;55</a> ou écrivez-moi à <a href="mailto:florent@luminose.fr?subject=Inscription stage">florent@luminose.fr</a>.</p>
+        {% include reservation/sortie.html %}
+      </div>
+
       <div data-vue="panne" hidden>
         <h1>Le paiement est momentanément indisponible</h1>
         <p>Réessayez dans quelques minutes. Si le problème persiste, appelez-moi au <a href="tel:+33637332655">06&nbsp;37&nbsp;33&nbsp;26&nbsp;55</a> ou écrivez-moi à <a href="mailto:florent@luminose.fr?subject=Inscription stage">florent@luminose.fr</a>.</p>

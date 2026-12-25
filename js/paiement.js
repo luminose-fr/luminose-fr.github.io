@@ -855,7 +855,8 @@
           if (r.motif === 'invalide' && r.champs && r.champs.indexOf('evenement') >= 0) return montrer('sans-journee');
           // Le questionnaire ou l'adresse manque ou ne passe pas : on reprend l'inscription à l'étape 1.
           if (r.motif === 'invalide' && r.champs && r.champs.some(function (c) { return /^(questionnaire|adresse)/.test(c); })) return montrer('sans-identite');
-          return montrer('panne');
+          // Refusée par Gestion (trop d'inscriptions en attente…) : il n'y a pas encore de paiement.
+          return montrer('refus');
         }
         reference = r.inscription;
         mesurer('Inscription envoyée', { mode: ['carte', 'virement', 'aucun'].indexOf(r.paiement && r.paiement.mode) >= 0 ? r.paiement.mode : 'carte' });

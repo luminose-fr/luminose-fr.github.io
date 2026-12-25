@@ -3,6 +3,8 @@
 {%- assign title = page.title -%}
   {% if page.date_fin != nil %}
     {%- assign humandate = page.date | jourEvenement -%}
+    {%- assign tete_j1 = page.date | date: "%Y-%m-%d" -%}{%- assign tete_j2 = page.date_fin | date: "%Y-%m-%d" -%}
+    {%- if tete_j1 != tete_j2 -%}{%- assign tete_an = page.date_fin | date: " %Y" -%}{%- assign humandate = page.date | datesCourtes: page.date_fin | append: tete_an -%}{%- endif -%}
     {%- assign title = page.title | append: ' (' | append: humandate | append: ')' -%}
   {% endif %}
 {% endif %}
