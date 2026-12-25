@@ -638,6 +638,7 @@
   // et « 21 décembre » ne se coupent pas en fin de ligne.
   function insecables(texte) {
     return String(texte)
+      .replace(/(^|\D)1 (?=(janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre)\b)/gi, '$11er\u00a0')
       .replace(/(\d) h (?=\d)/g, '$1\u00a0h\u00a0')
       .replace(/(\d) h\b/g, '$1\u00a0h')
       .replace(/(\d) (?=(janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre)\b)/gi, '$1\u00a0');

@@ -1,7 +1,7 @@
 // La typographie française, pour les textes que les scripts posent après le chargement
 // (messages d'erreur, récapitulatifs, créneaux). Les mêmes règles que
 // _plugins/typographie.rb, qui traite les pages à la construction : seuls les espaces
-// ordinaires déjà écrits deviennent insécables, aucun mot ne change.
+// ordinaires déjà écrits deviennent insécables, et le premier du mois s'écrit « 1er ».
 (function () {
   var FINE = '\u202F', INSECABLE = '\u00A0';
   var REGLES = [
@@ -12,7 +12,8 @@
     [/(\d) (€|%)/g, '$1' + INSECABLE + '$2'],
     [/(\d) h (\d)/g, '$1' + INSECABLE + 'h' + INSECABLE + '$2'],
     [/(\d) h\b/g, '$1' + INSECABLE + 'h'],
-    [/(\d) (?=\d{3}\b)/g, '$1' + INSECABLE]
+    [/(\d) (?=\d{3}\b)/g, '$1' + INSECABLE],
+    [/(^|[^\d.,])1(?=[ \u00A0](?:janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre|janv\.|févr\.|juil\.|sept\.|oct\.|nov\.|déc\.))/g, '$11er']
   ];
   var A_L_ABRI = /^(SCRIPT|STYLE|PRE|CODE|TEXTAREA)$/;
 
