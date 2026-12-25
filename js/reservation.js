@@ -157,6 +157,11 @@
   function adresseDejaDonnee() {
     return !!(adresseDeFacturation() || (enAttente && enAttente.reservation && enAttente.reservation.adresse));
   }
+  // Gestion a dit qu'il la connaît : sur cette page (stage), ou sur celle du rendez-vous
+  // qui précède. Le questionnaire part alors sans adresse, et celle de la fiche reste.
+  function adresseConnueDeGestion() {
+    return ecranFacturation ? adresseADemander === false : !!(enAttente && enAttente.adresseConnue);
+  }
 
   // ——— La mesure des étapes (Mixpanel) ———
   // Tout passe par la fonction de mesure du site (App._mesurer, js/luminose.js), qui
@@ -686,6 +691,8 @@
     if (ecran.dataset.version && ecran.dataset.version !== v) return false;
     if ('siAdresse' in ecran.dataset) return adresseADemander !== false;
     if (ecran.dataset.ecran === 'adresse' && adresseDejaDonnee()) return false;
+    // Connue de gestion, elle ne se redemande pas ; « Mettre à jour » reste le moyen de la changer.
+    if (ecran.dataset.ecran === 'adresse' && v === 'complet' && adresseConnueDeGestion()) return false;
     if ('siCoordonnees' in ecran.dataset) return v === 'complet' || (v === 'suivi' && miseAJour);
     if ('siMineur' in ecran.dataset) return !hypothese && estMineur();
     return true;
@@ -1182,6 +1189,7 @@
             retour: location.pathname,
             repere: depart.repere || null,
             reservation: laReservation(),
+            adresseConnue: adresseADemander === false,
             recapitulatif: leRecapitulatif(),
             jusqua: form.dataset.jusqua || null,
             nomRetour: depart.nomRetour,
