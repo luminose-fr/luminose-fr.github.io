@@ -11,15 +11,22 @@
     classe « parcours-colonne » : sur ordinateur, le logo s'aligne sur leur colonne
     étroite (_sass/ui-reservation.scss). La page de campagne, en pleine largeur, ne la
     porte pas : son logo reste sur la marge.
+    `entete_action` (libelle, nom, lien, track) : au téléphone, l'en-tête reste en haut de
+    l'écran et porte ce bouton. Sur ordinateur, il n'y a que le logo.
   {% endcomment %}
   {%- if content contains "res-section" %}{% assign parcours_colonne = " parcours-colonne" %}{% else %}{% assign parcours_colonne = "" %}{% endif -%}
   <body class="campagne {{ page.section }}{{ parcours_colonne }}">
 
     {% include noscript.html %}
 
-    <header class="campagne-entete">
+    <header class="campagne-entete{% if page.entete_action %} campagne-entete-action zone-ciel{% endif %}">
       <div class="campagne-conteneur">
         <a href="{{ site.baseurl }}/" class="campagne-logo">{% img_optimized "luminose-logo-hz.png" alt="Luminose" width=240 height=80 loading="eager" %}</a>
+        {%- if page.entete_action %}
+        <div class="entete-actions is-hidden-tablet">
+          <a class="button is-primary" href="{{ site.baseurl }}{{ page.entete_action.lien }}" aria-label="{{ page.entete_action.nom }}" data-track="{{ page.entete_action.track }}">{{ page.entete_action.libelle }}</a>
+        </div>
+        {%- endif %}
       </div>
     </header>
 

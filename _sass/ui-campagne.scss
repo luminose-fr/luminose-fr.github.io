@@ -4,7 +4,8 @@
 // parcours (rendez-vous, inscription, questionnaire).
 //
 // L'habillage « astres » (Florent, 30/11/2026) : le logo seul, dans le ciel ; l'en-tête
-// ne colle pas, et le lien du logo ne couvre que le logo. La page de campagne : le
+// ne colle pas, et le lien du logo ne couvre que le logo. La page de campagne fait
+// exception au téléphone (Florent, 25/12/2026) : son en-tête colle, avec la réservation. La page de campagne : le
 // ciel, le titre et l'action, l'image qui passe au-dessus de l'horizon ; les quatre
 // temps reliés par un fil pointillé ; « Ce que vous vivez » en carte ; le témoignage ;
 // la fin, un dôme où le soir tombe. Les couleurs : celles du thème (_sass/ui-theme.scss).
@@ -37,6 +38,19 @@ body.campagne { background-color: var(--fond); }
     width: 132px;
     height: auto;
     filter: brightness(0) invert(0.95) sepia(0.25);
+  }
+}
+
+// L'en-tête qui porte l'action (`entete_action` de la page) : au téléphone, il reste en
+// haut de l'écran, comme la barre des autres pages (_sass/ui-entete-mobile.scss, qui règle
+// aussi le bouton, .entete-actions). Même requête que cette barre, au demi-pixel près.
+@media not screen and (min-width: 769px) {
+  .campagne-entete-action {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+
+    .campagne-conteneur { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
   }
 }
 
