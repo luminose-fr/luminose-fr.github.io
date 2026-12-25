@@ -22,7 +22,7 @@
     var parent = noeud.parentNode;
     if (!parent || A_L_ABRI.test(parent.nodeName) || parent.isContentEditable) return;
     var avant = noeud.nodeValue, apres = avant;
-    if (apres.indexOf(' ') < 0) return;
+    if (!/[ €]/.test(apres)) return;
     for (var i = 0; i < REGLES.length; i++) apres = apres.replace(REGLES[i][0], REGLES[i][1]);
     if (apres !== avant) noeud.nodeValue = apres;
   }
@@ -35,6 +35,8 @@
     while ((n = marcheur.nextNode())) corriger(n);
   }
 
+  // Ce que les scripts de la page ont écrit avant l'arrivée de ce fichier (un prix, un récapitulatif).
+  parcourir(document.documentElement);
   if (!('MutationObserver' in window)) return;
   new MutationObserver(function (changements) {
     changements.forEach(function (c) {
