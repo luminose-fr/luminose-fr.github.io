@@ -530,7 +530,9 @@
         var libelle = $('[data-libelle]');
         if (libelle) libelle.hidden = false;
         montrer('carte');
-        integrer($('[data-cadre]'), r.url_paiement, $('[data-payer-repli]'), verifierInscription, sonderInscription);
+        // Dans l'écran affiché : le récapitulatif, masqué, a aussi son cadre, et la page de carte
+        // s'y ouvrait sans se voir (25/12/2026).
+        integrer($('[data-vue="carte"] [data-cadre]'), r.url_paiement, $('[data-vue="carte"] [data-payer-repli]'), verifierInscription, sonderInscription);
       });
     }
     function sonderInscription() {
