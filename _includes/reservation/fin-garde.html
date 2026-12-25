@@ -1,0 +1,17 @@
+{% comment %}
+  Une page de fin ne se montre qu'à la fin d'un parcours (essais du 25/12/2026) : ouverte
+  directement — un favori, une adresse tapée —, elle annonçait une réservation qui n'existe
+  pas. Le parcours laisse sa trace dans l'onglet juste avant d'y mener (luminose_fin,
+  js/reservation.js et js/paiement.js) ; la date d'un rendez-vous dans l'adresse vaut aussi.
+  Sans l'une ni l'autre, on repart du début. Sans stockage, la page reste.
+  Paramètre : vers (l'adresse du début du parcours).
+{% endcomment %}
+<script>
+  (function () {
+    var trace;
+    try { trace = sessionStorage.getItem('luminose_fin'); } catch (e) { return; }
+    var debut = new URLSearchParams(location.search).get('event_start_time');
+    if (trace === 'oui' || (debut && !isNaN(new Date(debut)))) return;
+    location.replace({{ include.vers | prepend: site.baseurl | jsonify }});
+  })();
+</script>

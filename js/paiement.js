@@ -81,6 +81,12 @@
     var titre = vue && vue.querySelector('h1, h2');
     if (titre) { titre.setAttribute('tabindex', '-1'); titre.focus({ preventScroll: true }); }
   }
+  // La page de fin ne se montre qu'après un parcours : elle lit cette trace
+  // (_includes/reservation/fin-garde.html).
+  function allerALaFin() {
+    try { sessionStorage.setItem('luminose_fin', 'oui'); } catch (e) { /* sans stockage, la page de fin reste ouverte à tous */ }
+    location.assign(racine.dataset.suite);
+  }
   // Une fin (data-fin sur la vue : le paiement reçu, la place gardée…) : la barre passe
   // à sa dernière étape, remplie, comme sur les pages de fin (corrections du 07/12/2026).
   function terminer() {
@@ -865,7 +871,7 @@
           poserLaBarre();
           try { sessionStorage.removeItem(CLE_INSCRIPTION); } catch (e4) { /* rien à effacer */ }
           if (window.Parcours) window.Parcours.retenir();
-          return location.assign(racine.dataset.suite);
+          return allerALaFin();
         }
         ecrire('[data-montant]', euros(r.montant_centimes));
         aPayer = Number(r.montant_centimes);
@@ -890,7 +896,7 @@
             mesurer('Paiement abouti');
             try { sessionStorage.removeItem(CLE_INSCRIPTION); } catch (e) { /* rien à effacer */ }
             if (window.Parcours) window.Parcours.retenir();
-            return location.assign(racine.dataset.suite);
+            return allerALaFin();
           }
           if (r && r.ok === true && r.paiement === 'echoue') return montrer('echoue');
           if (!r || r.ok !== true) return montrer('panne');
@@ -914,6 +920,34 @@
     var reference = null;
     var cle = null;
     var prixAffiche = false;
+
+    // La commande envoyée, gardée dans l'onglet le temps du paiement : sur téléphone, la page
+    // de Stancer remplace celle-ci, et « réessayer » rouvrait un formulaire vide (25/12/2026).
+    // Effacée dès que le paiement est reçu, et au bout de deux heures.
+    var CLE_COMMANDE = 'luminose_oracle';
+    var CHAMPS = ['prenom', 'nom', 'email', 'telephone', 'adresse', 'complement', 'code_postal', 'ville',
+      'f_nom', 'f_adresse', 'f_complement', 'f_code_postal', 'f_ville', 'f_pays'];
+    function garderLaCommande() {
+      var civ = form.querySelector('input[name="civilite"]:checked');
+      var valeurs = {};
+      CHAMPS.forEach(function (nom) { valeurs[nom] = form.elements[nom].value; });
+      try {
+        sessionStorage.setItem(CLE_COMMANDE, JSON.stringify({ cle: cle, expire: Date.now() + 7200000, civilite: civ ? civ.value : null,
+          facturation: form.elements.facturation_autre.checked, valeurs: valeurs }));
+      } catch (e) { /* sans stockage, « réessayer » redemande la saisie */ }
+    }
+    function oublierLaCommande() {
+      try { sessionStorage.removeItem(CLE_COMMANDE); } catch (e) { /* rien à effacer */ }
+    }
+    function reprendreLaCommande() {
+      var g = null;
+      try { g = JSON.parse(sessionStorage.getItem(CLE_COMMANDE) || 'null'); } catch (e) { g = null; }
+      if (!g || !g.valeurs || !(g.expire > Date.now())) return oublierLaCommande();
+      CHAMPS.forEach(function (nom) { if (typeof g.valeurs[nom] === 'string') form.elements[nom].value = g.valeurs[nom]; });
+      Array.prototype.forEach.call(form.querySelectorAll('input[name="civilite"]'), function (c) { c.checked = c.value === g.civilite; });
+      form.elements.facturation_autre.checked = g.facturation === true;
+      return typeof g.cle === 'string' ? g.cle : null;
+    }
 
     // Le formulaire, avec le prix réglé dans Gestion. On ne commande pas sans l'avoir vu : le
     // bouton attend le prix ; sans prix, la commande est indisponible.
@@ -939,7 +973,7 @@
       var essais = 0;
       (function encore() {
         appeler('/v1/oracle/etat', { commande: reference }).then(function (r) {
-          if (r && r.ok === true && r.paiement === 'recu') { mesurer('Paiement abouti'); return location.assign(racine.dataset.suite); }
+          if (r && r.ok === true && r.paiement === 'recu') { mesurer('Paiement abouti'); oublierLaCommande(); return allerALaFin(); }
           if (r && r.ok === true && r.paiement === 'echoue') return montrer('echoue');
           if (!r || r.ok !== true) return montrer('panne');
           essais += 1;
@@ -953,8 +987,11 @@
     if (luRetour && new URLSearchParams(location.search).get('retour') === 'stancer') {
       history.replaceState(null, '', location.pathname);
       reference = luRetour[1];
+      cle = reprendreLaCommande() || null;
       verifier();
     } else {
+      // Revenu sans payer : la saisie est là, et peut changer ; l'envoi fera une autre commande.
+      reprendreLaCommande();
       commander();
     }
     var reessayerVerification = $('[data-reessayer-verification]');
@@ -1019,7 +1056,8 @@
         bouton.classList.remove('is-loading');
         if (!r || r.ok !== true) { cle = null; return montrer('panne'); }
         reference = r.commande;
-        if (r.paiement === 'recu') return location.assign(racine.dataset.suite);
+        if (r.paiement === 'recu') { oublierLaCommande(); return allerALaFin(); }
+        garderLaCommande();
         ecrire('[data-montant]', euros(r.montant_centimes));
         montrer('carte');
         integrer($('[data-cadre]'), r.url_paiement, $('[data-payer-repli]'), verifier, sonder);

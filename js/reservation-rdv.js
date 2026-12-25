@@ -486,6 +486,10 @@
   // revient choisir — ses coordonnées restent en place.
   form.addEventListener('res:refus', function (e) {
     if (e.detail.motif !== 'creneau_pris') return;
+    // Le créneau n'est plus gardé : la ligne « vous est gardé » s'efface avec lui.
+    delete form.dataset.jusqua;
+    retenirLaGarde();
+    montrerLaGarde();
     var pris = heureCochee();
     creneaux = creneaux.filter(function (iso) { return iso !== pris; });
     // MAQUETTE : le refus ne se produit qu'une fois.

@@ -361,6 +361,11 @@
     form.reset();
   }
 
+  // La trace que lit la page de fin (_includes/reservation/fin-garde.html).
+  function marquerLaFin() {
+    try { sessionStorage.setItem('luminose_fin', 'oui'); } catch (e) { /* sans stockage, la page de fin reste ouverte à tous */ }
+  }
+
   function nouvelIdentifiant() {
     if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
     return 'e-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 12);
@@ -689,7 +694,8 @@
   // ni envoyé.
   // ——— La civilité, près du prénom et du nom (Florent, 03/12/2026) ———
   // Elle est écrite dans « Vos coordonnées », juste avant le prénom. Elle y reste quand
-  // le prénom y est demandé et que les coordonnées seront envoyées (version complète) ;
+  // le prénom y est demandé et que les coordonnées seront envoyées (version complète, ou pas
+  // encore choisie : la demander après coup ramenait au début, 25/12/2026) ;
   // sinon — le prénom et le nom viennent de la réservation, ou la version de suivi ne
   // demande les coordonnées que si elles ont changé — elle passe en tête de « À propos
   // de vous », qui ne s'affiche que lorsque les coordonnées sont demandées. Le champ est
@@ -708,7 +714,7 @@
     var ecranIdentite = carteIdentite.closest('[data-ecran]');
     // Un stage envoie toujours ses coordonnées avec l'inscription : la civilité reste près
     // du prénom, que le questionnaire soit demandé ou non (Florent, 20/12/2026).
-    var aCote = blocPrenom && !blocPrenom.hidden && !('inactif' in ecranIdentite.dataset) && (version() === 'complet' || contexte === 'groupe');
+    var aCote = blocPrenom && !blocPrenom.hidden && !('inactif' in ecranIdentite.dataset) && (version() !== 'suivi' || contexte === 'groupe');
     if (aCote) {
       if (blocCivilite.nextElementSibling !== blocPrenom) carteIdentite.insertBefore(blocCivilite, blocPrenom);
       tous('input', blocCivilite).forEach(function (r) { r.disabled = false; });
@@ -1028,6 +1034,7 @@
       if (window.Parcours) window.Parcours.retenir();
       var suite = new URL(dejaReserve.fin || '/', location.origin);
       suite.searchParams.set('reglement', choix);
+      marquerLaFin();
       location.href = suite.pathname + suite.search;
     };
     fetch(form.dataset.api.replace(/\/$/, '') + '/v1/paiement-seance/reglement', {
@@ -1195,7 +1202,7 @@
       // Un vrai rendez-vous pris : le signal pour Tag Manager (un premier échange seulement),
       // puis la suite — au plus une seconde plus tard, qu'il ait répondu ou non
       // (App.signalerReservation).
-      var partir = function () { location.href = depart.suite; };
+      var partir = function () { marquerLaFin(); location.href = depart.suite; };
       // Par carte, la page reste : le récapitulatif passe au règlement, et le paiement s'ouvre.
       if (parCarte) {
         enEnvoi = false;

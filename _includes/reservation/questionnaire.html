@@ -71,6 +71,7 @@
 garder la place (js/blocage.js) — l'inscription part de la page du paiement. {% endcomment %}
 {% assign appel_api = false %}
 {% if include.reel == "oui" %}{% if avec_questionnaire or contexte == "groupe" %}{% assign appel_api = true %}{% endif %}{% endif %}
+{% include reservation/sans-script.html cache=".res-formulaire" %}
 <form class="res-formulaire" method="post" action="" onsubmit="return false" data-questionnaire data-contexte="{{ contexte }}" data-suite="{{ include.suite }}"{% if appel_api %} data-api="{{ site.api_origine | default: "https://api.luminose.fr" }}"{% endif %}{% if contexte == "decouverte" %} data-version-fixe="complet"{% endif %}{% unless avec_questionnaire %} data-version-fixe="aucune"{% endunless %} novalidate>
   <p class="is-sr-only" aria-live="polite" data-annonce></p>
   <input type="hidden" name="prestation" value="{{ prestation }}">

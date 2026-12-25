@@ -26,6 +26,7 @@ balises: false
     <div class="res-page res-fin" data-creneau-libere data-api="{{ site.api_origine | default: "https://api.luminose.fr" }}">
       {% include reservation/parcours.html surtitre="Votre rendez-vous" etape=1 libelles="Nouveau créneau|Confirmation" %}
 
+      {% include reservation/sans-script.html cache="[data-vue]" %}
       <div data-vue="chargement" role="status">
         <p>Un instant, je retrouve votre rendez-vous…</p>
       </div>
@@ -108,7 +109,6 @@ balises: false
         {% include reservation/sortie.html %}
       </div>
 
-      <noscript><p>Cette page demande JavaScript. Appelez-moi au <a href="tel:+33637332655">06&nbsp;37&nbsp;33&nbsp;26&nbsp;55</a>.</p></noscript>
     </div>
   </div>
 </section>

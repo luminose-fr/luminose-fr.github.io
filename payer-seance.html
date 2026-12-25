@@ -30,6 +30,8 @@ balises: false
         les liens des e-mails. {% endcomment %}
         <p class="res-intro" data-si-reserve-intro hidden>Votre rendez-vous <span data-reserve-quand></span> est réservé. Il reste à le régler.</p>
 
+        {% include reservation/sans-script.html cache="[data-vue]" %}
+
         <div data-vue="chargement" role="status">
           <h1>Paiement</h1>
           <p>Un instant, je retrouve votre séance…</p>

@@ -34,6 +34,7 @@ balises: false
          data-suite="{{ site.baseurl }}/respiration-holotropique/inscription-etape-3.html">
       {% include reservation/parcours.html surtitre="Inscription" etape=2 libelles="Inscription|Paiement|Confirmation" %}
 
+      {% include reservation/sans-script.html cache="[data-vue]" %}
       <form data-inscription novalidate onsubmit="return false">
         <div data-vue="coordonnees" hidden>
           {% comment %} Le retour vers l'étape 1, sur l'écran qu'on y a quitté (17/12/2026) :

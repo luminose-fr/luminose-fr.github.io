@@ -188,7 +188,7 @@ balises: false
           {% include reservation/sortie.html %}
         </div>
 
-        <noscript><p>La commande demande JavaScript. Vous pouvez aussi m'écrire à <a href="mailto:florent@luminose.fr?subject=Commande Oracle">florent@luminose.fr</a>.</p></noscript>
+        {% include reservation/sans-script.html cache="[data-vue]" %}
       </div>
   </div>
 </section>
