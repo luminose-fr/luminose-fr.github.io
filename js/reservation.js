@@ -245,14 +245,19 @@
   } catch (e) { /* sans stockage, l'identité est demandée */ }
   var adresse = new URLSearchParams(location.search);
   // Le lien d'un questionnaire (envoyé par gestion) porte sa référence après le # :
-  // lue une fois, retirée aussitôt de l'adresse et de l'historique, gardée en mémoire
-  // seulement — jamais dans le stockage de l'onglet (gestion, §14.5).
-  var reference = null;
+  // lue une fois et retirée aussitôt de l'adresse. L'état de l'historique la garde pour cet
+  // onglet, comme les liens de paiement et de créneau (Florent, 19/12/2026) : sans elle, une
+  // page rechargée envoyait un questionnaire sans sa séance, et la personne n'en savait rien
+  // (essais du 25/12/2026). Jamais dans le stockage de l'onglet (gestion, §14.5).
+  var gardee = history.state && history.state.questionnaire;
+  var reference = typeof gardee === 'string' && /^[A-Za-z0-9._-]{1,512}$/.test(gardee) ? gardee : null;
   var marque = /^#(?:r=)?([A-Za-z0-9._-]{1,512})$/.exec(location.hash);
   if (marque) {
     reference = marque[1];
-    try { history.replaceState(history.state, '', location.pathname + location.search); } catch (e) { /* l'adresse garde le jeton ; il ne part nulle part ailleurs */ }
+    try { history.replaceState({ questionnaire: reference }, '', location.pathname + location.search); } catch (e) { /* l'adresse garde le jeton ; il ne part nulle part ailleurs */ }
   }
+  // Un autre lien ouvert dans le même onglet ne recharge pas la page : on la recharge, sans les réponses de l'autre.
+  window.addEventListener('hashchange', function () { if (/^#r=/.test(location.hash)) { oublier(); location.reload(); } });
   // Le lien d'un e-mail (une séance posée dans gestion) : le questionnaire part seul, pour
   // cette séance-là, jamais joint à une réservation restée dans l'onglet.
   if (reference) enAttente = null;
@@ -867,8 +872,9 @@
 
   // « etat » : ce que l'entrée portait déjà et qu'il faut lui laisser (la vue ouverte à
   // l'intérieur d'un écran — le jour choisi, sur téléphone).
+  function laReference() { return reference ? { questionnaire: reference } : {}; }
   function noter(etat) {
-    history.replaceState(Object.assign({}, etat, { ecran: courant.dataset.ecran, rang: rang }), '');
+    history.replaceState(Object.assign({}, etat, { ecran: courant.dataset.ecran, rang: rang }, laReference()), '');
   }
 
   function avancer(parLHistorique) {
@@ -887,7 +893,7 @@
     }
     if (!parLHistorique) {
       rang += 1;
-      history.pushState({ ecran: suivant.dataset.ecran, rang: rang }, '');
+      history.pushState(Object.assign({ ecran: suivant.dataset.ecran, rang: rang }, laReference()), '');
     }
     montrer(suivant, 1);
   }
