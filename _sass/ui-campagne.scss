@@ -213,13 +213,17 @@ body.campagne { background-color: var(--fond); }
 // La marge de la page se prend à l'EXTÉRIEUR des blocs. En marge intérieure, une carte posée sur
 // le conteneur (« Ce que vous vivez », le témoignage) la perdait et touchait les bords du
 // téléphone ; et sur un grand écran, où --marge grandit avec la fenêtre, elle écrasait le texte
-// dans la largeur maximale. Les titres et les cartes ont ainsi les mêmes bords à toutes les tailles.
+// dans la largeur maximale. Pas d'autre largeur maximale que celle de la page : les titres et
+// les cartes ont les bords du haut de la page (logo, titre, image) à toutes les tailles
+// (Florent, 25/12/2026). La fin, centrée, garde une colonne étroite.
 .campagne-hero ~ .campagne-section .campagne-conteneur,
 .campagne-final .campagne-conteneur {
   width: calc(100% - 2 * var(--marge));
-  max-width: 34rem;
+  max-width: none;
   padding: 0;
 }
+
+.campagne-final .campagne-conteneur { max-width: 34rem; }
 
 // --- Les quatre temps : un disque numéroté par temps, reliés par un fil pointillé ---
 ol.campagne-chemin {
@@ -426,8 +430,6 @@ ol.campagne-chemin {
     padding-top: calc(6.5rem + 2.5rem);
     @include v.horizon(v.$horizon-ordinateur, $filet: true);
   }
-
-  .campagne-hero ~ .campagne-section .campagne-conteneur { max-width: 68rem; }
 
   // Les quatre temps, en rangée : le fil pointillé relie les disques.
   ol.campagne-chemin {
