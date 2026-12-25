@@ -257,7 +257,7 @@
     try { history.replaceState({ questionnaire: reference }, '', location.pathname + location.search); } catch (e) { /* l'adresse garde le jeton ; il ne part nulle part ailleurs */ }
   }
   // Un autre lien ouvert dans le même onglet ne recharge pas la page : on la recharge, sans les réponses de l'autre.
-  window.addEventListener('hashchange', function () { if (/^#r=/.test(location.hash)) { oublier(); location.reload(); } });
+  window.addEventListener('hashchange', function () { if (/^#r=/.test(location.hash)) { oublier(); envoye = true; location.reload(); } });
   // Le lien d'un e-mail (une séance posée dans gestion) : le questionnaire part seul, pour
   // cette séance-là, jamais joint à une réservation restée dans l'onglet.
   if (reference) enAttente = null;
