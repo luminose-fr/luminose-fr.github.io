@@ -2,12 +2,15 @@
   Le questionnaire de santé ouvert par son lien (gestion le signe et le met après le « # » :
   #r=<jeton>). Avant de rien montrer, js/reservation.js demande à gestion l'état de ce lien
   (POST /v1/questionnaires/lien/etat, la référence seule dans le corps : jamais d'identité,
-  ni dans l'adresse, ni dans le corps), puis affiche le questionnaire, ou l'un des deux écrans
+  ni dans l'adresse, ni dans le corps), puis affiche le questionnaire, ou l'un des deux premiers écrans
   ci-dessous. Gestion ne rend que l'état : ni nom, ni date, ni type de séance.
 
   Une panne, un refus « ferme » ou « trop_de_demandes », ou plus de 8 secondes sans réponse :
   le questionnaire s'affiche, comme avant ; c'est l'envoi qui dira si le lien vaut encore.
   Ni la question, ni l'ordre, ni le libellé du questionnaire ne dépendent de cet état.
+
+  Le troisième écran est celui d'une page ouverte seule, sans lien ni réservation en cours
+  (essais du 25/12/2026) : elle ne doit pas annoncer une réservation qui n'existe pas.
 
   Sans site.questionnaire_lien_etat (_config.yml), rien n'est demandé : la page garde le
   comportement d'avant la route de gestion.
@@ -21,6 +24,12 @@
   <section data-lien-etat="plus_valable" hidden>
     <h1 tabindex="-1">Ce lien n'est plus valable</h1>
     <p>La séance a peut-être été déplacée ou annulée, ou un nouveau lien vous a été envoyé depuis. Appelez-moi ou envoyez-moi un SMS au <a href="tel:+33637332655">06&nbsp;37&nbsp;33&nbsp;26&nbsp;55</a>&nbsp;: je vous redonne le bon lien.</p>
+    {% include reservation/sortie.html %}
+  </section>
+  <section data-lien-etat="sans_lien" hidden>
+    <h1 tabindex="-1">Ouvrez ce questionnaire par votre lien</h1>
+    <p>Il est dans l'e-mail que je vous ai envoyé pour votre rendez-vous. Vous ne le trouvez pas&nbsp;? Appelez-moi ou envoyez-moi un SMS au <a href="tel:+33637332655">06&nbsp;37&nbsp;33&nbsp;26&nbsp;55</a>.</p>
+    <p>Vous n'avez pas encore de rendez-vous&nbsp;? <a href="{{ site.baseurl }}/rendez-vous.html">Commencez par la réservation</a>&nbsp;: le questionnaire se remplit ensuite.</p>
     {% include reservation/sortie.html %}
   </section>
 </div>

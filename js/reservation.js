@@ -1624,12 +1624,14 @@
   }
 
   function montrerEtatDuLien(etat) {
-    var nom = etat === 'deja_rempli' ? 'deja_rempli' : 'plus_valable';
+    var nom = etat === 'deja_rempli' || etat === 'sans_lien' ? etat : 'plus_valable';
     var bloc = zoneLien.querySelector('[data-lien-etat="' + nom + '"]');
     // Le brouillon d'une séance dont le lien ne vaut plus n'a plus de raison d'être.
     oublier();
     form.hidden = true;
     bloc.hidden = false;
+    // Sans rendez-vous, la barre ne coche pas l'étape « Rendez-vous ».
+    if (nom === 'sans_lien') Array.prototype.forEach.call(document.querySelectorAll('.res-parcours, .res-parcours-traits'), function (el) { el.style.display = 'none'; });
     var titre = bloc.querySelector('h1');
     if (titre) titre.focus({ preventScroll: true });
   }
@@ -1669,6 +1671,10 @@
       if (etat && etat !== 'valable') montrerEtatDuLien(etat);
       else demarrer();
     });
+  } else if (zoneLien && !rendezVous && !reference && !enAttente && !dejaReserve && !arriveAvecDesDonnees && !brouillon) {
+    // Ouverte seule — un favori, une adresse tapée —, la page annonçait « Votre séance est
+    // réservée » (essais du 25/12/2026) : ni lien, ni réservation en cours, elle dit par où passer.
+    montrerEtatDuLien('sans_lien');
   } else {
     demarrer();
   }
