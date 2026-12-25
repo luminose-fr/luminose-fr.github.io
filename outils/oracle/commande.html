@@ -171,14 +171,16 @@ balises: false
 
         <div data-vue="attente" hidden>
           <h1>La confirmation n'est pas encore arrivée</h1>
-          <p>Cela peut prendre quelques instants. Vous pouvez <button type="button" class="button is-primary is-small" data-reessayer-verification>vérifier à nouveau</button>.</p>
+          <p>Cela peut prendre quelques instants.</p>
           <p>Si votre compte a été débité, tout est en ordre de votre côté&nbsp;: je vois le paiement arriver, et votre commande part. En cas de doute, écrivez-moi à <a href="mailto:florent@luminose.fr?subject=Commande Oracle">florent@luminose.fr</a>.</p>
+          <div class="res-actions"><button type="button" class="button is-primary" data-reessayer-verification>Vérifier à nouveau</button></div>
           {% include reservation/sortie.html %}
         </div>
 
         <div data-vue="echoue" hidden>
           <h1>Le paiement n'a pas abouti</h1>
-          <p>Votre commande est gardée. Vous pouvez <button type="button" class="button is-primary is-small" data-reessayer>réessayer le paiement</button>, ou m'écrire à <a href="mailto:florent@luminose.fr?subject=Commande Oracle">florent@luminose.fr</a>.</p>
+          <p>Votre commande est gardée. Vous pouvez réessayer le paiement, ou m'écrire à <a href="mailto:florent@luminose.fr?subject=Commande Oracle">florent@luminose.fr</a>.</p>
+          <div class="res-actions"><button type="button" class="button is-primary" data-reessayer>Réessayer le paiement</button></div>
           {% include reservation/sortie.html %}
         </div>
 

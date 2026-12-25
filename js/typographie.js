@@ -10,6 +10,7 @@
     [/« /g, '«' + INSECABLE],
     [/ »/g, INSECABLE + '»'],
     [/(\d) (€|%)/g, '$1' + INSECABLE + '$2'],
+    [/(\d)€/g, '$1' + INSECABLE + '€'],
     [/(\d) h (\d)/g, '$1' + INSECABLE + 'h' + INSECABLE + '$2'],
     [/(\d) h\b/g, '$1' + INSECABLE + 'h'],
     [/(\d) (?=\d{3}\b)/g, '$1' + INSECABLE],

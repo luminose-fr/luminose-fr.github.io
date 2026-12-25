@@ -124,8 +124,9 @@ balises: false
 
         <div data-vue="attente" hidden>
           <h1>La confirmation n'est pas encore arrivée</h1>
-          <p>Cela peut prendre quelques instants. Vous pouvez <button type="button" class="button is-primary is-small" data-reessayer-verification>vérifier à nouveau</button>.</p>
+          <p>Cela peut prendre quelques instants.</p>
           <p>Si votre compte a été débité, tout est en ordre de votre côté&nbsp;: je vois le paiement arriver. En cas de doute, écrivez-moi à <a href="mailto:florent@luminose.fr?subject=Paiement séance">florent@luminose.fr</a>.</p>
+          <div class="res-actions"><button type="button" class="button is-primary" data-reessayer-verification>Vérifier à nouveau</button></div>
           {% include reservation/sortie.html %}
         </div>
 

@@ -1514,6 +1514,18 @@ $ciel-plein: linear-gradient(var(--ciel-haut), var(--ciel-haut)) fill 0 / 0 / 0 
   .res-heure input:focus-visible + .res-heure-bouton { outline: 2px solid var(--fort); outline-offset: 3px; }
 }
 
+// La seule sortie d'un parcours : un lien, souligné comme tout lien d'un texte, 44 px au
+// doigt. Pour toute page de parcours : un état d'arrêt (panne, échec) la porte aussi.
+.res-section .res-page .res-fin-sortie {
+  margin-top: 2.5rem;
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}
+
 // =====================================================================
 // La fin d'un parcours (corrections du 06/12/2026)
 // =====================================================================
@@ -1604,17 +1616,6 @@ $ciel-plein: linear-gradient(var(--ciel-haut), var(--ciel-haut)) fill 0 / 0 / 0 
       font-size: 1rem;
       line-height: 1.4;
       color: var(--fort);
-    }
-  }
-
-  // La seule sortie : un lien, souligné comme tout lien d'un texte, 44 px au doigt.
-  .res-fin-sortie {
-    margin-top: 2.5rem;
-
-    a {
-      display: inline-flex;
-      align-items: center;
-      min-height: 44px;
     }
   }
 

@@ -6,9 +6,10 @@
 #   « … »                : espace insécable à l'intérieur des guillemets ;
 #   35 €, 20 %, 5 000    : le nombre ne se sépare pas de son unité ni de ses milliers ;
 #   11 h 00              : l'heure reste d'un bloc ;
-#   1er février          : le premier du mois ne s'écrit pas « 1 février ».
+#   1er février          : le premier du mois ne s'écrit pas « 1 février » ;
+#   160€                 : l'espace qui manque devant € est ajouté.
 #
-# Hors du premier du mois, seuls les espaces ordinaires déjà écrits sont changés : aucun
+# Hors du premier du mois et de l'euro collé, seuls les espaces ordinaires déjà écrits sont changés : aucun
 # espace n'est ajouté ni retiré, aucun mot ne change. Le texte des balises seulement : ni
 # les attributs (une adresse, une description), ni <script>, <style>, <pre>, <code>,
 # <textarea>.
@@ -26,6 +27,7 @@ module Typographie
     [/« /, "«#{INSECABLE}"],
     [/ »/, "#{INSECABLE}»"],
     [/(\d) (€|%)/, "\\1#{INSECABLE}\\2"],
+    [/(\d)€/, "\\1#{INSECABLE}€"],
     [/(\d) h (\d)/, "\\1#{INSECABLE}h#{INSECABLE}\\2"],
     [/(\d) h\b/, "\\1#{INSECABLE}h"],
     [/(\d) (?=\d{3}\b)/, "\\1#{INSECABLE}"],
