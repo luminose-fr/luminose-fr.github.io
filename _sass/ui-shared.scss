@@ -46,6 +46,8 @@ table.is-purple-bordered.is-bordered {
 
   th, td, tr:last-child td, tr:last-child th { border-width: 0 0 1px; border-color: var(--trait); }
   tr:last-child td { border-bottom: 0; }
+  // La ligne de titre de Bulma est foncée : l'encre du texte y était illisible en thème clair.
+  thead { background: transparent; }
   th, thead td, thead th { background: transparent; color: var(--fort); }
 }
 
@@ -141,6 +143,29 @@ lite-youtube { max-width: unset; border-radius: 24px; overflow: hidden; }
 }
 
 span[data-tooltip].has-tooltip-primary { border-bottom: 1px dashed var(--trait-champ); }
+
+// Au téléphone, l'infobulle se pose en bas de l'écran, entre les marges. Centrée sur son mot,
+// elle sortait de l'écran et, même cachée, elle élargissait la page.
+@media screen and (max-width: 768px) {
+  [data-tooltip]:not(.is-disabled).has-tooltip-primary::before,
+  [data-tooltip]:not(.is-loading).has-tooltip-primary::before,
+  [data-tooltip]:not([disabled]).has-tooltip-primary::before {
+    position: fixed;
+    top: auto;
+    right: var(--marge);
+    bottom: 1.5rem;
+    left: var(--marge);
+    z-index: 30;
+    width: auto;
+    max-width: none;
+    margin: 0;
+    transform: none;
+  }
+
+  [data-tooltip]:not(.is-disabled).has-tooltip-primary::after,
+  [data-tooltip]:not(.is-loading).has-tooltip-primary::after,
+  [data-tooltip]:not([disabled]).has-tooltip-primary::after { display: none; }
+}
 
 // ============================================
 // Les formulaires : des pilules

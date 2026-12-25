@@ -196,7 +196,16 @@ body.campagne { background-color: var(--fond); }
   @include v.horizon(v.$horizon-telephone, $filet: true);
 }
 
-.campagne-hero ~ .campagne-section .campagne-conteneur { max-width: 34rem; }
+// La marge de la page se prend à l'EXTÉRIEUR des blocs. En marge intérieure, une carte posée sur
+// le conteneur (« Ce que vous vivez », le témoignage) la perdait et touchait les bords du
+// téléphone ; et sur un grand écran, où --marge grandit avec la fenêtre, elle écrasait le texte
+// dans la largeur maximale. Les titres et les cartes ont ainsi les mêmes bords à toutes les tailles.
+.campagne-hero ~ .campagne-section .campagne-conteneur,
+.campagne-final .campagne-conteneur {
+  width: calc(100% - 2 * var(--marge));
+  max-width: 34rem;
+  padding: 0;
+}
 
 // --- Les quatre temps : un disque numéroté par temps, reliés par un fil pointillé ---
 ol.campagne-chemin {
@@ -254,8 +263,6 @@ ol.campagne-chemin {
 
 .campagne-hero ~ .campagne-section .campagne-vecu {
   display: block;
-  max-width: 34rem;
-  padding: 0;
   overflow: hidden;
   border-radius: 28px;
   background-color: var(--surface);
@@ -281,8 +288,7 @@ ol.campagne-chemin {
 }
 
 // --- Le témoignage, tel quel, en Futura ---
-.campagne-section figure.campagne-temoignage {
-  max-width: 34rem;
+.campagne-hero ~ .campagne-section .campagne-temoignage {
   margin: 0 auto;
   padding: 1.75rem 1.5rem;
   border-radius: 28px;
@@ -313,8 +319,6 @@ ol.campagne-chemin {
   @include v.horizon(v.$horizon-telephone, $sol: var(--ciel-bas), $fond: linear-gradient(180deg, var(--ciel-bas) 0, var(--soir) 55%, var(--nuit) 100%));
   text-align: center;
   @include t.encre-du-ciel;
-
-  .campagne-conteneur { max-width: 34rem; }
 
   h2 { margin: 1.75rem 0 0.75rem; font-size: 2rem; line-height: 1.1; color: var(--fort); }
   p { color: var(--texte); }
@@ -392,9 +396,10 @@ ol.campagne-chemin {
   .campagne-faits { margin-top: 1.5rem; }
 
   .campagne-actions {
-    flex-direction: row;
+    flex-flow: row wrap;
     align-items: center;
-    gap: 1.75rem;
+    // À la ligne quand la colonne est étroite (vers 1024 px) : l'image cachait la fin du lien.
+    gap: 1rem 1.75rem;
     margin-top: 2rem;
 
     .button { padding-inline: 2rem; white-space: nowrap; }
@@ -404,7 +409,7 @@ ol.campagne-chemin {
 
   .campagne-hero + .campagne-section {
     margin-top: -(v.$horizon-ordinateur);
-    padding-top: 6.5rem;
+    padding-top: calc(6.5rem + 2.5rem);
     @include v.horizon(v.$horizon-ordinateur, $filet: true);
   }
 
@@ -437,7 +442,6 @@ ol.campagne-chemin {
     display: grid;
     grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
     align-items: stretch;
-    max-width: 68rem;
     border-radius: 32px;
   }
 
@@ -448,8 +452,7 @@ ol.campagne-chemin {
     dl { display: grid; grid-template-columns: auto 1fr; gap: 0.875rem 1.5rem; }
   }
 
-  .campagne-section figure.campagne-temoignage {
-    max-width: 46rem;
+  .campagne-hero ~ .campagne-section .campagne-temoignage {
     padding: 2.5rem 2.75rem;
     border-radius: 32px;
 
@@ -461,7 +464,7 @@ ol.campagne-chemin {
     padding: 4.5rem 0 4rem;
     @include v.horizon(v.$horizon-ordinateur, $sol: var(--ciel-bas), $fond: linear-gradient(180deg, var(--ciel-bas) 0, var(--soir) 55%, var(--nuit) 100%));
 
-    .campagne-conteneur { max-width: 42rem; }
+    .campagne-conteneur { max-width: 36rem; }
     h2 { font-size: 2.75rem; }
     .campagne-actions { justify-content: center; }
   }
@@ -470,6 +473,9 @@ ol.campagne-chemin {
 
 // La page de campagne passe en deux colonnes à partir de 1024 px, comme aujourd'hui.
 @media screen and (min-width: $ordinateur) {
+  // L'image est dans la colonne de droite : le titre n'a plus à passer dessous.
+  .campagne-hero + .campagne-section { padding-top: 6.5rem; }
+
   // Le texte à gauche, l'image à droite, à cheval sur l'horizon ; la lune dans le coin.
   .campagne-hero {
     display: grid;
