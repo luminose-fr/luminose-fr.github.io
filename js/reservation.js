@@ -522,6 +522,9 @@
     var message = bloc.querySelector('.res-erreur');
     if (message && typeof erreur === 'string') message.textContent = erreur;
     bloc.classList.toggle('est-en-erreur', enErreur);
+    // L'âge minimum : l'invitation à appeler accompagne ce refus-là, et lui seul.
+    var ageRefus = bloc.dataset.erreurAge && bloc.parentElement.querySelector('[data-age-refus]');
+    if (ageRefus) ageRefus.hidden = !enErreur || erreur !== bloc.dataset.erreurAge;
     var cibles = bloc.getAttribute('role') === 'radiogroup' ? [bloc] : tous('input:not([type="hidden"]), select, textarea', bloc);
     tous('input:not([type="hidden"]), select, textarea', bloc).forEach(function (champ) {
       champ.classList.toggle('is-danger', enErreur);
@@ -574,6 +577,13 @@
     }
   });
   form.addEventListener('input', effacer);
+  // Trop jeune : dit dès que la date est complète, avant le bouton.
+  form.addEventListener('input', function (e) {
+    var bloc = e.target.closest('[data-date]');
+    if (!bloc || bloc.classList.contains('est-en-erreur')) return;
+    var erreur = lireDate(bloc) ? erreurDe(bloc) : '';
+    if (erreur) marquer(bloc, erreur);
+  });
   form.addEventListener('change', effacer);
   form.addEventListener('input', prevoirEnregistrement);
   form.addEventListener('change', prevoirEnregistrement);

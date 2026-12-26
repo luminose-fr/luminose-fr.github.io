@@ -376,6 +376,7 @@ h1.icon-text {
 }
 
 .res-lignes + .res-champ { margin-top: 1.5rem; }
+.res-age { margin: 0 0 1rem; }
 
 .res-champs-ligne {
   display: grid;
@@ -499,6 +500,10 @@ h1.icon-text {
   }
 
   label.help { margin: 0 0 0.125rem; }
+
+  // Le message d'erreur n'élargit pas la colonne de la date : sur ordinateur, la
+  // profession garde la sienne.
+  > .res-erreur { width: 0; min-width: 100%; }
 }
 
 // --- Erreurs : dites à l'endroit où elles se corrigent ---
@@ -1816,6 +1821,8 @@ $ciel-plein: linear-gradient(var(--ciel-haut), var(--ciel-haut)) fill 0 / 0 / 0 
     > .res-champ { margin-bottom: 0; }
     // La civilité, quand elle y passe (le prénom vient de la réservation) : seule sur sa ligne.
     > .res-champ-civilite { grid-column: 1 / -1; margin-bottom: 1rem; }
+    // L'invitation à appeler, avant 16 ans : sa propre ligne, sous les deux champs.
+    > .res-age { grid-column: 1 / -1; order: 1; margin: 1rem 0 0; }
   }
 }
 

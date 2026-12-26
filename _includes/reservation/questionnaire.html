@@ -380,6 +380,11 @@ garder la place (js/blocage.js) — l'inscription part de la page du paiement. {
         <input type="hidden" name="coordonnees_participant[date-naissance]" data-date-valeur>
         <p class="help is-danger res-erreur"></p>
       </fieldset>
+      {% comment %} Avant 16 ans : dite dès que la date est complète, sans attendre « Continuer »
+      (Florent, 26/12/2026). {% endcomment %}
+      <div class="notification res-age" data-age-refus role="status" hidden>
+        <p>Cet âge minimum peut être revu au cas par cas. Appelez-moi directement au <a href="tel:+33637332655">06&nbsp;37&nbsp;33&nbsp;26&nbsp;55</a>&nbsp;: nous en parlerons.</p>
+      </div>
       <div class="res-champ" data-requis>
         <label for="profession">Profession</label>
         <input class="input is-purple-bordered" id="profession" type="text" name="coordonnees_participant[profession]" autocomplete="organization-title">
