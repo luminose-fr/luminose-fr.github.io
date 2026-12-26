@@ -1682,7 +1682,7 @@
 
   // ——— La touche Entrée vaut le bouton de l'écran (Florent, 26/12/2026) ———
   // Le navigateur ne la prend en compte que dans un champ qui a le focus. Or un écran qui
-  // s'ouvre met le focus sur son titre, et Safari ne le donne pas au choix qu'on vient de
+  // s'ouvre met le focus sur son h1, et Safari ne le donne pas au choix qu'on vient de
   // cocher : Entrée n'y faisait rien. Un bouton, un lien, une liste ou une zone de texte
   // gardent leur propre Entrée. Au dernier écran, qui envoie, Entrée hors d'un champ ne vaut
   // que si l'on y a répondu à quelque chose : une frappe de trop n'envoie rien.
