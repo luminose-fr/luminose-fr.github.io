@@ -61,10 +61,10 @@ balises: false
               <input class="input is-purple-bordered" id="or-email" name="email" type="email" autocomplete="email" pattern="{{ site.data.formats.email }}" required maxlength="254">
               <p class="help is-danger res-erreur">Indiquez une adresse e-mail valide.</p>
             </div>
-            <div class="res-champ" data-requis data-facultatif>
-              <label for="or-telephone">Téléphone (facultatif)</label>
+            <div class="res-champ" data-requis>
+              <label for="or-telephone">Téléphone</label>
               <p class="help" id="or-telephone-aide">Pour le transporteur, s'il en a besoin.</p>
-              <input class="input is-purple-bordered" id="or-telephone" name="telephone" type="tel" autocomplete="tel" maxlength="30" pattern="{{ site.data.formats.telephone }}" aria-describedby="or-telephone-aide">
+              <input class="input is-purple-bordered" id="or-telephone" name="telephone" type="tel" autocomplete="tel" required maxlength="30" pattern="{{ site.data.formats.telephone }}" aria-describedby="or-telephone-aide">
               <p class="help is-danger res-erreur">Indiquez un numéro à dix chiffres, ou avec l'indicatif du pays (+33…).</p>
             </div>
           </div>
