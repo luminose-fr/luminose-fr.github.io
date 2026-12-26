@@ -162,6 +162,10 @@
   function adresseConnueDeGestion() {
     return ecranFacturation ? adresseADemander === false : !!(enAttente && enAttente.adresseConnue);
   }
+  // Gestion sait aussi si la personne a déjà fait du breathwork avec Florent (même réponse).
+  // Oui : la question ne se pose plus, la version de suivi s'applique (Florent, 26/12/2026).
+  // Non, ou sans réponse : elle se pose — une ancienne séance peut manquer dans Gestion.
+  var dejaPratique = !!(enAttente && enAttente.dejaPratique);
 
   // ——— La mesure des étapes (Mixpanel) ———
   // Tout passe par la fonction de mesure du site (App._mesurer, js/luminose.js), qui
@@ -699,6 +703,7 @@
     // Déjà réservé : il ne reste que le règlement et le récapitulatif.
     if (dejaReserve) return ['reglement', 'recapitulatif', 'verifier'].indexOf(ecran.dataset.ecran) >= 0;
     if (ecran.dataset.version && ecran.dataset.version !== v) return false;
+    if (ecran.dataset.ecran === 'version' && dejaPratique) return false;
     if ('siAdresse' in ecran.dataset) return adresseADemander !== false;
     if (ecran.dataset.ecran === 'adresse' && adresseDejaDonnee()) return false;
     // Connue de gestion, elle ne se redemande pas ; « Mettre à jour » reste le moyen de la changer.
@@ -746,6 +751,8 @@
   }
 
   function appliquerVersion() {
+    var suivi = form.querySelector('input[type="radio"][name="version"][value="suivi"]');
+    if (suivi && dejaPratique) suivi.checked = true;
     placerLaCivilite();
     var v = version();
     tous('[data-version]').forEach(function (el) {
@@ -919,12 +926,18 @@
   // réponse en 8 s ou sur un refus, l'écran s'affiche : mieux vaut la demander que s'en passer.
   function verifierLAdresse(id, cleId) {
     var bouton = courant.querySelector('.res-nav [data-suivant]');
-    function conclure(aDemander) {
+    function conclure(aDemander, pratique) {
       clearTimeout(delai);
       enVerification = false;
       if (bouton) { bouton.disabled = false; bouton.classList.remove('is-loading'); }
       adresseADemander = aDemander;
       identiteVerifiee = cleId;
+      if (pratique !== dejaPratique) {
+        // D'autres coordonnées : la réponse posée d'office pour les précédentes s'efface.
+        if (dejaPratique) tous('input[type="radio"][name="version"]').forEach(function (c) { c.checked = false; });
+        dejaPratique = pratique;
+        appliquerVersion();
+      }
       // Le saut vaut pour ces coordonnées-là : changées, on redemande.
       if (!aDemander) tous('input, select', ecranFacturation).forEach(function (c) { if (c.type !== 'hidden') c.value = c.tagName === 'SELECT' ? 'FR' : ''; });
       avancer();
@@ -934,7 +947,7 @@
     enVerification = true;
     if (bouton) { bouton.disabled = true; bouton.classList.add('is-loading'); }
     var fini = false;
-    var une = function (aDemander) { if (fini) return; fini = true; conclure(aDemander); };
+    var une = function (aDemander, pratique) { if (fini) return; fini = true; conclure(aDemander, !!pratique); };
     delai = setTimeout(function () { une(true); }, 8000);
     var corps = { identite: id };
     if (form.elements.site_web) corps.site_web = form.elements.site_web.value;
@@ -944,7 +957,7 @@
       body: JSON.stringify(corps),
       credentials: 'omit',
     }).then(function (r) { return r.json(); }).then(function (r) {
-      une(!(r && r.ok === true && r.a_demander === false));
+      une(!(r && r.ok === true && r.a_demander === false), !!(r && r.ok === true && r.deja_pratique === true));
     }, function () { une(true); });
   }
 
@@ -1200,6 +1213,7 @@
             repere: depart.repere || null,
             reservation: laReservation(),
             adresseConnue: adresseADemander === false,
+            dejaPratique: dejaPratique,
             recapitulatif: leRecapitulatif(),
             jusqua: form.dataset.jusqua || null,
             nomRetour: depart.nomRetour,

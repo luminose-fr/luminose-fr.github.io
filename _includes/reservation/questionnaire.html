@@ -238,9 +238,6 @@ garder la place (js/blocage.js) — l'inscription part de la page du paiement. {
   <section class="res-ecran" data-ecran="version" data-nom-retour="Votre expérience">
     {% include reservation/retour.html %}
     <h1 id="t-version" tabindex="-1">Avez-vous déjà fait du breathwork avec moi&nbsp;?</h1>
-    {% comment %} Pour un stage, le premier écran du questionnaire, après les coordonnées : sa
-    durée, dite une fois (Florent, 20/12/2026), puisque l'accueil qui la donnait a disparu. {% endcomment %}
-    {% if contexte == "groupe" %}<p class="res-intro">Comptez moins de 5 minutes.</p>{% endif %}
     <div class="res-panneau">
       <div class="res-choix" data-requis role="radiogroup" aria-labelledby="t-version">
         <div class="res-choix-option">

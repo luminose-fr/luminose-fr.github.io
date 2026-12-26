@@ -869,7 +869,12 @@
         } catch (e2) { /* rien à effacer */ }
         if (textePlace && window.LuminoseBlocage) window.LuminoseBlocage.afficher(textePlace, '', 'Votre place');
         // Le stage, pour la page de fin : elle y lit s'il demande le questionnaire de santé.
-        try { sessionStorage.setItem('luminose_inscription_evenement', evenement); } catch (e3) { /* la fin ne le dira pas */ }
+        // Et si la personne a déjà pratiqué avec Florent (sa réponse, version « suivi ») : l'entretien
+        // préalable ne se dit qu'à une première fois (26/12/2026).
+        try {
+          sessionStorage.setItem('luminose_inscription_evenement', evenement);
+          sessionStorage.setItem('luminose_inscription_premiere', !questionnaireJoint ? '' : questionnaireJoint.version === 'suivi' ? 'non' : 'oui');
+        } catch (e3) { /* la fin ne le dira pas */ }
         if (r.paiement.mode === 'aucun') {
           // Rien à payer : la confirmation reprend la barre, sans l'étape Paiement.
           codeSoldeTout = true;

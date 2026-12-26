@@ -23,7 +23,7 @@ sitemap: false
           <h2>La suite</h2>
           <ol>
             <li>Une à deux semaines avant le stage, vous recevez un rappel par e-mail, avec les détails pratiques.</li>
-            <li data-si-questionnaire hidden>S'il s'agit de <strong>votre premier breathwork holotropique avec moi</strong>, je vous appelle pour l'entretien préalable, d'environ 20&nbsp;minutes, par téléphone ou en visio.</li>
+            <li data-si-questionnaire hidden>Ce sera <strong>votre premier breathwork holotropique avec moi</strong>&nbsp;: un entretien préalable est nécessaire avant le stage, sauf si nous l'avons déjà fait. Je vous appelle pour cet entretien, d'environ 20&nbsp;minutes, par téléphone ou en visio.</li>
           </ol>
         </div>
       </div>
@@ -34,22 +34,25 @@ sitemap: false
 {% comment %}
   Le stage, dans la carte et le sur-titre : l'évènement et sa date, gardés dans l'onglet
   par la page du paiement (corrections du 07/12/2026). La ligne du premier breathwork
-  ne vaut que pour un stage qui demande le questionnaire de santé : le paiement garde
-  l'évènement, et la table ci-dessous dit lequel le demande. Sans l'évènement (un
+  ne vaut que pour un stage qui demande le questionnaire de santé, et pour qui a répondu
+  n'avoir jamais pratiqué avec Florent (26/12/2026) : le paiement garde l'évènement et
+  cette réponse, et la table ci-dessous dit quel stage le demande. L'e-mail de
+  confirmation dit la même chose. Sans l'évènement (un
   paiement fait depuis le lien d'un e-mail), la ligne ne s'affiche pas.
 {% endcomment %}
 {% include reservation/stages-du-site.html %}
 <script>
   (function () {
     var sante = { {% for e in stages_site %}{% capture qs %}{% include reservation/stage-sante.html stage=e %}{% endcapture %}{% if qs contains "oui" %}{{ e.notion_page_id | jsonify }}: true, {% endif %}{% endfor %}"": false };
-    var texte = null, evenement = null;
+    var texte = null, evenement = null, premiere = null;
     try {
       texte = sessionStorage.getItem('luminose_inscription_surtitre');
       evenement = sessionStorage.getItem('luminose_inscription_evenement');
+      premiere = sessionStorage.getItem('luminose_inscription_premiere');
     } catch (e) { texte = null; }
     // La ligne est retirée, pas masquée : seule, l'étape qui reste ne se numérote pas.
     var ligne = document.querySelector('[data-si-questionnaire]');
-    if (evenement && sante[evenement] === true) ligne.hidden = false; else ligne.remove();
+    if (evenement && sante[evenement] === true && premiere === 'oui') ligne.hidden = false; else ligne.remove();
     var surtitre = document.querySelector('.res-surtitre');
     if (!texte) return;
     if (surtitre) {
