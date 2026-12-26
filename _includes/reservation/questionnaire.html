@@ -354,6 +354,7 @@ garder la place (js/blocage.js) — l'inscription part de la page du paiement. {
   <section class="res-ecran" data-ecran="vous" data-si-coordonnees data-nom-retour="À propos de vous">
     {% include reservation/retour.html %}
     <h1 tabindex="-1">À propos de vous</h1>
+    <p class="res-intro" data-si-mise-a-jour hidden>Laissez vide ce qui n'a pas changé.</p>
     <div class="res-panneau">
       {% comment %} Trois champs courts : le pavé numérique d'un téléphone n'a pas de barre
       oblique. Le script recompose la date au format attendu par Make (jj/mm/aaaa) dans le
@@ -405,6 +406,7 @@ garder la place (js/blocage.js) — l'inscription part de la page du paiement. {
   <section class="res-ecran" data-ecran="adresse" data-si-coordonnees data-nom-retour="Votre adresse">
     {% include reservation/retour.html %}
     <h1 tabindex="-1">Votre adresse</h1>
+    <p class="res-intro" data-si-mise-a-jour hidden>Laissez vide ce qui n'a pas changé.</p>
     <div class="res-panneau">
       <div class="res-champ" data-requis>
         <label for="adresse">Adresse</label>
@@ -434,6 +436,7 @@ garder la place (js/blocage.js) — l'inscription part de la page du paiement. {
   <section class="res-ecran" data-ecran="confiance" data-si-coordonnees data-nom-retour="Votre personne de confiance">
     {% include reservation/retour.html %}
     <h1 tabindex="-1">Votre personne de confiance</h1>
+    <p class="res-intro" data-si-mise-a-jour hidden>Laissez vide ce qui n'a pas changé.</p>
     <p class="res-intro">La personne à contacter en cas de nécessité. Prévenez-la que vous me confiez ses coordonnées.</p>
     {% comment %} La même carte que « Vos coordonnées » : la civilité sur sa ligne, puis deux
     colonnes à partir de 769 px, une seule sur téléphone (Florent, 03/12/2026). {% endcomment %}

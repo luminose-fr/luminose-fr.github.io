@@ -157,15 +157,17 @@
   function adresseDejaDonnee() {
     return !!(adresseDeFacturation() || (enAttente && enAttente.reservation && enAttente.reservation.adresse));
   }
-  // Gestion a dit qu'il la connaît : sur cette page (stage), ou sur celle du rendez-vous
-  // qui précède. Le questionnaire part alors sans adresse, et celle de la fiche reste.
+  // ——— Ce que Gestion a déjà ne se redemande pas (Florent, 26/12/2026) ———
+  // En oui ou non, jamais une valeur : l'adresse, un breathwork déjà fait avec Florent, la
+  // date de naissance (d'une personne majeure) avec la profession, la personne de confiance.
+  // Su par les coordonnées saisies (verifierLAdresse), par la page du rendez-vous qui
+  // précède, ou par le lien d'un e-mail (etatDuLien) — qui connaît aussi l'identité.
+  // Non, ou sans réponse : on demande.
+  var connu = (enAttente && enAttente.connu) || {};
+  // Le questionnaire part alors sans adresse, et celle de la fiche reste.
   function adresseConnueDeGestion() {
-    return ecranFacturation ? adresseADemander === false : !!(enAttente && enAttente.adresseConnue);
+    return ecranFacturation ? adresseADemander === false : !!connu.adresse;
   }
-  // Gestion sait aussi si la personne a déjà fait du breathwork avec Florent (même réponse).
-  // Oui : la question ne se pose plus, la version de suivi s'applique (Florent, 26/12/2026).
-  // Non, ou sans réponse : elle se pose — une ancienne séance peut manquer dans Gestion.
-  var dejaPratique = !!(enAttente && enAttente.dejaPratique);
 
   // ——— La mesure des étapes (Mixpanel) ———
   // Tout passe par la fonction de mesure du site (App._mesurer, js/luminose.js), qui
@@ -412,6 +414,12 @@
   function champsARetenir() {
     return tous('input, select, textarea').filter(function (c) { return c.type !== 'hidden' && cleDe(c); });
   }
+  // Et ce que Gestion a dit connaître : une page rechargée ne le redemande pas non plus.
+  if (brouillon && brouillon.connu) {
+    connu = brouillon.connu;
+    if (typeof brouillon.adresseADemander === 'boolean') adresseADemander = brouillon.adresseADemander;
+    identiteVerifiee = brouillon.identiteVerifiee || null;
+  }
   if (brouillon && brouillon.reponses) {
     champsARetenir().forEach(function (c) {
       var cle = cleDe(c);
@@ -436,7 +444,10 @@
         reservation: reservation,
         reponses: reponses,
         ecran: courant ? courant.dataset.ecran : '',
-        envoiId: envoiId
+        envoiId: envoiId,
+        connu: connu,
+        adresseADemander: adresseADemander,
+        identiteVerifiee: identiteVerifiee
       }));
     } catch (e) { /* sans stockage, les réponses vivent le temps de la page */ }
   }
@@ -493,8 +504,22 @@
     });
   }
 
+  // Une mise à jour ne demande que ce qui a changé : vide, un champ reste tel que Gestion
+  // l'a. L'adresse et la personne de confiance vont d'un bloc : entamées, elles se complètent.
+  function laisseVide(bloc) {
+    var ecran = bloc.closest('[data-si-coordonnees]');
+    if (!ecran || !miseAJour()) return false;
+    return !tous('input, select, textarea', ecran.dataset.ecran === 'vous' ? bloc : ecran).some(function (c) {
+      return c.type !== 'hidden' && !c.disabled && (c.type === 'radio' || c.type === 'checkbox' ? c.checked : c.value.trim());
+    });
+  }
+
   // '' si le bloc est en règle ; sinon true, ou le message propre à ce cas.
   function erreurDe(bloc) {
+    if (laisseVide(bloc)) {
+      if ('date' in bloc.dataset) bloc.querySelector('[data-date-valeur]').value = '';
+      return '';
+    }
     if ('date' in bloc.dataset) {
       var d = lireDate(bloc);
       bloc.querySelector('[data-date-valeur]').value = d ? d.texte : '';
@@ -680,6 +705,9 @@
     return choix ? choix.value : '';
   }
 
+  // « Oui, je les mets à jour » : seul ce qui a changé se remplit.
+  function miseAJour() { return version() === 'suivi' && reprise() === 'mettre-a-jour'; }
+
   function reprise() {
     var choix = form.querySelector('input[name="coordonnees_reprises"]:checked');
     return choix ? choix.value : '';
@@ -696,19 +724,21 @@
   // parcours (voir mesurer).
   function estActif(ecran, hypothese) {
     var v = (hypothese && hypothese.version) || version();
-    var miseAJour = hypothese && 'miseAJour' in hypothese ? hypothese.miseAJour : reprise() === 'mettre-a-jour';
+    var aJour = hypothese && 'miseAJour' in hypothese ? hypothese.miseAJour : reprise() === 'mettre-a-jour';
     if ('inactif' in ecran.dataset) return false;
     // Un écran retiré de la page (« Vérifiez et confirmez » d'un questionnaire ouvert par un lien).
     if (!form.contains(ecran)) return false;
     // Déjà réservé : il ne reste que le règlement et le récapitulatif.
     if (dejaReserve) return ['reglement', 'recapitulatif', 'verifier'].indexOf(ecran.dataset.ecran) >= 0;
     if (ecran.dataset.version && ecran.dataset.version !== v) return false;
-    if (ecran.dataset.ecran === 'version' && dejaPratique) return false;
+    if (ecran.dataset.ecran === 'version' && connu.pratique) return false;
     if ('siAdresse' in ecran.dataset) return adresseADemander !== false;
     if (ecran.dataset.ecran === 'adresse' && adresseDejaDonnee()) return false;
     // Connue de gestion, elle ne se redemande pas ; « Mettre à jour » reste le moyen de la changer.
     if (ecran.dataset.ecran === 'adresse' && v === 'complet' && adresseConnueDeGestion()) return false;
-    if ('siCoordonnees' in ecran.dataset) return v === 'complet' || (v === 'suivi' && miseAJour);
+    if (ecran.dataset.ecran === 'vous' && v === 'complet' && connu.profil) return false;
+    if (ecran.dataset.ecran === 'confiance' && v === 'complet' && connu.confiance) return false;
+    if ('siCoordonnees' in ecran.dataset) return v === 'complet' || (v === 'suivi' && aJour);
     if ('siMineur' in ecran.dataset) return !hypothese && estMineur();
     return true;
   }
@@ -737,6 +767,8 @@
       blocCivilite.hidden = true;
       tous('input', blocCivilite).forEach(function (r) { r.checked = r.value === reservation.civilite; });
     }
+    // Le lien d'un e-mail : la fiche connaît la personne, la civilité ne se redemande pas.
+    if (blocCivilite && connu.identite) blocCivilite.hidden = true;
     if (!blocCivilite || !carteVous) return;
     var ecranIdentite = carteIdentite.closest('[data-ecran]');
     // Un stage envoie toujours ses coordonnées avec l'inscription : la civilité reste près
@@ -752,7 +784,7 @@
 
   function appliquerVersion() {
     var suivi = form.querySelector('input[type="radio"][name="version"][value="suivi"]');
-    if (suivi && dejaPratique) suivi.checked = true;
+    if (suivi && connu.pratique) suivi.checked = true;
     placerLaCivilite();
     var v = version();
     tous('[data-version]').forEach(function (el) {
@@ -764,6 +796,12 @@
       var actif = estActif(el);
       tous('input, select, textarea', el).forEach(function (champ) { champ.disabled = !actif; });
     });
+    if (blocNaissance) {
+      // « Mettre à jour » sert à la profession ; une date de naissance ne change pas.
+      blocNaissance.hidden = !!connu.profil;
+      if (connu.profil) tous('input', blocNaissance).forEach(function (champ) { champ.disabled = true; champ.value = ''; });
+    }
+    tous('[data-si-mise-a-jour]').forEach(function (el) { el.hidden = !miseAJour(); });
     mesurer();
   }
   tous('input[name="version"], input[name="coordonnees_reprises"]').forEach(function (radio) {
@@ -903,7 +941,7 @@
 
   function avancer(parLHistorique) {
     if (enTransition || enEnvoi || enVerification || !verifier(courant, true)) return;
-    if (!parLHistorique && courant.dataset.ecran === 'identite' && ecranFacturation) {
+    if (!parLHistorique && courant.dataset.ecran === 'identite' && (ecranFacturation || differe)) {
       var id = identitePourLAdresse();
       var cleId = [id.prenom, id.nom, id.email, id.telephone || ''].join('|').toLowerCase();
       if (cleId !== identiteVerifiee) return verifierLAdresse(id, cleId);
@@ -926,20 +964,19 @@
   // réponse en 8 s ou sur un refus, l'écran s'affiche : mieux vaut la demander que s'en passer.
   function verifierLAdresse(id, cleId) {
     var bouton = courant.querySelector('.res-nav [data-suivant]');
-    function conclure(aDemander, pratique) {
+    function conclure(reponse) {
+      var aDemander = !reponse.adresse;
       clearTimeout(delai);
       enVerification = false;
       if (bouton) { bouton.disabled = false; bouton.classList.remove('is-loading'); }
       adresseADemander = aDemander;
       identiteVerifiee = cleId;
-      if (pratique !== dejaPratique) {
-        // D'autres coordonnées : la réponse posée d'office pour les précédentes s'efface.
-        if (dejaPratique) tous('input[type="radio"][name="version"]').forEach(function (c) { c.checked = false; });
-        dejaPratique = pratique;
-        appliquerVersion();
-      }
+      // D'autres coordonnées : la réponse posée d'office pour les précédentes s'efface.
+      if (connu.pratique && !reponse.pratique) tous('input[type="radio"][name="version"]').forEach(function (c) { c.checked = false; });
+      connu = reponse;
+      appliquerVersion();
       // Le saut vaut pour ces coordonnées-là : changées, on redemande.
-      if (!aDemander) tous('input, select', ecranFacturation).forEach(function (c) { if (c.type !== 'hidden') c.value = c.tagName === 'SELECT' ? 'FR' : ''; });
+      if (!aDemander && ecranFacturation) tous('input, select', ecranFacturation).forEach(function (c) { if (c.type !== 'hidden') c.value = c.tagName === 'SELECT' ? 'FR' : ''; });
       avancer();
     }
     var delai = null;
@@ -947,8 +984,8 @@
     enVerification = true;
     if (bouton) { bouton.disabled = true; bouton.classList.add('is-loading'); }
     var fini = false;
-    var une = function (aDemander, pratique) { if (fini) return; fini = true; conclure(aDemander, !!pratique); };
-    delai = setTimeout(function () { une(true); }, 8000);
+    var une = function (reponse) { if (fini) return; fini = true; conclure(reponse); };
+    delai = setTimeout(function () { une({}); }, 8000);
     var corps = { identite: id };
     if (form.elements.site_web) corps.site_web = form.elements.site_web.value;
     fetch(form.dataset.api.replace(/\/$/, '') + '/v1/adresse/connue', {
@@ -957,8 +994,14 @@
       body: JSON.stringify(corps),
       credentials: 'omit',
     }).then(function (r) { return r.json(); }).then(function (r) {
-      une(!(r && r.ok === true && r.a_demander === false), !!(r && r.ok === true && r.deja_pratique === true));
-    }, function () { une(true); });
+      var ok = !!r && r.ok === true;
+      une({
+        adresse: ok && r.a_demander === false,
+        pratique: ok && r.deja_pratique === true,
+        profil: ok && r.profil_connu === true,
+        confiance: ok && r.confiance_connue === true,
+      });
+    }, function () { une({}); });
   }
 
   function reculer() {
@@ -1212,8 +1255,7 @@
             retour: location.pathname,
             repere: depart.repere || null,
             reservation: laReservation(),
-            adresseConnue: adresseADemander === false,
-            dejaPratique: dejaPratique,
+            connu: connu,
             recapitulatif: leRecapitulatif(),
             jusqua: form.dataset.jusqua || null,
             nomRetour: depart.nomRetour,
@@ -1522,8 +1564,9 @@
       declaration: true,
       accord: { accepte: true, version: 1 },
     };
+    if (connu.identite) delete envoi.identite;
     var facture = adresseDeFacturation() || (enAttente && enAttente.reservation ? enAttente.reservation.adresse : null);
-    if (version !== 'suivi' || valeur('coordonnees_reprises') === 'oui') {
+    if (version !== 'suivi' || reprise() === 'mettre-a-jour') {
       envoi.coordonnees = {
         civilite: civilite(valeur('coordonnees_participant[genre]')),
         date_naissance: dateIso(valeur('coordonnees_participant[date-naissance]')),
@@ -1661,13 +1704,25 @@
       return r.status === 200 ? r.json() : null;
     }).then(function (r) {
       clearTimeout(delai);
-      if (r && r.ok === true && ['valable', 'deja_rempli', 'revoque', 'expire'].indexOf(r.etat) >= 0) return r.etat;
+      if (r && r.ok === true && ['valable', 'deja_rempli', 'revoque', 'expire'].indexOf(r.etat) >= 0) {
+        if (r.etat === 'valable' && r.connu) apprendreDuLien(r.connu);
+        return r.etat;
+      }
       if (r && r.ok === false && r.motif === 'lien_invalide') return 'lien_invalide';
       return null;
     }).catch(function () {
       clearTimeout(delai);
       return null;
     });
+  }
+
+  // La fiche de la séance que le lien désigne : ce qu'elle porte ne se redemande pas.
+  // L'identité ne part pas non plus, Gestion la lit sur la fiche (voir versLeContrat).
+  function apprendreDuLien(c) {
+    connu = { identite: c.identite === true, adresse: c.adresse === true, pratique: c.deja_pratique === true, profil: c.profil === true, confiance: c.confiance === true };
+    if (!connu.identite || !identite) return;
+    identite.dataset.inactif = '';
+    tous('[data-identite] input', identite).forEach(function (champ) { champ.disabled = true; });
   }
 
   function montrerEtatDuLien(etat) {
