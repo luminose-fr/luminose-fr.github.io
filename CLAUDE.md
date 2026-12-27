@@ -106,6 +106,12 @@ celles du site : elles valent pour les deux projets.
 11. **La réservation se fait en entier sur le site.** Coordonnées, créneau, questionnaire de
     santé et paiement dans le même parcours ; le lien envoyé par message est l'exception. Les
     parcours filtrent les inscriptions incomplètes.
+12. **Tout changement de process se montre dans les flux** (27/12/2026). Une condition, une étape,
+    un envoi, un délai ou un refus ajouté, changé ou retiré, sur le site ou dans Gestion, se
+    reporte dans le même travail sur les diagrammes de Gestion (`packages/pratique/src/parcours.ts`,
+    et `flux.ts` pour un envoi). Un contrôle le rappelle dans les deux projets : il échoue tant
+    que les diagrammes n'ont pas été relus. On ne note la relecture qu'après l'avoir faite. Ici :
+    `node scripts/flux/relire.mjs`, puis `--relu` ; `scripts/construire.sh` le lance.
 
 **Avant « c'est fait » : regarder l'écran.** Tout écran modifié se capture (360, 390 et 1280 px,
 clair et sombre) et Claude regarde les captures avant d'annoncer quoi que ce soit. Après chaque

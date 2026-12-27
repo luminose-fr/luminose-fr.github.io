@@ -22,6 +22,9 @@ for argument in "$@"; do
   precedent="$argument"
 done
 
+# Un parcours changé se montre dans les diagrammes de Gestion : relu, ou la construction s'arrête.
+node scripts/flux/relire.mjs
+
 # Absents (une copie neuve, la construction de la recette), ils s'installent ici,
 # à la version que leur package-lock.json fixe.
 if [ ! -d scripts/alleger/node_modules ]; then
