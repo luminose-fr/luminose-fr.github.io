@@ -25,7 +25,7 @@
   "_includes/reservation/stages-du-site.html": "63f80b913738d8c6",
   "js/blocage.js": "0f6b71f2449d7e9f",
   "js/creneau-libere.js": "06d0bea4358b833b",
-  "js/paiement.js": "e94a2cdfb4645cb5",
+  "js/paiement.js": "2c59c661d0d93895",
   "js/prix-oracle.js": "2991d756089825cb",
   "js/reservation-rdv.js": "af682ecef3c357d0",
   "js/reservation.js": "df28b570b9ab54bb",
@@ -46,7 +46,7 @@
   "respiration-holotropique/decouverte-rendez-vous.html": "251f084ad15340aa",
   "respiration-holotropique/decouverte.html": "a3f9868d5665ad72",
   "respiration-holotropique/inscription-etape-1.html": "e51d167580d2843a",
-  "respiration-holotropique/inscription-etape-2.html": "586c7b65fcba8e1e",
+  "respiration-holotropique/inscription-etape-2.html": "bf442d1a013a2ea8",
   "respiration-holotropique/inscription-etape-3.html": "b3ae3bf1d27ea541",
   "respiration-holotropique/questionnaire-sante.html": "191f855a814b1fe1",
   "stages/inscription.html": "ac9eb1feefc966f9"

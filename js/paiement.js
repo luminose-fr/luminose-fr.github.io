@@ -855,6 +855,17 @@
           if (r.motif === 'invalide' && r.champs && r.champs.indexOf('evenement') >= 0) return montrer('sans-journee');
           // Le questionnaire ou l'adresse manque ou ne passe pas : on reprend l'inscription à l'étape 1.
           if (r.motif === 'invalide' && r.champs && r.champs.some(function (c) { return /^(questionnaire|adresse)/.test(c); })) return montrer('sans-identite');
+          // Inscrite, mais Stancer refuse le paiement : la place est gardée, et rien ici ne doit
+          // laisser s'inscrire une seconde fois, pas même un rechargement (27/12/2026).
+          if (r.motif === 'paiement_refuse') {
+            try {
+              sessionStorage.removeItem(CLE_INSCRIPTION);
+              sessionStorage.removeItem('luminose_blocage_place');
+              if (etapeUne) sessionStorage.removeItem('luminose_questionnaire:' + etapeUne.page);
+            } catch (e2) { /* rien à effacer */ }
+            if (textePlace && window.LuminoseBlocage) window.LuminoseBlocage.afficher(textePlace, '', 'Votre place');
+            return montrer('paiement-refuse');
+          }
           // Refusée par Gestion (trop d'inscriptions en attente…) : il n'y a pas encore de paiement.
           return montrer('refus');
         }

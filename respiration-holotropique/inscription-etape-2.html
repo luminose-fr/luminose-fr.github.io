@@ -210,6 +210,14 @@ balises: false
         {% include reservation/sortie.html %}
       </div>
 
+      {% comment %} L'inscription est enregistrée, mais Stancer refuse le paiement : la place est gardée,
+      et Gestion alerte Florent (27/12/2026). {% endcomment %}
+      <div data-vue="paiement-refuse" hidden>
+        <h1>Votre place est gardée</h1>
+        <p>Le paiement par carte n'a pas pu s'ouvrir&nbsp;: rien n'est débité. Vous n'avez pas à vous réinscrire. Je reviens vers vous pour le règlement, ou appelez-moi au <a href="tel:+33637332655">06&nbsp;37&nbsp;33&nbsp;26&nbsp;55</a>.</p>
+        {% include reservation/sortie.html %}
+      </div>
+
       <div data-vue="panne" hidden>
         <h1>Le paiement est momentanément indisponible</h1>
         <p>Réessayez dans quelques minutes. Si le problème persiste, appelez-moi au <a href="tel:+33637332655">06&nbsp;37&nbsp;33&nbsp;26&nbsp;55</a> ou écrivez-moi à <a href="mailto:florent@luminose.fr?subject=Inscription stage">florent@luminose.fr</a>.</p>
