@@ -902,8 +902,6 @@ button.res-cal-jour {
     border-width: 1.5px 1.5px 0 0;
     transform: translateX(-2px) rotate(45deg);
   }
-
-  &.vers-le-bas::before { transform: translateY(-2px) rotate(135deg); }
 }
 
 // --- Les deux portes du premier écran : des cartes, le nom en Abril, un chevron ---
@@ -1028,18 +1026,40 @@ button.res-cal-jour {
 }
 
 // --- L'écran « Nouveau client » ---
-// Le bouton principal : celui du site, sur toute la largeur du téléphone.
+// Une seule action principale, dans sa carte ; la découverte est une carte à part, dessous
+// (Florent, 27/12/2026). Cette carte ne se touche pas : seul son bouton agit.
+.res-offre {
+  margin-top: 1.5rem;
+  padding: 1.5rem;
+  border-radius: var(--aig-carte);
+  background-color: var(--surface);
+  box-shadow: var(--ombre);
+}
+
+.res-aiguillage .res-offre-nom {
+  margin: 0;
+  color: var(--fort);
+  font-family: v.$family-serif;
+  font-size: 1.5rem;
+  font-weight: normal;
+  line-height: 1.2;
+}
+
+.res-offre-note { margin: 0.25rem 0 0 !important; }
+
+// Le bouton principal : celui du site, sur toute la largeur de sa carte.
 .res-aiguillage .button.is-primary.res-aiguillage-action {
   display: flex;
   box-sizing: border-box;
   width: 100%;
   height: auto;
   min-height: 3.25rem;
-  margin-top: 1.5rem;
+  margin-top: 1.25rem;
 }
 
 .res-aiguillage-suite {
-  margin-top: 0.5rem !important;
+  margin-top: 0.75rem !important;
+  text-align: center;
 
   a {
     display: inline-flex;
@@ -1051,41 +1071,7 @@ button.res-cal-jour {
   }
 }
 
-// La question sur le breathwork se déplie : sa réponse n'est là que pour qui la pose.
-.res-question {
-  margin-top: 1.5rem;
-  padding: 0.25rem 1.25rem;
-  border-radius: 24px;
-  background-color: var(--encart);
-
-  > summary {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    column-gap: 1rem;
-    align-items: center;
-    min-height: 3.5rem;
-    padding-block: 0.75rem;
-    color: var(--fort);
-    cursor: pointer;
-    list-style: none;
-
-    &::-webkit-details-marker { display: none; }
-
-    .res-chevron { transition: transform 0.16s var(--aig-courbe); }
-  }
-
-  &[open] > summary .res-chevron { transform: rotate(180deg); }
-
-  > p { padding-bottom: 0.75rem; }
-
-  a {
-    text-decoration: underline;
-    text-decoration-thickness: 1px;
-    text-underline-offset: 4px;
-  }
-}
-
-.res-aiguillage :is(a, summary):focus-visible {
+.res-aiguillage a:focus-visible {
   outline: 2px solid var(--res-titre);
   outline-offset: 3px;
 }
@@ -1119,13 +1105,6 @@ button.res-cal-jour {
   }
 
   .res-actions { flex-direction: row; }
-
-  // L'aiguillage : le bouton principal ne prend plus toute la largeur.
-  .res-aiguillage .button.is-primary.res-aiguillage-action {
-    display: inline-flex;
-    width: auto;
-    min-width: 16rem;
-  }
 
   // Le calendrier et les heures, côte à côte. La colonne des heures est là dès le
   // départ : rien ne bouge quand un jour est choisi.

@@ -49,13 +49,23 @@ redirect_from:
       <section aria-labelledby="t-nouveau-client">
         <a class="res-parent" href="#choix">Prendre rendez-vous</a>
         <h1 id="t-nouveau-client">Nouveau client</h1>
-        <p>Je ne propose pas de séances ponctuelles : mon accompagnement se construit dans la durée. Tout commence par un échange téléphonique offert, d'une vingtaine de minutes, pour faire connaissance et vérifier que je peux vous aider.</p>
-        <a class="button is-primary res-aiguillage-action" href="{{ site.baseurl }}/rendez-vous/rencontre.html" data-track="bt_prise_rdv_initier_parcours">Réserver mon échange offert</a>
+        <p>Mon accompagnement se construit dans la durée. Il commence par un échange, pour faire connaissance et vérifier que je peux vous aider.</p>
+        <div class="res-offre">
+          <h2 class="res-offre-nom">L'échange offert</h2>
+          <p class="res-offre-note">20 minutes, par téléphone</p>
+          <a class="button is-primary res-aiguillage-action" href="{{ site.baseurl }}/rendez-vous/rencontre.html" data-track="bt_prise_rdv_initier_parcours">Réserver mon échange offert</a>
+        </div>
         <p class="res-aiguillage-suite"><a href="{{ site.baseurl }}/commencer-un-accompagnement.html">Comprendre le parcours</a></p>
-        <details class="res-question">
-          <summary><span>Vous souhaitez seulement découvrir le breathwork holotropique ?</span><span class="res-chevron vers-le-bas" aria-hidden="true"></span></summary>
-          <p>C'est possible en une séance, après le même échange de 20 minutes. <a href="{{ site.baseurl }}/respiration-holotropique/decouverte.html" data-track="bt_prise_rdv_decouverte_breathwork">Découvrir le breathwork</a></p>
-        </details>
+        <p class="res-groupe" id="g-decouverte">Seulement une découverte ?</p>
+        <ul class="res-voies" aria-labelledby="g-decouverte">
+          <li><a class="res-voie" href="{{ site.baseurl }}/respiration-holotropique/decouverte.html" data-track="bt_prise_rdv_decouverte_breathwork">
+            <span class="res-voie-corps">
+              <span class="res-voie-nom">Découvrir le breathwork holotropique</span>
+              <span class="res-voie-note">En une séance, après le même échange de 20 minutes.</span>
+            </span>
+            <span class="res-voie-cote"><span class="res-chevron" aria-hidden="true"></span></span>
+          </a></li>
+        </ul>
       </section>
 
       <span class="res-ancre" id="deja-client" tabindex="-1"></span>
