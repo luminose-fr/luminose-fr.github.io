@@ -27,7 +27,7 @@
                     {{ evenement.date | dateEvenement }}
                     </span>
                     <span class="description">
-                    <span class="nom">{{ evenement.category | nomCategorieEvenement }} - {{ evenement.title }}</span>
+                    <span class="nom">{{ evenement.title }}</span>
                     {% include evenement-quand.html evenement=evenement forme="heures" %}
                     <span class="is-styled-tag">{{ evenement.ville | lieuEvenement }}</span>
                     </span>
