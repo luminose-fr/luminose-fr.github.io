@@ -272,7 +272,7 @@ garder la place (js/blocage.js) — l'inscription part de la page du paiement. {
     <p>Le breathwork holotropique peut impliquer des expériences intenses, et il n'est pas recommandé dans certaines situations de santé.</p>
     <p>Votre situation a pu changer depuis votre dernière séance&nbsp;: répondez selon ce qu'elle est aujourd'hui.</p>
     <p>Les réponses aux questions suivantes sont destinées à m'aider à préparer {% if contexte == "seance" %}votre séance{% else %}le stage{% endif %} et resteront strictement confidentielles.</p>
-    <p><button type="button" class="button is-white is-purple-bordered" data-deplier="texte-complet" data-libelle-ouvert="Masquer le texte complet" aria-expanded="false" aria-controls="texte-complet">Relire le texte complet</button></p>
+    <p class="res-savoir"><button type="button" class="res-lien" data-deplier="texte-complet" data-libelle-ouvert="Masquer le texte complet" aria-expanded="false" aria-controls="texte-complet">Relire le texte complet</button></p>
     <div id="texte-complet" class="res-deplie" hidden>
       {% include reservation/avertissement.html %}
     </div>
@@ -483,12 +483,6 @@ garder la place (js/blocage.js) — l'inscription part de la page du paiement. {
         <p class="help is-danger res-erreur">Cochez cette case pour continuer.</p>
       </div>
     </div>
-    <p><button type="button" class="button is-white is-purple-bordered" data-deplier="notice-donnees" data-libelle-ouvert="Masquer ces précisions" aria-expanded="false" aria-controls="notice-donnees">Ce que deviennent mes données</button></p>
-    <div id="notice-donnees" class="res-deplie" hidden>
-      <p>Vos coordonnées et vos réponses servent uniquement à gérer vos rendez-vous et à suivre vos séances. Elles ne sont jamais transmises à des tiers à des fins commerciales.</p>
-      <p>Elles sont conservées au plus 3&nbsp;ans après votre dernière séance.</p>
-      <p>Vous pouvez à tout moment les consulter, les faire corriger ou les faire effacer en m'écrivant à <a href="mailto:florent@luminose.fr">florent@luminose.fr</a>. Le détail figure à l'article&nbsp;14 des <a href="/conditions-generales-de-vente.html" target="_blank" rel="noopener">conditions générales de vente</a>.</p>
-    </div>
     {% if contexte == "groupe" %}
     <p class="res-avant-envoi">Votre questionnaire part avec votre inscription, à l'étape suivante. Votre inscription est confirmée après relecture du questionnaire. Si je dois vous déconseiller le stage, vous êtes remboursé(e) en totalité.</p>
     {% endif %}
@@ -496,6 +490,12 @@ garder la place (js/blocage.js) — l'inscription part de la page du paiement. {
     {% include reservation/envoi.html %}
     {% include reservation/nav.html envoi="oui" libelle=bouton_envoi %}
     {% unless contexte == "groupe" %}<p class="help" data-sans-attente>Vous recevrez un accusé de réception par e-mail.</p>{% endunless %}
+    <p class="res-savoir"><button type="button" class="res-lien" data-deplier="notice-donnees" data-libelle-ouvert="Masquer ces précisions" aria-expanded="false" aria-controls="notice-donnees">Ce que deviennent mes données</button></p>
+    <div id="notice-donnees" class="res-deplie" hidden>
+      <p>Vos coordonnées et vos réponses servent uniquement à gérer vos rendez-vous et à suivre vos séances. Elles ne sont jamais transmises à des tiers à des fins commerciales.</p>
+      <p>Elles sont conservées au plus 3&nbsp;ans après votre dernière séance.</p>
+      <p>Vous pouvez à tout moment les consulter, les faire corriger ou les faire effacer en m'écrivant à <a href="mailto:florent@luminose.fr">florent@luminose.fr</a>. Le détail figure à l'article&nbsp;14 des <a href="/conditions-generales-de-vente.html" target="_blank" rel="noopener">conditions générales de vente</a>.</p>
+    </div>
   </section>
   {% if contexte == "seance" or contexte == "decouverte" %}
   {% comment %} Juste après le choix du créneau sur le site (une inscription complète, ou

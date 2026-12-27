@@ -176,6 +176,22 @@ body:has(.res-parcours-traits) { overflow-x: clip; }
 
 // Un texte déplié par un bouton, et une étiquette posée au-dessus d'un titre.
 .res-deplie { margin-top: 1rem; }
+
+// Ce qui déplie une précision : un lien dans la page, pas un bouton. L'attention va à la
+// réponse et à « Continuer » (Florent, 26/12/2026). La cible garde ses 44 px.
+.res-lien {
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
 .res-avant-titre { margin-bottom: 1rem; }
 
 // Sur l'écran d'accueil, ce qui est réservé — la date, puis le nom de la réservation,
@@ -552,6 +568,14 @@ h1.icon-text {
 .res-nav ~ .help,
 .res-nav ~ [data-paiement],
 .res-nav ~ [data-paiement-ici] { margin-top: 1rem; }
+
+// Sous le bouton, la précision est centrée comme l'accusé de réception qu'elle suit.
+.res-nav ~ .res-savoir {
+  margin-top: 0.5rem;
+  text-align: center;
+
+  .res-lien { text-align: center; }
+}
 .res-nav + [data-reglement-carte] { text-align: left; }
 
 // Avant le dernier bouton : ce qu'il faut savoir avant d'envoyer (le remboursement

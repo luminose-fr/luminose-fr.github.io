@@ -1674,10 +1674,34 @@
     }
   });
 
-  // Entrée dans un champ, ou le bouton d'envoi du dernier écran.
+  // Entrée (ci-dessous), ou le bouton d'envoi du dernier écran.
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     avancer();
+  });
+
+  // ——— La touche Entrée vaut le bouton de l'écran (Florent, 26/12/2026) ———
+  // Le navigateur ne la prend en compte que dans un champ qui a le focus. Or un écran qui
+  // s'ouvre met le focus sur son titre, et Safari ne le donne pas au choix qu'on vient de
+  // cocher : Entrée n'y faisait rien. Un bouton, un lien, une liste ou une zone de texte
+  // gardent leur propre Entrée. Au dernier écran, qui envoie, Entrée hors d'un champ ne vaut
+  // que si l'on y a répondu à quelque chose : une frappe de trop n'envoie rien.
+  var ecranTouche = null;
+  form.addEventListener('change', function () { ecranTouche = courant; });
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter' || e.defaultPrevented || e.isComposing || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+    if (!courant || !courant.offsetParent || document.querySelector('.modal.is-active')) return;
+    var dansUnChamp = courant.contains(e.target) && e.target.matches('input');
+    if (!dansUnChamp) {
+      if (e.target !== document.body && !(courant.contains(e.target) && e.target.matches('h1'))) return;
+      if (courant.dataset.ecran === 'creneau' && !courant.querySelector('input[name="debut"]:checked')) return;
+      if (courant.querySelector('[type="submit"]') && ecranTouche !== courant) return;
+    }
+    // Le paiement s'est ouvert dans la page : le bouton n'y est plus, Entrée non plus.
+    var nav = courant.querySelector('.res-nav');
+    if (nav && nav.hidden) return;
+    e.preventDefault();
+    if (!e.repeat) form.dispatchEvent(new Event('submit', { cancelable: true }));
   });
 
   // ——— L'état du lien, avant de rien montrer ———
