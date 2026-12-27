@@ -318,7 +318,9 @@ h1.icon-text {
 .res-ligne {
   padding: 0.75rem 0.75rem 0.25rem;
 
-  & + & { border-top: 2px solid var(--res-fond-doux); }
+  // Après une question visible seulement : une version du questionnaire en masque, et la
+  // première qui reste n'a pas de trait au-dessus d'elle (Florent, 27/12/2026).
+  &:not([hidden]) ~ & { border-top: 2px solid var(--res-fond-doux); }
 
   .res-ligne-reponses { white-space: nowrap; }
   .res-erreur { margin: 0 0 0.5rem; }
@@ -329,7 +331,7 @@ h1.icon-text {
   .res-choix-option {
     padding: 0 0.75rem;
 
-    & + .res-choix-option { border-top: 2px solid var(--res-fond-doux); }
+    &:not([hidden]) ~ .res-choix-option { border-top: 2px solid var(--res-fond-doux); }
   }
 
   .is-checkradio[type=radio] + label {
@@ -761,7 +763,7 @@ button.res-cal-jour {
   overflow: hidden;
   > div {
     padding: 0.625rem 0.75rem;
-    & + div { border-top: 2px solid var(--res-fond-doux); }
+    &:not([hidden]) ~ div { border-top: 2px solid var(--res-fond-doux); }
   }
   dt { font-size: 0.875rem; }
   dd {
@@ -1395,9 +1397,9 @@ $ciel-plein: linear-gradient(var(--ciel-haut), var(--ciel-haut)) fill 0 / 0 / 0 
   .res-choix,
   .res-lignes { background-color: transparent; border-radius: 0; }
 
-  .res-recap > div + div,
-  .res-ligne + .res-ligne,
-  .res-choix-option + .res-choix-option { border-top: 1px solid var(--trait); }
+  .res-recap > div:not([hidden]) ~ div,
+  .res-ligne:not([hidden]) ~ .res-ligne,
+  .res-choix-option:not([hidden]) ~ .res-choix-option { border-top: 1px solid var(--trait); }
 
   .res-recap dd { color: var(--fort); }
   .res-recap-detail { color: var(--texte); }
