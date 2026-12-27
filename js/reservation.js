@@ -159,7 +159,7 @@
   }
   // ——— Ce que Gestion a déjà ne se redemande pas (Florent, 26/12/2026) ———
   // En oui ou non, jamais une valeur : l'adresse, un breathwork déjà fait avec Florent, la
-  // date de naissance (d'une personne majeure) avec la profession, la personne de confiance.
+  // date de naissance (d'une personne majeure), la profession, la personne de confiance.
   // Su par les coordonnées saisies (verifierLAdresse), par la page du rendez-vous qui
   // précède, ou par le lien d'un e-mail (etatDuLien) — qui connaît aussi l'identité.
   // Non, ou sans réponse : on demande.
@@ -506,10 +506,11 @@
 
   // Une mise à jour ne demande que ce qui a changé : vide, un champ reste tel que Gestion
   // l'a. L'adresse et la personne de confiance vont d'un bloc : entamées, elles se complètent.
-  // La date de naissance que Gestion n'a pas, elle, se donne toujours.
+  // Ce que Gestion n'a pas, lui, se donne toujours.
   function laisseVide(bloc) {
     var ecran = bloc.closest('[data-si-coordonnees]');
     if (!ecran || !miseAJour() || ('date' in bloc.dataset && naissanceInconnue())) return false;
+    if ('profession' in bloc.dataset ? manque('profession') : manque(ecran.dataset.ecran)) return false;
     return !tous('input, select, textarea', ecran.dataset.ecran === 'vous' ? bloc : ecran).some(function (c) {
       return c.type !== 'hidden' && !c.disabled && (c.type === 'radio' || c.type === 'checkbox' ? c.checked : c.value.trim());
     });
@@ -719,6 +720,17 @@
   // elle, l'âge minimum et l'autorisation parentale se contournaient d'une réponse.
   function naissanceInconnue() { return version() === 'suivi' && !connu.naissance; }
 
+  // Un filet (Florent, 27/12/2026) : Gestion reconnaît une personne qui a déjà pratiqué, mais
+  // sa fiche n'a pas l'adresse, la profession ou la personne de confiance. L'information se
+  // demande même si « rien n'a changé », et complète la fiche. Une personne que Gestion ne
+  // reconnaît pas n'est pas concernée : on ne sait pas ce qui manque.
+  function manque(quoi, v) {
+    if ((v || version()) !== 'suivi' || !(connu.pratique || connu.identite)) return false;
+    if (quoi === 'adresse') return !adresseConnueDeGestion() && !adresseDejaDonnee();
+    if (quoi === 'profession') return !connu.profession;
+    return quoi === 'confiance' && !connu.confiance;
+  }
+
   function reprise() {
     var choix = form.querySelector('input[name="coordonnees_reprises"]:checked');
     return choix ? choix.value : '';
@@ -747,8 +759,9 @@
     if (ecran.dataset.ecran === 'adresse' && adresseDejaDonnee()) return false;
     // Connue de gestion, elle ne se redemande pas ; « Mettre à jour » reste le moyen de la changer.
     if (ecran.dataset.ecran === 'adresse' && v === 'complet' && adresseConnueDeGestion()) return false;
-    if (ecran.dataset.ecran === 'vous' && v === 'complet' && connu.profil) return false;
-    if (ecran.dataset.ecran === 'vous' && v === 'suivi' && !connu.naissance) return true;
+    if (ecran.dataset.ecran === 'vous' && v === 'complet' && connu.naissance && connu.profession) return false;
+    if (ecran.dataset.ecran === 'vous' && v === 'suivi' && (!connu.naissance || manque('profession', v))) return true;
+    if ('siCoordonnees' in ecran.dataset && manque(ecran.dataset.ecran, v)) return true;
     if (ecran.dataset.ecran === 'confiance' && v === 'complet' && connu.confiance) return false;
     if ('siCoordonnees' in ecran.dataset) return v === 'complet' || (v === 'suivi' && aJour);
     if ('siMineur' in ecran.dataset) return !hypothese && estMineur();
@@ -794,19 +807,23 @@
     }
   }
 
-  // L'écran « À propos de vous » d'une version de suivi dont la date de naissance manque à
-  // Gestion : la date, et le reste seulement si la personne met ses informations à jour.
+  // L'écran « À propos de vous » : ce qui manque à Gestion, et le reste seulement si la
+  // personne met ses informations à jour.
   function reglerAProposDeVous() {
-    var dateSeule = naissanceInconnue() && !miseAJour();
+    var garde = version() === 'suivi' && !miseAJour();
+    var sansProfession = manque('profession');
     var profession = ecranVous.querySelector('[data-profession]');
-    profession.hidden = dateSeule;
-    if (dateSeule) tous('input', profession).forEach(function (champ) { champ.disabled = true; });
+    profession.hidden = garde ? !sansProfession : version() === 'complet' && !!connu.profession;
+    if (profession.hidden) tous('input', profession).forEach(function (champ) { champ.disabled = true; });
     if (blocCivilite && !civiliteConnue && !connu.identite) {
-      blocCivilite.hidden = dateSeule && ecranVous.contains(blocCivilite);
+      blocCivilite.hidden = garde && ecranVous.contains(blocCivilite);
       if (blocCivilite.hidden) tous('input', blocCivilite).forEach(function (champ) { champ.disabled = true; });
     }
-    ecranVous.querySelector('[data-naissance-connue]').hidden = !miseAJour() || naissanceInconnue();
+    ecranVous.querySelector('[data-naissance-connue]').hidden = !miseAJour() || naissanceInconnue() || sansProfession;
     ecranVous.querySelector('[data-naissance-inconnue]').hidden = !naissanceInconnue();
+    ecranVous.querySelector('[data-aussi-profession]').hidden = !sansProfession;
+    ecranVous.querySelector('[data-profession-gardee]').hidden = !miseAJour() || sansProfession;
+    ecranVous.querySelector('[data-profession-inconnue]').hidden = !sansProfession || naissanceInconnue();
   }
 
   // ——— Une question sans objet pour cette personne ne se pose pas (Florent, 27/12/2026) ———
@@ -846,7 +863,8 @@
       blocNaissance.hidden = !!connu.naissance;
       if (connu.naissance) tous('input', blocNaissance).forEach(function (champ) { champ.disabled = true; champ.value = ''; });
     }
-    tous('[data-si-mise-a-jour]').forEach(function (el) { el.hidden = !miseAJour(); });
+    tous('[data-si-mise-a-jour]').forEach(function (el) { el.hidden = !miseAJour() || manque(el.closest('[data-ecran]').dataset.ecran); });
+    tous('[data-si-manque]').forEach(function (el) { el.hidden = !manque(el.closest('[data-ecran]').dataset.ecran); });
     if (ecranVous) reglerAProposDeVous();
     mesurer();
   }
@@ -1044,7 +1062,7 @@
       une({
         adresse: ok && r.a_demander === false,
         pratique: ok && r.deja_pratique === true,
-        profil: ok && r.profil_connu === true,
+        profession: ok && r.profession_connue === true,
         naissance: ok && r.naissance_connue === true,
         confiance: ok && r.confiance_connue === true,
       });
@@ -1615,7 +1633,8 @@
     };
     if (connu.identite) delete envoi.identite;
     var facture = adresseDeFacturation() || (enAttente && enAttente.reservation ? enAttente.reservation.adresse : null);
-    if (version !== 'suivi' || reprise() === 'mettre-a-jour') {
+    var entier = version !== 'suivi' || reprise() === 'mettre-a-jour';
+    if (entier) {
       envoi.coordonnees = {
         civilite: civilite(valeur('coordonnees_participant[genre]')),
         date_naissance: dateIso(valeur('coordonnees_participant[date-naissance]')),
@@ -1625,6 +1644,15 @@
         code_postal: valeur('coordonnees_participant[code_postal]') || (facture && facture.code_postal) || null,
         ville: valeur('coordonnees_participant[ville]') || (facture && facture.ville) || null,
       };
+    } else {
+      // « Rien n'a changé » : seulement ce qui manquait à Gestion, et qui vient d'être demandé.
+      var manquants = {};
+      if (naissanceInconnue()) manquants.date_naissance = dateIso(valeur('coordonnees_participant[date-naissance]'));
+      if (manque('profession')) manquants.profession = valeur('coordonnees_participant[profession]');
+      if (manque('adresse')) ['adresse', 'code_postal', 'ville'].forEach(function (c) { manquants[c] = valeur('coordonnees_participant[' + c + ']'); });
+      if (Object.keys(manquants).length) envoi.coordonnees = manquants;
+    }
+    if (entier || manque('confiance')) {
       envoi.confiance = {
         civilite: civilite(valeur('coordonnees_secours[genre]')),
         prenom: valeur('coordonnees_secours[prenom]'),
@@ -1632,8 +1660,6 @@
         telephone: valeur('coordonnees_secours[telephone]'),
         email: valeur('coordonnees_secours[email]'),
       };
-    } else if (naissanceInconnue()) {
-      envoi.coordonnees = { date_naissance: dateIso(valeur('coordonnees_participant[date-naissance]')) };
     }
     var informations = valeur('informations-complementaires');
     if (informations) envoi.informations = informations;
@@ -1794,7 +1820,7 @@
   // La fiche de la séance que le lien désigne : ce qu'elle porte ne se redemande pas.
   // L'identité ne part pas non plus, Gestion la lit sur la fiche (voir versLeContrat).
   function apprendreDuLien(c) {
-    connu = { identite: c.identite === true, adresse: c.adresse === true, pratique: c.deja_pratique === true, profil: c.profil === true, naissance: c.naissance === true, confiance: c.confiance === true, monsieur: c.monsieur === true };
+    connu = { identite: c.identite === true, adresse: c.adresse === true, pratique: c.deja_pratique === true, profession: c.profession === true, naissance: c.naissance === true, confiance: c.confiance === true, monsieur: c.monsieur === true };
     if (!connu.identite || !identite) return;
     identite.dataset.inactif = '';
     tous('[data-identite] input', identite).forEach(function (champ) { champ.disabled = true; });

@@ -358,7 +358,10 @@ garder la place (js/blocage.js) — l'inscription part de la page du paiement. {
     <p class="res-intro" data-naissance-connue hidden>Laissez vide ce qui n'a pas changé.</p>
     {% comment %} Déjà pratiqué avec Florent, mais l'âge n'est pas connu de Gestion : la date se
     demande, même si « rien n'a changé » (Florent, 27/12/2026). {% endcomment %}
-    <p class="res-intro" data-naissance-inconnue hidden>J'ai besoin de votre date de naissance.<span data-si-mise-a-jour hidden> Laissez vide votre profession si elle n'a pas changé.</span></p>
+    <p class="res-intro" data-naissance-inconnue hidden>J'ai besoin de votre date de naissance<span data-aussi-profession hidden> et de votre profession</span>.<span data-profession-gardee hidden> Laissez vide votre profession si elle n'a pas changé.</span></p>
+    {% comment %} Un filet : la fiche d'une personne qui a déjà pratiqué est incomplète. Ce qui
+    manque se demande, même si « rien n'a changé » (Florent, 27/12/2026). {% endcomment %}
+    <p class="res-intro" data-profession-inconnue hidden>Il me manque votre profession.</p>
     <div class="res-panneau">
       {% comment %} Trois champs courts : le pavé numérique d'un téléphone n'a pas de barre
       oblique. Le script recompose la date au format attendu par Make (jj/mm/aaaa) dans le
@@ -411,6 +414,7 @@ garder la place (js/blocage.js) — l'inscription part de la page du paiement. {
     {% include reservation/retour.html %}
     <h1 tabindex="-1">Votre adresse</h1>
     <p class="res-intro" data-si-mise-a-jour hidden>Laissez vide ce qui n'a pas changé.</p>
+    <p class="res-intro" data-si-manque hidden>Il me manque votre adresse.</p>
     <div class="res-panneau">
       <div class="res-champ" data-requis>
         <label for="adresse">Adresse</label>
@@ -441,6 +445,7 @@ garder la place (js/blocage.js) — l'inscription part de la page du paiement. {
     {% include reservation/retour.html %}
     <h1 tabindex="-1">Votre personne de confiance</h1>
     <p class="res-intro" data-si-mise-a-jour hidden>Laissez vide ce qui n'a pas changé.</p>
+    <p class="res-intro" data-si-manque hidden>Il me manque son nom et son téléphone.</p>
     <p class="res-intro">La personne à contacter en cas de nécessité. Prévenez-la que vous me confiez ses coordonnées.</p>
     {% comment %} La même carte que « Vos coordonnées » : la civilité sur sa ligne, puis deux
     colonnes à partir de 769 px, une seule sur téléphone (Florent, 03/12/2026). {% endcomment %}
