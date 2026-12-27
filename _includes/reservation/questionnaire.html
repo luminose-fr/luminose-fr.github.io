@@ -158,7 +158,7 @@ garder la place (js/blocage.js) — l'inscription part de la page du paiement. {
           {% capture e_libelle %}{{ e.date }}, {{ e.heure }}{% endcapture %}
         {% endif %}
         <div class="res-choix-option">
-          <input class="is-checkradio" id="journee-{{ forloop.index }}" type="radio" name="notion_page_id" value="{{ e_id }}" data-libelle="{{ e_libelle | strip }}"{% if e.notion_page_id %}{% capture e_sante %}{% include reservation/stage-sante.html stage=e %}{% endcapture %} data-surtitre="{{ e.title | escape }} — {{ e.date | datesCourtes: e.date_fin }}" data-adresse="{{ site.baseurl }}{{ e.url }}" data-sante="{{ e_sante | strip }}"{% endif %}>
+          <input class="is-checkradio" id="journee-{{ forloop.index }}" type="radio" name="notion_page_id" value="{{ e_id }}" data-libelle="{{ e_libelle | strip }}"{% if e.notion_page_id %}{% capture e_sante %}{% include reservation/stage-sante.html stage=e %}{% endcapture %} data-surtitre="{{ e.title | escape }} — {{ e.date | datesCourtes: e.date_fin }}" data-adresse="{{ site.baseurl }}{{ e.url }}" data-sante="{{ e_sante | strip }}"{% capture e_offert %}{% include reservation/stage-offert.html stage=e %}{% endcapture %}{% if e_offert contains "oui" %} data-offert{% endif %}{% endif %}>
           <label for="journee-{{ forloop.index }}">{{ e_date }}<span class="res-choix-detail">{{ e_heure }}{% if e_places and e_places != "" %} · {{ e_places }}{% endif %}</span></label>
         </div>
         {% endfor %}
@@ -311,9 +311,9 @@ garder la place (js/blocage.js) — l'inscription part de la page du paiement. {
       <div class="res-lignes">
         {% include reservation/question.html id="psy-depuis" nom="sante[trouble-psy-depuis]" libelle="Depuis votre dernière séance, un trouble psychiatrique a-t-il été diagnostiqué, ou un traitement a-t-il été commencé, modifié ou arrêté&nbsp;?" version="suivi" %}
         {% include reservation/question.html id="difficile-depuis" nom="sante_suite[difficile-depuis]" libelle="Depuis votre dernière séance, avez-vous vécu des expériences difficiles à intégrer&nbsp;?" version="suivi" %}
-        {% include reservation/question.html id="enceinte" nom="sante_suite[enceinte]" libelle="Êtes-vous actuellement enceinte&nbsp;?" %}
+        {% include reservation/question.html id="enceinte" nom="sante_suite[enceinte]" libelle="Êtes-vous actuellement enceinte&nbsp;?" sans_objet="monsieur" %}
         {% include reservation/question.html id="suivi" nom="sante_suite[suivi]" libelle="Suivez-vous actuellement une thérapie ou participez-vous à un groupe de soutien quelconque&nbsp;?" %}
-        {% include reservation/question.html id="deja-rh" nom="sante_suite[deja-rh]" libelle="Avez-vous déjà fait l'expérience de la Respiration Holotropique&nbsp;? Dans quelles conditions&nbsp;? (détailler plus bas)" version="complet" %}
+        {% include reservation/question.html id="deja-rh" nom="sante_suite[deja-rh]" libelle="Avez-vous déjà fait l'expérience de la Respiration Holotropique&nbsp;? Dans quelles conditions&nbsp;? (détailler plus bas)" version="complet" sans_objet="pratique" %}
         {% include reservation/question.html id="spirituel" nom="sante_suite[spirituel]" libelle="Avez-vous déjà vécu des expériences spirituelles difficiles à intégrer, ou traversez-vous actuellement une urgence ou une crise spirituelle&nbsp;?" version="complet" %}
         {% include reservation/question.html id="autre" nom="sante_suite[autre]" libelle="Y a-t-il autre chose concernant votre état physique ou émotionnel dont nous devrions être informés&nbsp;? (détailler plus bas)" %}
       </div>
@@ -399,7 +399,7 @@ garder la place (js/blocage.js) — l'inscription part de la page du paiement. {
     {% include reservation/retour.html %}
     <h1 tabindex="-1">Autorisation parentale</h1>
     <p>Vous avez moins de 18&nbsp;ans&nbsp;: une autorisation signée de l'un de vos parents, ou de votre représentant légal, est nécessaire.</p>
-    <p>Je reviens vers vous à ce sujet avant la séance.</p>
+    <p>Je reviens vers vous à ce sujet avant {% if contexte == "groupe" or contexte == "journee" %}le stage{% else %}la séance{% endif %}.</p>
     {% include reservation/nav.html %}
   </section>
 
@@ -484,7 +484,7 @@ garder la place (js/blocage.js) — l'inscription part de la page du paiement. {
       </div>
     </div>
     {% if contexte == "groupe" %}
-    <p class="res-avant-envoi">Votre questionnaire part avec votre inscription, à l'étape suivante. Votre inscription est confirmée après relecture du questionnaire. Si je dois vous déconseiller le stage, vous êtes remboursé(e) en totalité.</p>
+    <p class="res-avant-envoi">Votre questionnaire part avec votre inscription, à l'étape suivante. Votre inscription est confirmée après relecture du questionnaire.<span data-si-stage-payant> Si je dois vous déconseiller le stage, vous êtes remboursé(e) en totalité.</span></p>
     {% endif %}
     {% if contexte == "groupe" %}<p class="help res-garde" data-place-garde hidden></p>{% endif %}
     {% include reservation/envoi.html %}

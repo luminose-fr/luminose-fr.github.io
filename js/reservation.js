@@ -660,6 +660,10 @@
     dateRappelee.textContent = radio.dataset.libelle;
     dateRappelee.hidden = false;
   };
+  // Un stage offert n'a ni facture ni remboursement : ces phrases-là se retirent (27/12/2026).
+  var direLePrix = function (radio) {
+    tous('[data-si-stage-payant]').forEach(function (el) { el.hidden = !!radio && 'offert' in radio.dataset; });
+  };
   if (journee) {
     var retenue = null;
     tous('input[name="notion_page_id"]', journee).forEach(function (radio) {
@@ -667,6 +671,7 @@
     });
     if (retenue) journee.dataset.inactif = '';
     rappelerLaDate(retenue);
+    direLePrix(retenue);
     // Le sur-titre de l'inscription : l'évènement et sa date, dès qu'elle est connue
     // (06/12/2026) ; « Inscription » avant : « Journée de breathwork holotropique — samedi
     // 30 janvier ». Le script de la page (inscription-suite.html) le pose déjà au premier
@@ -684,7 +689,7 @@
     // non son nom, déjà écrit dans le ciel (20/12/2026).
     if (retenue && retenue.dataset.adresse) poserLeLien(retenue.dataset.adresse, 'Le stage');
     tous('input[name="notion_page_id"]', journee).forEach(function (radio) {
-      radio.addEventListener('change', function () { if (radio.checked) { poserLeSurtitre(radio); rappelerLaDate(radio); } });
+      radio.addEventListener('change', function () { if (radio.checked) { poserLeSurtitre(radio); rappelerLaDate(radio); direLePrix(radio); } });
     });
   }
 
@@ -782,6 +787,17 @@
     }
   }
 
+  // ——— Une question sans objet pour cette personne ne se pose pas (Florent, 27/12/2026) ———
+  // La grossesse, à qui a choisi « M. » : « Mme », « Autre » ou une civilité inconnue la
+  // gardent. Un premier breathwork, à qui Gestion sait en avoir déjà fait un avec Florent.
+  // Masquée, elle n'est ni vérifiée ni envoyée : Gestion ne reçoit pas de « non » inventé.
+  function sansObjet(raison) {
+    if (raison === 'pratique') return connu.pratique === true;
+    if (raison !== 'monsieur') return false;
+    var choix = form.querySelector('input[name="coordonnees_participant[genre]"]:checked');
+    return choix ? choix.value === 'M.' : connu.monsieur === true;
+  }
+
   function appliquerVersion() {
     var suivi = form.querySelector('input[type="radio"][name="version"][value="suivi"]');
     if (suivi && connu.pratique) suivi.checked = true;
@@ -791,6 +807,13 @@
       var visible = el.dataset.version === v;
       if (!el.hasAttribute('data-ecran')) el.hidden = !visible;
       tous('input, select, textarea', el).forEach(function (champ) { champ.disabled = !visible; });
+    });
+    tous('[data-sans-objet]').forEach(function (el) {
+      var inutile = sansObjet(el.dataset.sansObjet);
+      var visible = (!el.dataset.version || el.dataset.version === v) && !inutile;
+      el.hidden = !visible;
+      // Sa réponse s'efface : si la question revient, elle se repose vide.
+      tous('input', el).forEach(function (champ) { champ.disabled = !visible; if (inutile) champ.checked = false; });
     });
     tous('[data-si-coordonnees]').forEach(function (el) {
       var actif = estActif(el);
@@ -804,7 +827,7 @@
     tous('[data-si-mise-a-jour]').forEach(function (el) { el.hidden = !miseAJour(); });
     mesurer();
   }
-  tous('input[name="version"], input[name="coordonnees_reprises"]').forEach(function (radio) {
+  tous('input[name="version"], input[name="coordonnees_reprises"], input[name="coordonnees_participant[genre]"]').forEach(function (radio) {
     radio.addEventListener('change', appliquerVersion);
   });
 
@@ -1534,7 +1557,9 @@
     var vues = {};
     tous('input[name^="sante["], input[name^="sante_suite["], textarea[name^="sante"]').forEach(function (champ) {
       var nom = champ.name;
-      if (vues[nom]) return;
+      // Une question de l'autre version, ou sans objet : sa réponse, donnée avant un retour
+      // en arrière, ne part pas.
+      if (champ.disabled || vues[nom]) return;
       if (champ.closest('[data-ecran]') && !estActif(champ.closest('[data-ecran]'))) return;
       var ligne = champ.closest('.res-ligne, .field');
       var question = ligne && ligne.querySelector('.res-ligne-question, label');
@@ -1743,7 +1768,7 @@
   // La fiche de la séance que le lien désigne : ce qu'elle porte ne se redemande pas.
   // L'identité ne part pas non plus, Gestion la lit sur la fiche (voir versLeContrat).
   function apprendreDuLien(c) {
-    connu = { identite: c.identite === true, adresse: c.adresse === true, pratique: c.deja_pratique === true, profil: c.profil === true, confiance: c.confiance === true };
+    connu = { identite: c.identite === true, adresse: c.adresse === true, pratique: c.deja_pratique === true, profil: c.profil === true, confiance: c.confiance === true, monsieur: c.monsieur === true };
     if (!connu.identite || !identite) return;
     identite.dataset.inactif = '';
     tous('[data-identite] input', identite).forEach(function (champ) { champ.disabled = true; });

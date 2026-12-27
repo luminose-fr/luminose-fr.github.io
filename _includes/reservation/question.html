@@ -3,9 +3,10 @@
   téléphone, à droite à partir de la tablette.
   Paramètres : id (unique dans la page), nom (le champ envoyé, inchangé pour les
   scénarios Make), libelle, version (facultatif : « complet » ou « suivi » si la
-  question n'existe que dans cette version).
+  question n'existe que dans cette version), sans_objet (facultatif : ce que l'on sait
+  déjà de la personne et qui retire la question, voir sansObjet dans js/reservation.js).
 {% endcomment %}
-<div class="res-ligne" data-requis role="radiogroup" aria-labelledby="q-{{ include.id }}"{% if include.version %} data-version="{{ include.version }}"{% endif %}>
+<div class="res-ligne" data-requis role="radiogroup" aria-labelledby="q-{{ include.id }}"{% if include.version %} data-version="{{ include.version }}"{% endif %}{% if include.sans_objet %} data-sans-objet="{{ include.sans_objet }}"{% endif %}>
   <p class="res-ligne-question" id="q-{{ include.id }}">{{ include.libelle }}</p>
   <div class="res-ligne-reponses">
     <input class="is-checkradio" id="{{ include.id }}-oui" type="radio" name="{{ include.nom }}" value="oui">

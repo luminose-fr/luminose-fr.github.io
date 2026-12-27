@@ -234,6 +234,7 @@ balises: false
 <script>
   (function () {
     var prix = { {% for e in stages_site %}{% assign p = e.html_prix | strip_html | strip %}{% if p != "" %}{{ e.notion_page_id | jsonify }}: {{ p | jsonify }}{% unless forloop.last %}, {% endunless %}{% endif %}{% endfor %} };
+    var offerts = { {% for e in stages_site %}{% capture o %}{% include reservation/stage-offert.html stage=e %}{% endcapture %}{% if o contains "oui" %}{{ e.notion_page_id | jsonify }}: true, {% endif %}{% endfor %}"": false };
     var conditions = { {% for e in stages_site %}{% assign c = e.html_conditions | strip %}{% if c != "" %}{{ e.notion_page_id | jsonify }}: {{ c | jsonify }}{% unless forloop.last %}, {% endunless %}{% endif %}{% endfor %} };
     {% comment %} Le récapitulatif (19/12/2026) : le nom, la date et les heures, la ville
     (l'adresse de Gestion est du HTML libre, avec ses images : elle reste sur la page du stage).
@@ -250,7 +251,7 @@ balises: false
     // « 0 € ». Rien à payer : ni modalités, ni paiement, ni code promo. Un prix plus long
     // (« Offert aux adhérents ») garde le paiement : la page ne devine pas. Gestion, qui connaît
     // le vrai montant, confirme de toute façon un stage à 0 € sans paiement.
-    var offert = /^(offert|gratuit|0\s*€(\s*TTC)?)\.?$/i.test(propre);
+    var offert = !!a(offerts);
     if (offert) document.querySelector('[data-paiement]').setAttribute('data-offert', '');
     if (garde && garde.evenement && !offert && !a(conditions)) {
       document.querySelector('[data-sans-conditions]').hidden = false;
