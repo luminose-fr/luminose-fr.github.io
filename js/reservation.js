@@ -506,9 +506,10 @@
 
   // Une mise à jour ne demande que ce qui a changé : vide, un champ reste tel que Gestion
   // l'a. L'adresse et la personne de confiance vont d'un bloc : entamées, elles se complètent.
+  // La date de naissance que Gestion n'a pas, elle, se donne toujours.
   function laisseVide(bloc) {
     var ecran = bloc.closest('[data-si-coordonnees]');
-    if (!ecran || !miseAJour()) return false;
+    if (!ecran || !miseAJour() || ('date' in bloc.dataset && naissanceInconnue())) return false;
     return !tous('input, select, textarea', ecran.dataset.ecran === 'vous' ? bloc : ecran).some(function (c) {
       return c.type !== 'hidden' && !c.disabled && (c.type === 'radio' || c.type === 'checkbox' ? c.checked : c.value.trim());
     });
@@ -708,6 +709,11 @@
   // « Oui, je les mets à jour » : seul ce qui a changé se remplit.
   function miseAJour() { return version() === 'suivi' && reprise() === 'mettre-a-jour'; }
 
+  // « J'en ai déjà fait avec vous », mais Gestion ne connaît pas la personne, ou pas son âge :
+  // sa date de naissance se demande, même si « rien n'a changé » (Florent, 27/12/2026). Sans
+  // elle, l'âge minimum et l'autorisation parentale se contournaient d'une réponse.
+  function naissanceInconnue() { return version() === 'suivi' && !connu.profil; }
+
   function reprise() {
     var choix = form.querySelector('input[name="coordonnees_reprises"]:checked');
     return choix ? choix.value : '';
@@ -737,6 +743,7 @@
     // Connue de gestion, elle ne se redemande pas ; « Mettre à jour » reste le moyen de la changer.
     if (ecran.dataset.ecran === 'adresse' && v === 'complet' && adresseConnueDeGestion()) return false;
     if (ecran.dataset.ecran === 'vous' && v === 'complet' && connu.profil) return false;
+    if (ecran.dataset.ecran === 'vous' && v === 'suivi' && !connu.profil) return true;
     if (ecran.dataset.ecran === 'confiance' && v === 'complet' && connu.confiance) return false;
     if ('siCoordonnees' in ecran.dataset) return v === 'complet' || (v === 'suivi' && aJour);
     if ('siMineur' in ecran.dataset) return !hypothese && estMineur();
@@ -782,6 +789,21 @@
     }
   }
 
+  // L'écran « À propos de vous » d'une version de suivi dont la date de naissance manque à
+  // Gestion : la date, et le reste seulement si la personne met ses informations à jour.
+  function reglerAProposDeVous() {
+    var dateSeule = naissanceInconnue() && !miseAJour();
+    var profession = ecranVous.querySelector('[data-profession]');
+    profession.hidden = dateSeule;
+    if (dateSeule) tous('input', profession).forEach(function (champ) { champ.disabled = true; });
+    if (blocCivilite && !civiliteConnue && !connu.identite) {
+      blocCivilite.hidden = dateSeule && ecranVous.contains(blocCivilite);
+      if (blocCivilite.hidden) tous('input', blocCivilite).forEach(function (champ) { champ.disabled = true; });
+    }
+    ecranVous.querySelector('[data-naissance-connue]').hidden = !miseAJour() || naissanceInconnue();
+    ecranVous.querySelector('[data-naissance-inconnue]').hidden = !naissanceInconnue();
+  }
+
   function appliquerVersion() {
     var suivi = form.querySelector('input[type="radio"][name="version"][value="suivi"]');
     if (suivi && connu.pratique) suivi.checked = true;
@@ -802,6 +824,7 @@
       if (connu.profil) tous('input', blocNaissance).forEach(function (champ) { champ.disabled = true; champ.value = ''; });
     }
     tous('[data-si-mise-a-jour]').forEach(function (el) { el.hidden = !miseAJour(); });
+    if (ecranVous) reglerAProposDeVous();
     mesurer();
   }
   tous('input[name="version"], input[name="coordonnees_reprises"]').forEach(function (radio) {
@@ -1583,6 +1606,8 @@
         telephone: valeur('coordonnees_secours[telephone]'),
         email: valeur('coordonnees_secours[email]'),
       };
+    } else if (naissanceInconnue()) {
+      envoi.coordonnees = { date_naissance: dateIso(valeur('coordonnees_participant[date-naissance]')) };
     }
     var informations = valeur('informations-complementaires');
     if (informations) envoi.informations = informations;

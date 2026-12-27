@@ -26,7 +26,8 @@
   La suite des écrans dépend des réponses (js/reservation.js) :
   - data-version : l'écran ou la question n'existe que dans cette version ;
   - data-si-coordonnees : écrans de la version complète, ou de la version de suivi
-    quand la personne choisit de mettre ses informations à jour ;
+    quand la personne choisit de mettre ses informations à jour ; l'écran « vous » y est
+    aussi, pour la seule date de naissance, quand Gestion ne la connaît pas (27/12/2026) ;
   - data-si-mineur : l'écran de l'autorisation parentale, entre 16 et 17 ans ;
   - l'écran « identite » ne demande que ce qui manque. Après une réservation sur le site,
     le nom et l'e-mail ne sont jamais redemandés : la séance les porte.
@@ -354,7 +355,10 @@ garder la place (js/blocage.js) — l'inscription part de la page du paiement. {
   <section class="res-ecran" data-ecran="vous" data-si-coordonnees data-nom-retour="À propos de vous">
     {% include reservation/retour.html %}
     <h1 tabindex="-1">À propos de vous</h1>
-    <p class="res-intro" data-si-mise-a-jour hidden>Laissez vide ce qui n'a pas changé.</p>
+    <p class="res-intro" data-naissance-connue hidden>Laissez vide ce qui n'a pas changé.</p>
+    {% comment %} Déjà pratiqué avec Florent, mais l'âge n'est pas connu de Gestion : la date se
+    demande, même si « rien n'a changé » (Florent, 27/12/2026). {% endcomment %}
+    <p class="res-intro" data-naissance-inconnue hidden>J'ai besoin de votre date de naissance.<span data-si-mise-a-jour hidden> Laissez vide votre profession si elle n'a pas changé.</span></p>
     <div class="res-panneau">
       {% comment %} Trois champs courts : le pavé numérique d'un téléphone n'a pas de barre
       oblique. Le script recompose la date au format attendu par Make (jj/mm/aaaa) dans le
@@ -383,7 +387,7 @@ garder la place (js/blocage.js) — l'inscription part de la page du paiement. {
       <div class="notification res-age" data-age-refus role="status" hidden>
         <p>Cet âge minimum peut être revu au cas par cas. Appelez-moi directement au <a href="tel:+33637332655">06&nbsp;37&nbsp;33&nbsp;26&nbsp;55</a>&nbsp;: nous en parlerons.</p>
       </div>
-      <div class="res-champ" data-requis>
+      <div class="res-champ" data-requis data-profession>
         <label for="profession">Profession</label>
         <input class="input is-purple-bordered" id="profession" type="text" name="coordonnees_participant[profession]" autocomplete="organization-title">
         <p class="help is-danger res-erreur">Indiquez votre profession.</p>
