@@ -1910,64 +1910,6 @@ $ciel-plein: linear-gradient(var(--ciel-haut), var(--ciel-haut)) fill 0 / 0 / 0 
 }
 
 
-// --- Le paiement dans la page (js/paiement.js) ---
-// La page de paiement de Stancer, dans une fenêtre intégrée — sur ordinateur seulement (sur
-// téléphone, elle s'ouvre en plein écran) : sans cadre, toute la largeur de la colonne,
-// assez haute pour le formulaire et la validation de la banque ; puis js/paiement.js
-// l'agrandit si le contenu dépasse.
-.paiement-cadre-conteneur { margin: 1rem 0; }
-.paiement-cadre {
-  display: block;
-  width: 100%;
-  height: 820px;
-  border: 0;
-  border-radius: 12px;
-  background: #fff;
-  box-shadow: 0 0 0 1px #E8DEF6; // la bordure claire de la palette d’interface
-}
-// Pendant la validation de la banque (28/12/2026) : une surcouche sur tout l'écran, la page
-// assombrie et bloquée dessous. Elle défile si l'écran est trop bas pour tout montrer.
-html.a-la-banque { overflow: hidden; }
-.paiement-cadre-conteneur.est-en-surcouche {
-  position: fixed;
-  inset: 0;
-  z-index: 1000;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  margin: 0;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  background: rgba(26, 15, 41, 0.8);
-}
-// 832 px donnent 800 px à la page de la banque. La hauteur est celle de la page de Stancer à
-// cette étape (762 px) : plus haute, elle centre son contenu et le vide revient ; moins haute,
-// elle couperait la banque. Elle prime sur la hauteur posée par js/paiement.js.
-.paiement-cadre.est-a-la-banque,
-.paiement-consigne:not(:empty) {
-  flex: none;
-  width: min(832px, 100vw - 3rem);
-  max-width: none;
-}
-.paiement-cadre.est-a-la-banque { height: 764px !important; margin-bottom: auto; }
-.paiement-consigne:not(:empty) {
-  margin: auto 0 0.75rem;
-  padding: 0.875rem 1.25rem;
-  border-radius: 12px;
-  background-color: var(--encart);
-  color: var(--texte);
-  font-size: 1rem;
-  line-height: 1.4;
-
-  strong { display: block; color: var(--fort); font-size: 1.125rem; }
-  p { margin: 0.125rem 0 0; }
-
-  // Toujours en vue, sauf sur un écran si bas qu'elle couvrirait la banque.
-  @media (min-height: 600px) { position: sticky; top: 0; z-index: 1; }
-}
-// Le repli, mis en avant quand la validation de la banque tarde dans la fenêtre.
-.est-mis-en-avant { font-weight: 700; }
-
 // Le code promo d'une journée (02/12/2026) : le champ et « Appliquer » sur une ligne ;
 // le bouton passe dessous sur un écran étroit.
 .res-code-promo {

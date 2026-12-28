@@ -32,14 +32,14 @@ export const API_RECETTE = 'https://api-recette.luminose.fr';
  * Brevo, Tag Manager, Google Ads, Mixpanel, et le
  * comptage de licence de Fonts.com (les polices sont servies par le site).
  *
- * Un écart, décidé par Florent le 03/12/2026 : la page de paiement de Stancer
- * (`payment.stancer.com`) s'affiche en recette, en cadre seulement
- * (`frame-src`). Gestion de recette n'y crée de paiement qu'avec une clé de
- * test (stest_) : rien n'y est débité. Stancer reste un service pour tout le
- * reste — ni script, ni requête, et un lien écrit dans la page vers lui reste
- * inerte.
+ * Un écart, décidé par Florent le 03/12/2026 : le paiement va jusqu'au bout en
+ * recette. Le site y quitte la page pour celle de Stancer (`payment.stancer.com`,
+ * js/paiement.js) : une navigation de l'onglet entier, que la politique ne régit
+ * pas et pour laquelle elle n'ouvre rien (plus de cadre depuis le 28/12/2026).
+ * Gestion de recette n'y crée de paiement qu'avec une clé de test (stest_) : rien
+ * n'y est débité. Stancer reste un service pour tout le reste — ni script, ni
+ * requête, ni cadre, et un lien écrit dans la page vers lui reste inerte.
  */
-export const STANCER_PAIEMENT = 'https://payment.stancer.com';
 
 export const POLITIQUE = [
   "default-src 'none'",
@@ -50,7 +50,7 @@ export const POLITIQUE = [
   "media-src 'self'",
   `connect-src 'self' ${API_RECETTE}`,
   `form-action 'self' ${API_RECETTE}`,
-  `frame-src https://www.youtube-nocookie.com https://www.youtube.com ${STANCER_PAIEMENT}`,
+  'frame-src https://www.youtube-nocookie.com https://www.youtube.com',
   "manifest-src 'self'",
   "worker-src 'none'",
   "object-src 'none'",

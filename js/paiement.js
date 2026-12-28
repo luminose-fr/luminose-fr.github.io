@@ -14,8 +14,8 @@
 //   jusqu'à ce que gestion ait vérifié le paiement chez Stancer.
 //
 // Payer une séance juste après l'avoir réservée (data-paiement="reservation", 22/12/2026) : le
-// récapitulatif du rendez-vous porte le paiement (_includes/reservation/paiement-ici.html) ;
-// js/reservation.js l'ouvre par window.LuminosePaiement. Reçu, il se dit sur payer-seance.html.
+// récapitulatif du rendez-vous mène à la page de Stancer (_includes/reservation/paiement-ici.html) ;
+// js/reservation.js l'ouvre par window.LuminosePaiement. L'issue se dit sur payer-seance.html.
 //
 // S'inscrire à une journée et la payer (inscription-etape-2.html, data-paiement="inscription") :
 // - l'évènement et l'identité viennent de l'étape 1, gardés dans l'onglet
@@ -23,9 +23,9 @@
 // - POST /v1/inscriptions : la place est gardée, la réponse porte le montant et
 //   l'adresse du paiement chez Stancer ;
 // - après le paiement, POST /v1/inscriptions/etat jusqu'à « recu », puis l'étape 3.
-//   Au retour d'une page Stancer ouverte en entier : ?retour=stancer#inscription=…
-// - le règlement se choisit au récapitulatif (24/12/2026) : par carte, le paiement s'ouvre
-//   sur la même page ; par virement, la place est gardée et les coordonnées bancaires partent
+//   Au retour de Stancer : ?retour=stancer#inscription=…
+// - le règlement se choisit au récapitulatif (24/12/2026) : par carte, la page de Stancer
+//   s'ouvre ; par virement, la place est gardée et les coordonnées bancaires partent
 //   par e-mail. Par carte et pas encore payée, l'inscription peut passer au virement
 //   (POST /v1/inscriptions/reglement). Un stage offert n'a pas de règlement, gestion répond « aucun » ;
 // - un lien de paiement part dans les e-mails d'une inscription pas encore payée ;
@@ -33,9 +33,10 @@
 //   coordonnées : POST /v1/inscriptions/paiement. Après un paiement manqué, « Réessayer »
 //   rappelle la même adresse avec la référence que la page tient déjà.
 //
-// Sur ordinateur, la page de Stancer s'affiche DANS la page (une fenêtre intégrée) : la
-// carte se tape sans quitter le site. Sur téléphone, elle s'ouvre en plein écran et ramène
-// ici. Le lien vers la page de Stancer reste en repli, toujours visible.
+// La page de Stancer s'ouvre toujours en plein onglet, sur ordinateur comme sur téléphone
+// (Florent, 28/12/2026), et ramène ici. Depuis un récapitulatif ou un formulaire de commande,
+// « Payer » y mène tout droit ; ouvert par le lien d'un e-mail, un écran du site la précède,
+// avec son bouton. Le retour du navigateur ramène à l'écran quitté, prêt à payer.
 //
 // Une panne (pas de réponse, ou une réponse inattendue) dit d'appeler Florent : la
 // page ne devine rien.
@@ -51,7 +52,7 @@
   // ——— La mesure (Mixpanel), comme les étapes des parcours (js/reservation.js) ———
   // Par la fonction de mesure du site (App._mesurer, js/luminose.js), qui nettoie les
   // adresses et ne part qu'en production. Trois évènements : « Inscription envoyée » (la
-  // place gardée par gestion), « Paiement commencé » (la page de Stancer ouverte),
+  // place gardée par gestion), « Paiement commencé » (le départ vers la page de Stancer),
   // « Paiement abouti » (le paiement vérifié par gestion). Ce qui part : le parcours
   // (paiement : une séance ; inscription : un stage ; oracle : la commande de l'Oracle) et
   // le mode de l'inscription (carte, virement, aucun). « Paiement par carte — après la
@@ -147,148 +148,26 @@
     return Array.prototype.map.call(crypto.getRandomValues(new Uint8Array(32)), function (o) { return alphabet[o % 64]; }).join('');
   }
 
-  // La page de Stancer, dans la page. Elle prévient par des messages (postMessage) — mais
-  // Safari sur iPhone ne les rend pas toujours (essai du 02/12/2026) : la page n'en dépend
-  // pas. Tant que la fenêtre est ouverte, elle demande l'état du paiement toutes les quatre
-  // secondes (`sonder`, qui rend 'recu', 'echoue', 'en_cours' ou null) ; tranché, la fenêtre
-  // est retirée et `apres` conclut. Rend de quoi la fermer sans conclure. « finished » fait conclure sans attendre. Plus d'une
-  // minute dans la validation de la banque : le repli est mis en avant.
-  var STANCER = 'https://payment.stancer.com';
-  function integrer(cadre, url, repli, apres, sonder) {
-    repli.href = url;
+  // Le départ vers la page de Stancer. Le navigateur peut ressortir la page telle qu'on l'a
+  // quittée (« Retour ») : `reprise` la rend alors utilisable. Rechargée, chaque parcours
+  // retrouve son paiement par l'état de l'historique ou par l'onglet.
+  var reprendre = null;
+  window.addEventListener('pageshow', function (e) { if (e.persisted && reprendre) reprendre(); });
+  function allerPayer(url, reprise) {
+    reprendre = reprise || null;
     mesurer('Paiement commencé');
-    // Un téléphone — écran étroit ou pointeur grossier, jamais le seul user-agent : la page
-    // de Stancer en plein écran, plus lisible que dans une fenêtre (choix de Florent,
-    // 02/12/2026). Stancer ramène ici (?retour=stancer, le jeton ou la référence après le
-    // « # »), et la page vérifie le paiement au retour.
-    // Ouvert par le lien d'un e-mail, un écran du site la précède (Florent, 21/12/2026) : son
-    // bouton l'ouvre, et le retour du téléphone y ramène. Sur un récapitulatif, le bouton
-    // « Payer » a déjà servi : la page de Stancer s'ouvre tout de suite.
-    var vue = cadre.closest('[data-vue]');
-    var surTelephone = vue && vue.querySelector('[data-payer-telephone]');
-    if (surTelephone) {
-      var telephone = window.matchMedia('(max-width: 768px), (pointer: coarse)').matches;
-      surTelephone.hidden = !telephone;
-      cadre.hidden = telephone;
-      var aide = vue.querySelector('[data-payer-aide]');
-      if (aide) aide.hidden = telephone;
-      if (telephone) {
-        surTelephone.querySelector('[data-payer-bouton]').href = url;
-        return;
-      }
-    } else if (window.matchMedia('(max-width: 768px), (pointer: coarse)').matches) {
-      location.assign(url);
-      return;
-    }
-    var f = document.createElement('iframe');
-    f.src = url;
-    f.title = 'Paiement par carte bancaire, chez Stancer';
-    f.className = 'paiement-cadre';
-    f.setAttribute('allow', 'payment');
-    // La consigne de la banque : vide jusqu'à cette étape, mais déjà là, pour que son texte
-    // soit annoncé (role="status") quand il arrive.
-    var consigne = document.createElement('div');
-    consigne.className = 'paiement-consigne';
-    consigne.setAttribute('role', 'status');
-    consigne.setAttribute('aria-live', 'polite');
-    cadre.replaceChildren(consigne, f);
-    var fini = false;
-    var minuterie = null;
-    function conclure() {
-      if (fini) return;
-      fini = true;
-      validationDeLaBanque(false);
-      cadre.replaceChildren();
-      apres();
-    }
-    // La validation de la banque : Stancer donne à sa page toute la largeur de la fenêtre et
-    // 480 px de haut, que rien ne change d'ici (ni largeur, ni hauteur, ni échelle, ni plein
-    // écran : mesuré le 28/12/2026). Le conteneur passe donc en surcouche sur tout l'écran,
-    // calée sur le cadre de la banque, avec ce qu'il faut faire écrit au-dessus. La fenêtre
-    // n'est jamais déplacée dans la page : cela rechargerait le paiement.
-    var aLaBanque = false;
-    var endormis = [];
-    function validationDeLaBanque(oui) {
-      if (oui === aLaBanque) return;
-      aLaBanque = oui;
-      clearTimeout(minuterie);
-      document.documentElement.classList.toggle('a-la-banque', oui);
-      cadre.classList.toggle('est-en-surcouche', oui);
-      f.classList.toggle('est-a-la-banque', oui);
-      consigne.replaceChildren();
-      endormis.forEach(function (el) { el.inert = false; });
-      endormis = [];
-      if (!oui) return;
-      // Le reste de la page, sous la surcouche, ne se parcourt plus au clavier.
-      for (var e = cadre; e !== document.body; e = e.parentElement) {
-        Array.prototype.forEach.call(e.parentElement.children, function (el) {
-          if (el !== e && !el.inert) { el.inert = true; endormis.push(el); }
-        });
-      }
-      var titre = document.createElement('strong');
-      titre.textContent = 'Confirmez le paiement auprès de votre banque';
-      var texte = document.createElement('p');
-      texte.textContent = 'Validez dans l’application de votre banque, ou saisissez le code qu’elle vous envoie. Si le bas du message est masqué, faites défiler le cadre.';
-      consigne.append(titre, texte);
-      // Écran trop bas pour la consigne et le cadre (moins de 600 px, comme dans la feuille de
-      // style) : la surcouche s'ouvre sur la consigne. Sinon, sur le bas du cadre de la banque
-      // (Stancer laisse 44 px de blanc dessous) : la consigne, collée en haut, ne couvre que
-      // le montant, que la banque répète.
-      cadre.scrollTop = window.innerHeight < 600 ? 0
-        : f.getBoundingClientRect().bottom + cadre.scrollTop - 44 + 8 - window.innerHeight;
-      minuterie = setTimeout(function () {
-        repli.classList.add('est-mis-en-avant');
-        // Le repli de la page est sous la surcouche : il se répète dans la consigne.
-        var lien = document.createElement('a');
-        lien.href = url;
-        lien.textContent = 'Ouvrir la page de paiement';
-        texte.append(' Rien ne se passe\u00a0? ', lien);
-      }, 60000);
-    }
-    // Ce qui clôt l'étape de la banque ; un autre statut, intermédiaire, ne la ferme pas.
-    var APRES_LA_BANQUE = ['secure-auth-end', 'secure-auth-error', 'finished', 'error', 'invalid'];
-    window.addEventListener('message', function (e) {
-      if (fini || e.origin !== STANCER || e.source !== f.contentWindow || !e.data || typeof e.data !== 'object') return;
-      var hauteur = Number(e.data.height);
-      // Sa page occupe toute la fenêtre : elle annonce au moins la hauteur que nous lui donnons,
-      // plus 10. Suivre ce chiffre agrandissait la fenêtre à chaque message, et creusait un vide
-      // autour du contenu (28/12/2026). Elle ne grandit que si le contenu dépasse vraiment.
-      // Pendant la validation de la banque, la hauteur est fixée par la feuille de style.
-      if (e.data.status !== 'secure-auth-start' && !aLaBanque && hauteur - 10 > f.clientHeight) f.style.height = Math.min(1400, hauteur) + 'px';
-      if (e.data.status === 'secure-auth-start') validationDeLaBanque(true);
-      if (APRES_LA_BANQUE.indexOf(e.data.status) !== -1 && aLaBanque) {
-        validationDeLaBanque(false);
-        f.scrollIntoView({ block: 'start' });
-      }
-      if (e.data.status === 'finished' || e.data.status === 'error') conclure();
-    });
-    var tours = 0;
-    (function sonde() {
-      if (fini || tours++ > 225) return;
-      setTimeout(function () {
-        if (fini) return;
-        sonder().then(function (etat) {
-          if (etat === 'recu' || etat === 'echoue') conclure(); else sonde();
-        });
-      }, 4000);
-    })();
-    return function () { fini = true; validationDeLaBanque(false); cadre.replaceChildren(); };
+    location.assign(url);
   }
-  function surUnTelephone() { return window.matchMedia('(max-width: 768px), (pointer: coarse)').matches; }
-  // Sur ordinateur, le paiement prend la place du récapitulatif : la synthèse vient d'être
-  // relue, elle ne se répète pas (Florent, 22/12/2026). L'écran change de titre, et revient
-  // tel qu'il était si le paiement se ferme ou échoue. Sur téléphone, Stancer est en plein
-  // écran : rien ne change ici.
-  function auPaiement(ecran, oui) {
-    if (!ecran) return;
-    if (oui && surUnTelephone()) return;
-    Array.prototype.forEach.call(ecran.querySelectorAll('[data-hors-paiement]'), function (el) { el.hidden = oui; });
-    Array.prototype.forEach.call(ecran.querySelectorAll('[data-au-paiement]'), function (el) { el.hidden = !oui; });
-    if (!oui) return;
-    var titre = ecran.querySelector('h1');
-    if (titre) titre.focus({ preventScroll: true });
-    var doux = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    ecran.scrollIntoView({ block: 'start', behavior: doux ? 'smooth' : 'auto' });
+  // Ouvert par le lien d'un e-mail, un écran du site précède la page de Stancer (Florent,
+  // 21/12/2026) : son bouton l'ouvre.
+  function proposerDePayer(bouton, url, reprise) {
+    reprendre = reprise;
+    bouton.href = url;
+    var compte = false;
+    bouton.onclick = function () {
+      if (!compte) mesurer('Paiement commencé');
+      compte = true;
+    };
   }
 
   // La réservation faite par carte a laissé sa page en l'état, pour y revenir (js/reservation.js) :
@@ -304,14 +183,6 @@
         sessionStorage.removeItem('luminose_blocage:' + reserve.attente);
       }
     } catch (e) { /* rien à effacer */ }
-  }
-
-  // Le retour de Stancer chargé DANS la fenêtre intégrée (son lien « cliquez ici ») : la
-  // page en sort, et se recharge en entier à cette adresse — le jeton ou la référence
-  // sont après le « # ».
-  if (new URLSearchParams(location.search).get('retour') === 'stancer' && window.top !== window.self) {
-    try { window.top.location.href = location.href; } catch (e) { /* une autre origine : rien à faire */ }
-    return;
   }
 
   // ——— Payer une séance ———
@@ -394,7 +265,7 @@
             mesurer('Paiement abouti');
             ecrire('[data-montant-paye]', euros(r.montant_centimes));
             // La carte dit la séance : son libellé est déjà là si la page l'a ouverte ; au
-            // retour d'une page Stancer ouverte en entier, gestion le redonne (la séance
+            // retour de Stancer, gestion le redonne (la séance
             // réglée ne se paie plus : la réponse dit « recu », rien n'est créé).
             if (libelle) return finRecu();
             return appeler('/v1/paiement-seance', { jeton: jeton }).then(function (o) {
@@ -411,6 +282,9 @@
     }
 
     function ouvrir() {
+      // Après un paiement manqué aussi : un rechargement, ou le retour depuis Stancer, retrouve
+      // la séance.
+      history.replaceState({ paiement: jeton }, '', location.pathname);
       montrer('chargement');
       var essais = 0;
       (function encore() {
@@ -429,9 +303,7 @@
           }
           if (r.paiement === 'pret' && r.url_paiement) {
             montrer('pret');
-            return integrer($('[data-cadre]'), r.url_paiement, $('[data-payer]'), verifierLeRetour, function () {
-              return appeler('/v1/paiement-seance/etat', { jeton: jeton }).then(function (e) { return e && e.ok ? e.paiement : null; });
-            });
+            return proposerDePayer($('[data-payer-bouton]'), r.url_paiement, ouvrir);
           }
           // Le paiement se prépare chez Stancer : quelques secondes, d'ordinaire.
           montrer('preparation');
@@ -487,15 +359,10 @@
   // Ce que le récapitulatif ne sait pas dire (une adresse à demander, un lien qui ne vaut
   // plus, un paiement déjà reçu) se dit sur la page de paiement.
   function reservation() {
-    var fermerLeCadre = null;
     var tour = 0;
-    var ecran = racine.closest('[data-ecran]');
     function fermer() {
       tour += 1;
-      if (fermerLeCadre) fermerLeCadre();
-      fermerLeCadre = null;
       racine.hidden = true;
-      auPaiement(ecran, false);
     }
     function ouvrir(lien, rendu) {
       fermer();
@@ -503,36 +370,24 @@
       var jeton = (/#paiement=([A-Za-z0-9._-]{1,512})$/.exec(lien) || [])[1];
       if (!jeton) { location.assign(lien); return; }
       function enCours() { return ici === tour; }
-      function rater(vue) { auPaiement(ecran, false); montrer(vue); rendu(); }
-      function etat() {
-        return appeler('/v1/paiement-seance/etat', { jeton: jeton }).then(function (e) { return e && e.ok ? e.paiement : null; });
-      }
+      function rater() { montrer('panne'); rendu(); }
       racine.hidden = false;
       montrer('chargement');
-      auPaiement(ecran, true);
       mesurer('Paiement par carte — après la réservation');
       var essais = 0;
       (function encore() {
         appeler('/v1/paiement-seance', { jeton: jeton }).then(function (r) {
           if (!enCours()) return;
-          if (!r) return rater('panne');
+          if (!r) return rater();
           if (r.ok !== true || r.adresse_requise || r.paiement === 'recu') { location.assign(lien); return; }
           if (r.paiement === 'pret' && r.url_paiement) {
-            // Sur téléphone, la page de Stancer part tout de suite : l'écran attend.
-            if (!surUnTelephone()) montrer('pret');
-            fermerLeCadre = integrer($('[data-cadre]'), r.url_paiement, $('[data-payer]'), function () {
-              fermerLeCadre = null;
-              etat().then(function (e) {
-                if (!enCours()) return;
-                if (e === 'echoue') return rater('echoue');
-                location.assign(racine.dataset.page + '?retour=stancer#paiement=' + jeton);
-              });
-            }, etat) || null;
+            // Au retour du navigateur, js/reservation.js rend le récapitulatif et son bouton.
+            allerPayer(r.url_paiement);
             return;
           }
           // Le paiement se prépare chez Stancer : quelques secondes, d'ordinaire.
           essais += 1;
-          if (essais >= 20) return rater('panne');
+          if (essais >= 20) return rater();
           attendre(3000).then(function () { if (enCours()) encore(); });
         });
       })();
@@ -559,8 +414,6 @@
     var bouton = $('[data-continuer]');
     var reference = null;
     var cle = null;
-    // De quoi fermer la fenêtre de Stancer, tant qu'elle est ouverte.
-    var fermerLeCadre = null;
     // Un stage offert (data-offert, posé par la page d'après le prix du stage, 19/12/2026) :
     // ni modalités, ni paiement, ni code promo ; « Confirmer l'inscription » suffit.
     var offert = racine.hasAttribute('data-offert');
@@ -586,18 +439,15 @@
         var libelle = $('[data-libelle]');
         if (libelle) libelle.hidden = false;
         montrer('carte');
-        // Dans l'écran affiché : le récapitulatif, masqué, a aussi son cadre, et la page de carte
-        // s'y ouvrait sans se voir (25/12/2026).
-        integrer($('[data-vue="carte"] [data-cadre]'), r.url_paiement, $('[data-vue="carte"] [data-payer-repli]'), verifierInscription, sonderInscription);
+        // Rechargée, ou revenue de Stancer : la page retrouve l'inscription à payer.
+        try { history.replaceState({ inscription: reference, montant: Number(r.montant_centimes) }, '', location.pathname); } catch (e) { /* l'e-mail garde le lien */ }
+        proposerDePayer($('[data-payer-bouton]'), r.url_paiement, function () { payer({ inscription: reference }); });
       });
-    }
-    function sonderInscription() {
-      return appeler('/v1/inscriptions/etat', { inscription: reference }).then(function (e) { return e && e.ok ? e.paiement : null; });
     }
     var reessayer = $('[data-reessayer]');
     if (reessayer) reessayer.addEventListener('click', function () { if (reference) payer({ inscription: reference }); });
 
-    // Au retour d'une page Stancer ouverte en entier : la référence est après le « # ».
+    // Au retour de Stancer : la référence est après le « # ».
     var luRetour = /^#inscription=([A-Za-z0-9_-]{16,64})$/.exec(location.hash);
     if (luRetour && new URLSearchParams(location.search).get('retour') === 'stancer') {
       history.replaceState(null, '', location.pathname);
@@ -618,7 +468,7 @@
 
     var garde = null;
     try { garde = JSON.parse(sessionStorage.getItem(CLE_INSCRIPTION) || 'null'); } catch (e) { garde = null; }
-    // Rechargée après l'inscription (le retour du téléphone depuis Stancer, 21/12/2026) :
+    // Rechargée après l'inscription (le retour du navigateur depuis Stancer, 21/12/2026) :
     // l'état de l'historique garde la référence, l'onglet le stage. On retrouve le
     // récapitulatif, avec le bouton du paiement (22/12/2026) ; sans le stage, le paiement seul.
     var gardee = history.state && typeof history.state.inscription === 'string' && /^[A-Za-z0-9_-]{16,64}$/.test(history.state.inscription)
@@ -792,9 +642,8 @@
       return ok;
     }
 
-    // ——— Le paiement, sur le récapitulatif (Florent, 22/12/2026) ———
-    // Sur ordinateur, le formulaire de Stancer remplace la synthèse ; sur téléphone, sa
-    // page prend tout l'écran, et en revenir ramène ici, avec le même bouton.
+    // ——— Le paiement, depuis le récapitulatif (Florent, 22/12/2026) ———
+    // La page de Stancer s'ouvre tout de suite ; en revenir ramène ici, avec le même bouton.
     var urlCarte = null;
     var zone = recap.querySelector('[data-paiement-ici]');
     var nav = recap.querySelector('.res-nav');
@@ -805,37 +654,34 @@
     function rendreLeBouton() {
       nav.hidden = false;
       zone.hidden = true;
-      auPaiement(recap, false);
       bouton.disabled = false;
       bouton.classList.remove('is-loading');
     }
     function payerIci() {
       nav.hidden = true;
-      auPaiement(recap, true);
       direDansLaZone('chargement');
-      if (urlCarte) return ouvrirIci();
+      if (urlCarte) return partirPayer();
       // La page rechargée ne sait plus l'adresse du paiement : gestion la redonne.
       appeler('/v1/inscriptions/paiement', { inscription: reference }).then(function (r) {
-        if (!r) { nav.hidden = false; auPaiement(recap, false); return direDansLaZone('panne'); }
+        if (!r) { nav.hidden = false; return direDansLaZone('panne'); }
         if (r.ok !== true) return montrer(r.motif === 'lien_invalide' ? 'invalide' : r.motif === 'journee_complete' ? 'complet' : 'panne');
         if (r.paiement === 'recu' || !r.url_paiement) { ecrire('[data-libelle-texte]', r.libelle); return montrer('deja-reglee'); }
         urlCarte = r.url_paiement;
-        ouvrirIci();
+        partirPayer();
       });
     }
-    function ouvrirIci() {
-      if (!surUnTelephone()) direDansLaZone('pret');
-      fermerLeCadre = integrer(zone.querySelector('[data-cadre]'), urlCarte, zone.querySelector('[data-payer-repli]'), function () {
-        fermerLeCadre = null;
-        verifierInscription();
-      }, sonderInscription) || null;
+    function partirPayer() {
+      allerPayer(urlCarte, function () {
+        // Payée entre-temps, ou l'adresse changée : gestion le redira au prochain « Payer ».
+        urlCarte = null;
+        rendreLeBouton();
+      });
     }
 
     // La place gardée, à régler par virement : la fin de l'inscription. Plus rien n'est à
     // reprendre ici, l'e-mail porte les coordonnées bancaires et le lien pour payer par carte.
     function finVirement() {
-      if (fermerLeCadre) fermerLeCadre();
-      fermerLeCadre = null;
+      reprendre = null;
       try { sessionStorage.removeItem(CLE_INSCRIPTION); } catch (e) { /* rien à effacer */ }
       try { history.replaceState(null, '', location.pathname); } catch (e) { /* rien à oublier */ }
       if (aPayer) ecrire('[data-montant]', euros(aPayer));
@@ -866,8 +712,6 @@
         finVirement();
       });
     });
-    // Revenu de la page de Stancer sans rechargement : la page est telle qu'on l'a quittée.
-    window.addEventListener('pageshow', function (e) { if (e.persisted && dejaInscrit) rendreLeBouton(); });
 
     // Le montant vient toujours de gestion ; quand il n'y a rien à payer, elle répond « aucun ».
     function envoyer() {
@@ -955,7 +799,7 @@
         if (r.paiement.mode === 'virement') return finVirement();
         urlCarte = r.paiement.url_paiement;
         dejaInscrit = true;
-        // Un rechargement (le retour du téléphone depuis Stancer) retrouve le paiement.
+        // Un rechargement (le retour depuis Stancer) retrouve le paiement.
         try { history.replaceState({ inscription: reference, montant: aPayer }, '', location.pathname); } catch (e) { /* la page dira de reprendre */ }
         suivre();
         payerIci();
@@ -989,7 +833,7 @@
   // Les coordonnées et l'adresse de livraison partent à POST /v1/oracle/commande : gestion
   // fixe le montant (le prix réglé dans la console, port compris), garde la commande et crée
   // le paiement chez Stancer. Payé, POST /v1/oracle/etat jusqu'à « recu », puis la page de
-  // confirmation (data-suite). Au retour d'une page Stancer ouverte en entier :
+  // confirmation (data-suite). Au retour de Stancer :
   // ?retour=stancer#<référence>. Une clé par envoi : un double clic rend la même commande.
   function oracle() {
     var form = $('[data-commande]');
@@ -998,7 +842,7 @@
     var cle = null;
     var prixAffiche = false;
 
-    // La commande envoyée, gardée dans l'onglet le temps du paiement : sur téléphone, la page
+    // La commande envoyée, gardée dans l'onglet le temps du paiement : la page
     // de Stancer remplace celle-ci, et « réessayer » rouvrait un formulaire vide (25/12/2026).
     // Effacée dès que le paiement est reçu, et au bout de deux heures.
     var CLE_COMMANDE = 'luminose_oracle';
@@ -1042,9 +886,6 @@
       });
     }
 
-    function sonder() {
-      return appeler('/v1/oracle/etat', { commande: reference }).then(function (e) { return e && e.ok ? e.paiement : null; });
-    }
     function verifier() {
       montrer('verification');
       var essais = 0;
@@ -1067,10 +908,13 @@
       cle = reprendreLaCommande() || null;
       verifier();
     } else {
-      // Revenu sans payer : la saisie est là, et peut changer ; l'envoi fera une autre commande.
-      reprendreLaCommande();
+      // Revenu sans payer : la saisie est là, et sa clé rend la même commande.
+      cle = reprendreLaCommande() || null;
       commander();
     }
+    // La saisie change : ce sera une autre commande, gestion ne modifie pas la première.
+    form.addEventListener('input', function () { cle = null; });
+    form.addEventListener('change', function () { cle = null; });
     var reessayerVerification = $('[data-reessayer-verification]');
     if (reessayerVerification) reessayerVerification.addEventListener('click', verifier);
 
@@ -1131,13 +975,13 @@
       }).then(function (r) {
         bouton.disabled = false;
         bouton.classList.remove('is-loading');
-        if (!r || r.ok !== true) { cle = null; return montrer('panne'); }
+        if (!r || r.ok !== true) { cle = null; garderLaCommande(); return montrer('panne'); }
         reference = r.commande;
         if (r.paiement === 'recu') { oublierLaCommande(); return allerALaFin(); }
         garderLaCommande();
         ecrire('[data-montant]', euros(r.montant_centimes));
         montrer('carte');
-        integrer($('[data-cadre]'), r.url_paiement, $('[data-payer-repli]'), verifier, sonder);
+        allerPayer(r.url_paiement, commander);
       });
     }
     form.addEventListener('submit', function (e) { e.preventDefault(); envoyer(); });

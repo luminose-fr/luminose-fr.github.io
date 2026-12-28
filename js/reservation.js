@@ -95,10 +95,10 @@
   form.addEventListener('change', function (e) { if (e.target && e.target.name === 'paiement') suivreLeReglement(); });
   document.addEventListener('DOMContentLoaded', suivreLeReglement);
   // ——— Déjà réservé, par carte (Florent, 21/12/2026) ———
-  // Le paiement s'ouvre sur « Vérifiez et confirmez » (22/12/2026). La réservation est faite :
+  // La page de Stancer s'ouvre depuis « Vérifiez et confirmez » (22/12/2026). La réservation est faite :
   // il ne reste que cet écran et « Votre règlement », où l'on passe encore aux espèces
-  // (POST /v1/paiement-seance/reglement). Rechargée, ou revenue de la page de Stancer sur
-  // téléphone, la page reprend là. Toute autre arrivée oublie cette réservation et repart
+  // (POST /v1/paiement-seance/reglement). Rechargée, ou revenue de la page de
+  // Stancer, la page reprend là. Toute autre arrivée oublie cette réservation et repart
   // de zéro.
   var dejaReserve = null;
   (function () {
@@ -1117,7 +1117,7 @@
     suivreLeReglement();
     if (courant) { poserLeRetour(courant); mesurer(); }
   }
-  // Le paiement par carte, à la place de la synthèse (_includes/reservation/paiement-ici.html).
+  // Le paiement par carte : la page de Stancer s'ouvre (_includes/reservation/paiement-ici.html).
   function ouvrirLePaiement() {
     if (!window.LuminosePaiement) { location.href = dejaReserve.url; return; }
     var nav = dernierEcran().querySelector('.res-nav');
@@ -1288,7 +1288,7 @@
       if (window.Parcours) window.Parcours.retenir();
       form.dispatchEvent(new CustomEvent('res:envoye', { detail: depart }));
       // Par carte (16/12/2026) : le paiement de la séance, que gestion vient de rendre, plutôt
-      // que la page de fin. Il s'ouvre sur ce même écran (22/12/2026) ; une carte qui
+      // que la page de fin. Il s'ouvre depuis ce même écran (22/12/2026) ; une carte qui
       // n'aboutit pas ne défait rien.
       var parCarte = false;
       if (form.dataset.urlPaiement) {
@@ -1357,7 +1357,7 @@
       // puis la suite — au plus une seconde plus tard, qu'il ait répondu ou non
       // (App.signalerReservation).
       var partir = function () { marquerLaFin(); location.href = depart.suite; };
-      // Par carte, la page reste : le récapitulatif passe au règlement, et le paiement s'ouvre.
+      // Par carte, le récapitulatif passe au règlement, et la page de Stancer s'ouvre.
       if (parCarte) {
         enEnvoi = false;
         bouton.disabled = false;
@@ -1690,7 +1690,7 @@
 
   window.addEventListener('pageshow', function (e) {
     if (e.persisted && parCarteLaissee()) {
-      // Revenu de la page de Stancer, sur téléphone : la page est telle qu'on l'a quittée.
+      // Revenu de la page de Stancer : la page est telle qu'on l'a quittée.
       enEnvoi = false;
       fermerLePaiement();
       tous('.res-nav .is-loading').forEach(function (b) { b.classList.remove('is-loading'); b.disabled = false; });
@@ -1774,7 +1774,7 @@
       if (courant.dataset.ecran === 'creneau' && !courant.querySelector('input[name="debut"]:checked')) return;
       if (courant.querySelector('[type="submit"]') && ecranTouche !== courant) return;
     }
-    // Le paiement s'est ouvert dans la page : le bouton n'y est plus, Entrée non plus.
+    // La page de Stancer s'ouvre : le bouton n'y est plus, Entrée non plus.
     var nav = courant.querySelector('.res-nav');
     if (nav && nav.hidden) return;
     e.preventDefault();

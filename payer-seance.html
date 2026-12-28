@@ -9,8 +9,8 @@ balises: false
   Payer une séance (gestion, SPEC §14.6.6 ; contrat §3.4). La page s'ouvre par le lien
   de l'e-mail (…/payer-seance.html#paiement=<jeton>) : le jeton ne paie que cette
   séance, à son montant, et ne dit rien d'autre — ni nom, ni autres séances. Le
-  paiement se fait chez Stancer, dans la page (une fenêtre intégrée) ; ouverte en
-  entier, la page de Stancer ramène ici (?retour=stancer#paiement=<jeton>). La
+  paiement se fait sur la page de Stancer, que le bouton ouvre et qui ramène ici
+  (?retour=stancer#paiement=<jeton>). La
   séance n'est payée que lorsque gestion a vérifié le paiement chez Stancer.
   La mécanique : js/paiement.js. Pas de Tag Manager sur cette page (balises: false).
 
@@ -25,8 +25,8 @@ balises: false
         {% include reservation/parcours.html surtitre="Paiement de votre séance" etape=1 libelles="Paiement|Confirmation" %}
 
         {% comment %} Venu de la réservation, par carte (16/12/2026) : le rendez-vous est déjà
-        réservé, et le reste quoi qu'il arrive au paiement (js/paiement.js). Le paiement se fait
-        d'ordinaire sur le récapitulatif (22/12/2026) ; cette page dit qu'il est reçu, et sert
+        réservé, et le reste quoi qu'il arrive au paiement (js/paiement.js). Le récapitulatif mène
+        d'ordinaire tout droit à Stancer (22/12/2026) ; cette page dit l'issue, et sert
         les liens des e-mails. {% endcomment %}
         <p class="res-intro" data-si-reserve-intro hidden>Votre rendez-vous <span data-reserve-quand></span> est réservé. Il reste à le régler.</p>
 
@@ -91,11 +91,9 @@ balises: false
         <div data-vue="pret" hidden>
           <h1>Payer la séance</h1>
           <p><strong data-libelle></strong> — <strong data-montant></strong>, par carte bancaire, sur la page sécurisée de Stancer, mon prestataire de paiement.</p>
-          <div class="paiement-cadre-conteneur" data-cadre></div>
-          {% comment %} Sur téléphone, la page de Stancer prend tout l'écran : ce bouton l'ouvre, et
-          le retour du téléphone ramène à cet écran (Florent, 21/12/2026). {% endcomment %}
-          <div class="res-nav" data-payer-telephone hidden><a class="button is-primary is-medium" href="#" data-payer-bouton><span>Payer <span data-montant></span> par carte</span></a></div>
-          <p class="help" data-payer-aide>La page de paiement ne s'affiche pas, ou la validation de votre banque reste bloquée&nbsp;? <a href="#" data-payer>Ouvrir la page de paiement</a> (vous reviendrez ensuite ici).</p>
+          {% comment %} Ce bouton ouvre la page de Stancer ; le retour du navigateur ramène à cet
+          écran (Florent, 21/12/2026). {% endcomment %}
+          <div class="res-nav"><a class="button is-primary is-medium" href="#" data-payer-bouton><span>Payer <span data-montant></span> par carte</span></a></div>
         </div>
 
         <div data-vue="deja-reglee" data-fin hidden>
