@@ -31,7 +31,7 @@ balises: false
     <div class="res-page res-fin" data-paiement="inscription"
          data-api="{{ site.api_origine | default: "https://api.luminose.fr" }}"
          data-suite="{{ site.baseurl }}/respiration-holotropique/inscription-etape-3.html">
-      {% include reservation/parcours.html surtitre="Inscription" etape=2 libelles="Inscription|Paiement|Confirmation" %}
+      {% include reservation/parcours.html surtitre="Inscription" etape=2 libelles="Inscription|Paiement|Confirmation" attend="oui" %}
 
       {% include reservation/sans-script.html cache="[data-vue]" %}
       <form data-inscription novalidate onsubmit="return false">
@@ -115,7 +115,7 @@ balises: false
         </div>
       </form>
 
-      <div data-vue="chargement" role="status" hidden>
+      <div class="res-attente" data-vue="chargement" role="status" hidden>
         <h1>Paiement</h1>
         <p>Je prépare votre paiement…</p>
       </div>
@@ -156,7 +156,7 @@ balises: false
         {% include reservation/sortie.html %}
       </div>
 
-      <div data-vue="verification" role="status" hidden>
+      <div class="res-attente" data-vue="verification" role="status" hidden>
         <h1>Paiement</h1>
         <p>Je vérifie votre paiement… Gardez cette page ouverte.</p>
       </div>

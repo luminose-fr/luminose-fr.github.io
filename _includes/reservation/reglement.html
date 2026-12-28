@@ -12,7 +12,7 @@
   fin du questionnaire : le tarif et l'écran lui-même dépendent de la page du rendez-vous).
 {% endcomment %}
 {% assign prefixe = include.id | default: "rdv-reglement" %}
-<section class="res-ecran" data-ecran="reglement" data-nom-retour="Votre règlement"{% if include.attente == "oui" %} data-si-attente{% endif %}>
+<section class="res-ecran" data-ecran="reglement" data-nom-retour="Votre règlement"{% if include.attente == "oui" %} data-si-attente{% endif %} hidden>
   {% include reservation/retour.html %}
   <h1 tabindex="-1">Votre règlement</h1>
   <p class="res-intro">À régler&nbsp;: <strong data-a-regler>{{ include.tarif }}</strong></p>

@@ -34,6 +34,20 @@ redirect_from:
 {% endcomment %}
 <section class="campagne-section campagne-etape res-section">
   <div class="campagne-conteneur">
+    {% comment %} Un lien direct vers un écran : le navigateur ne le vise qu'une fois la page
+    lue, et montrait d'abord le premier (28/12/2026). On attend qu'il le vise. {% endcomment %}
+    <script>
+      (function (racine) {
+        if (!/^#(nouveau-client|deja-client|seance-adulte)$/.test(location.hash)) return;
+        racine.classList.add('parcours-attend');
+        var montrer = function () { racine.classList.remove('parcours-attend'); };
+        var fin = Date.now() + 4000;
+        (function encore() {
+          if (document.querySelector('.res-ancre:target') || Date.now() > fin) return montrer();
+          requestAnimationFrame(encore);
+        })();
+      })(document.documentElement);
+    </script>
     <div class="res-page res-aiguillage">
 
       <span class="res-ancre" id="choix" tabindex="-1"></span>
