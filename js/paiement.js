@@ -198,7 +198,13 @@
     window.addEventListener('message', function (e) {
       if (e.origin !== STANCER || e.source !== f.contentWindow || !e.data || typeof e.data !== 'object') return;
       var hauteur = Number(e.data.height);
-      if (hauteur > 0) f.style.height = Math.max(560, Math.min(1400, hauteur + 24)) + 'px';
+      // Sa page occupe toute la fenêtre : elle annonce au moins la hauteur que nous lui donnons,
+      // plus 10. Suivre ce chiffre agrandissait la fenêtre à chaque message, et creusait un vide
+      // autour du contenu (28/12/2026). Elle ne grandit que si le contenu dépasse vraiment.
+      if (hauteur - 10 > f.clientHeight) f.style.height = Math.min(1400, hauteur) + 'px';
+      // La validation de la banque : Stancer lui donne toute la largeur de la fenêtre et 480 px
+      // de haut, que rien ne change d'ici. La fenêtre s'élargit donc le temps de cette étape.
+      if (e.data.status) f.classList.toggle('est-a-la-banque', e.data.status === 'secure-auth-start');
       if (e.data.status === 'secure-auth-start') {
         clearTimeout(minuterie);
         minuterie = setTimeout(function () { repli.classList.add('est-mis-en-avant'); }, 60000);
