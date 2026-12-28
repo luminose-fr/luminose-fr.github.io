@@ -145,8 +145,14 @@
     var choisi = document.querySelector('input[name="paiement"]:checked');
     if (choisi) suivreLeReglement(choisi.value);
   }
+  // La page est en ordre : elle se montre (_includes/reservation/parcours.html, `attend`).
+  function montrerLaPage() { document.documentElement.classList.remove('parcours-attend'); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', demarrer);
   else demarrer();
+  // Les scripts différés passent tous avant DOMContentLoaded, celui-ci souvent le premier :
+  // on attend les suivants, qui choisissent l'écran.
+  if (document.readyState === 'complete') montrerLaPage();
+  else document.addEventListener('DOMContentLoaded', montrerLaPage);
 
   // Le retour vers la page d'avant (_includes/reservation/retour.html, 17/12/2026) : il
   // fait ce que fait le retour du navigateur. Quand on vient de cette page, on y revient

@@ -90,7 +90,7 @@
     <h1 id="t-creneau" tabindex="-1" data-rdv-titre data-titre="Choisissez un créneau" data-titre-sans-creneau="Prendre rendez-vous">Choisissez un créneau</h1>
     <p class="res-intro">{{ include.intro }}</p>
 
-    <p class="res-etat" data-rdv-attente role="status">Recherche des créneaux libres…</p>
+    <p class="res-etat res-attente" data-rdv-attente role="status">Recherche des créneaux libres…</p>
 
     <div class="res-creneau-choix" data-rdv-choix hidden>
       <div class="res-panneau res-cal">
@@ -140,7 +140,7 @@
   </section>
 
   {% comment %} ——— Les coordonnées ——— {% endcomment %}
-  <section class="res-ecran" data-ecran="identite" data-nom-retour="{% if pour_qui == "enfant" %}L'enfant et son parent{% else %}Vos coordonnées{% endif %}">
+  <section class="res-ecran" data-ecran="identite" data-nom-retour="{% if pour_qui == "enfant" %}L'enfant et son parent{% else %}Vos coordonnées{% endif %}" hidden>
     {% include reservation/retour.html %}
     <h1 tabindex="-1">{% if pour_qui == "enfant" %}L'enfant et son parent{% else %}Vos coordonnées{% endif %}</h1>
     {% if pour_qui == "enfant" %}
@@ -246,7 +246,7 @@
 
   {% if type == "rencontre" %}
   {% comment %} ——— Les trois questions de la rencontre, mot pour mot celles d'aujourd'hui ——— {% endcomment %}
-  <section class="res-ecran" data-ecran="questions" data-nom-retour="Avant notre échange">
+  <section class="res-ecran" data-ecran="questions" data-nom-retour="Avant notre échange" hidden>
     {% include reservation/retour.html %}
     <h1 tabindex="-1">Avant notre échange</h1>
     <div class="res-panneau">
@@ -286,7 +286,7 @@
   La synthèse d'abord ; les cases ensuite, dans leur carte, juste au-dessus du bouton
   (Florent, 22/12/2026, sur l'avis de l'Expert UX : on relit la date et le prix, on accepte,
   on confirme). Réservé par carte, la page de Stancer s'ouvre. {% endcomment %}
-  <section class="res-ecran" data-ecran="recapitulatif" data-nom-retour="Vérifiez et confirmez"{% if payant %} data-montant="{{ tarif }}"{% endif %}>
+  <section class="res-ecran" data-ecran="recapitulatif" data-nom-retour="Vérifiez et confirmez"{% if payant %} data-montant="{{ tarif }}"{% endif %} hidden>
     {% include reservation/retour.html %}
     <h1 tabindex="-1">Vérifiez et confirmez</h1>
     <p class="res-intro" data-deja-reserve hidden>Votre rendez-vous est réservé. Il reste à le régler.</p>

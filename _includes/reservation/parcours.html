@@ -20,8 +20,26 @@
   pas par carte. Une page qui déclare « Paiement » déclare donc le parcours le plus long.
   Paramètres en plus : suite (le libellé de l'étape de cette page, quand elle suit une
   autre page du parcours : elle en reprend le titre et les étapes) ; fin (« oui » sur une
-  page de fin : l'étapier gardé est oublié ensuite).
+  page de fin : l'étapier gardé est oublié ensuite) ; attend (« oui » : ce que la page dit
+  dépend de l'étape d'avant, d'un lien ou de l'adresse).
+
+  Rien ne s'affiche pour disparaître aussitôt (Florent, 28/12/2026). Une page qui attend, et
+  toute page rechargée ou retrouvée par « Précédent », garde son contenu invisible, à sa
+  place, jusqu'à ce que ses scripts l'aient mis en ordre (js/parcours.js le rend alors).
+  Un script qui ne vient pas : le contenu se montre quand même, au bout de quatre secondes.
 {% endcomment %}
+<script>
+  (function (racine) {
+    var attend = {% if include.attend == "oui" %}true{% else %}false{% endif %};
+    try {
+      var arrivee = (performance.getEntriesByType('navigation')[0] || {}).type;
+      if (arrivee === 'reload' || arrivee === 'back_forward' || sessionStorage.getItem('luminose_reprendre_rdv') === location.pathname) attend = true;
+    } catch (e) { /* sans ces repères, la page s'affiche comme à une première arrivée */ }
+    if (!attend) return;
+    racine.classList.add('parcours-attend');
+    setTimeout(function () { racine.classList.remove('parcours-attend'); }, 4000);
+  })(document.documentElement);
+</script>
 {% assign etape = include.etape | plus: 0 %}
 {% assign libelles = include.libelles | split: "|" %}
 {% if include.surtitre %}<p class="res-surtitre" title="{{ include.surtitre | escape }}"><span>{{ include.surtitre }}</span></p>{% endif %}

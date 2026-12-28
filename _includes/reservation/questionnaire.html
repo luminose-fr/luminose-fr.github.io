@@ -173,7 +173,7 @@ garder la place (js/blocage.js) — l'inscription part de la page du paiement. {
   {% comment %} Les coordonnées avant la santé, partout (Florent, 15/12/2026 : quoi, qui,
   santé, récapitulatif, paiement ; remises dans cet ordre pour les stages le 19/12/2026).
   Après une réservation sur le site, cet écran ne demande que ce qui manque. {% endcomment %}
-  <section class="res-ecran" data-ecran="identite" data-nom-retour="Vos coordonnées">
+  <section class="res-ecran" data-ecran="identite" data-nom-retour="Vos coordonnées" hidden>
     {% include reservation/retour.html %}
     {% if contexte == "groupe" %}
     {% comment %} Le premier écran d'une inscription à un stage (Florent, 20/12/2026) : l'accueil
@@ -236,7 +236,7 @@ garder la place (js/blocage.js) — l'inscription part de la page du paiement. {
   est déjà venue. Question et réponses de Florent (24/11/2026) : si la réponse est
   fausse, il recontacte la personne. ——— {% endcomment %}
   {% unless contexte == "decouverte" %}
-  <section class="res-ecran" data-ecran="version" data-nom-retour="Votre expérience">
+  <section class="res-ecran" data-ecran="version" data-nom-retour="Votre expérience" hidden>
     {% include reservation/retour.html %}
     <h1 id="t-version" tabindex="-1">Avez-vous déjà fait du breathwork avec moi&nbsp;?</h1>
     <div class="res-panneau">
@@ -259,7 +259,7 @@ garder la place (js/blocage.js) — l'inscription part de la page du paiement. {
   {% comment %} ——— L'avertissement. En entier pour une première fois. Pour qui a déjà fait
   du breathwork avec Florent (décision du 24/11) : un rappel en deux phrases, la phrase
   d'origine sur la confidentialité, et un bouton qui déplie le texte complet. ——— {% endcomment %}
-  <section class="res-ecran" data-ecran="avertissement" data-version="complet" data-nom-retour="À lire avant de répondre">
+  <section class="res-ecran" data-ecran="avertissement" data-version="complet" data-nom-retour="À lire avant de répondre" hidden>
     {% include reservation/retour.html %}
     <h1 tabindex="-1">À lire avant de répondre</h1>
     {% include reservation/avertissement.html objet=objet %}
@@ -267,7 +267,7 @@ garder la place (js/blocage.js) — l'inscription part de la page du paiement. {
   </section>
 
   {% unless contexte == "decouverte" %}
-  <section class="res-ecran" data-ecran="rappel" data-version="suivi" data-nom-retour="Un rappel avant de répondre">
+  <section class="res-ecran" data-ecran="rappel" data-version="suivi" data-nom-retour="Un rappel avant de répondre" hidden>
     {% include reservation/retour.html %}
     <h1 tabindex="-1">Un rappel avant de répondre</h1>
     <p>Le breathwork holotropique peut impliquer des expériences intenses, et il n'est pas recommandé dans certaines situations de santé.</p>
@@ -283,7 +283,7 @@ garder la place (js/blocage.js) — l'inscription part de la page du paiement. {
 
   {% comment %} La phrase sous le titre (validée le 24/11) : sans case « je ne sais pas »,
   un doute doit pencher vers « oui », et un « oui » ne doit pas faire peur. {% endcomment %}
-  <section class="res-ecran" data-ecran="sante-1" data-nom-retour="Votre santé">
+  <section class="res-ecran" data-ecran="sante-1" data-nom-retour="Votre santé" hidden>
     {% include reservation/retour.html %}
     <h1 tabindex="-1">Votre santé</h1>
     <p class="res-intro">En cas de doute, répondez «&nbsp;oui&nbsp;». Un «&nbsp;oui&nbsp;» n'annule rien d'office&nbsp;: il me dit que nous devons en parler avant.</p>
@@ -305,7 +305,7 @@ garder la place (js/blocage.js) — l'inscription part de la page du paiement. {
   {% comment %} Dans la version de suivi, les deux questions « Depuis votre dernière
   séance… » ouvrent cet écran : elles ne sont plus mêlées à la liste des antécédents,
   dont la période n'est pas la même. {% endcomment %}
-  <section class="res-ecran" data-ecran="sante-2" data-nom-retour="Autres informations">
+  <section class="res-ecran" data-ecran="sante-2" data-nom-retour="Autres informations" hidden>
     {% include reservation/retour.html %}
     <h1 tabindex="-1">Autres informations</h1>
     <div class="res-panneau">
@@ -332,7 +332,7 @@ garder la place (js/blocage.js) — l'inscription part de la page du paiement. {
   {% endif %}
 
   {% if avec_questionnaire %}
-  <section class="res-ecran" data-ecran="reprise" data-version="suivi" data-nom-retour="Depuis votre dernier questionnaire">
+  <section class="res-ecran" data-ecran="reprise" data-version="suivi" data-nom-retour="Depuis votre dernier questionnaire" hidden>
     {% include reservation/retour.html %}
     <h1 tabindex="-1">Depuis votre dernier questionnaire</h1>
     <div class="res-panneau">
@@ -352,7 +352,7 @@ garder la place (js/blocage.js) — l'inscription part de la page du paiement. {
     {% include reservation/nav.html %}
   </section>
 
-  <section class="res-ecran" data-ecran="vous" data-si-coordonnees data-nom-retour="À propos de vous">
+  <section class="res-ecran" data-ecran="vous" data-si-coordonnees data-nom-retour="À propos de vous" hidden>
     {% include reservation/retour.html %}
     <h1 tabindex="-1">À propos de vous</h1>
     <p class="res-intro" data-naissance-connue hidden>Laissez vide ce qui n'a pas changé.</p>
@@ -402,7 +402,7 @@ garder la place (js/blocage.js) — l'inscription part de la page du paiement. {
   {% comment %} Entre 16 et 17 ans, l'autorisation d'un parent (décision du 24/11/2026) :
   l'écran prévient, Make alerte Florent d'après la date de naissance, et Florent s'en
   occupe au cas par cas — il n'existe pas de formulaire. {% endcomment %}
-  <section class="res-ecran" data-ecran="autorisation" data-si-mineur data-nom-retour="Autorisation parentale">
+  <section class="res-ecran" data-ecran="autorisation" data-si-mineur data-nom-retour="Autorisation parentale" hidden>
     {% include reservation/retour.html %}
     <h1 tabindex="-1">Autorisation parentale</h1>
     <p>Vous avez moins de 18&nbsp;ans&nbsp;: une autorisation signée de l'un de vos parents, ou de votre représentant légal, est nécessaire.</p>
@@ -410,7 +410,7 @@ garder la place (js/blocage.js) — l'inscription part de la page du paiement. {
     {% include reservation/nav.html %}
   </section>
 
-  <section class="res-ecran" data-ecran="adresse" data-si-coordonnees data-nom-retour="Votre adresse">
+  <section class="res-ecran" data-ecran="adresse" data-si-coordonnees data-nom-retour="Votre adresse" hidden>
     {% include reservation/retour.html %}
     <h1 tabindex="-1">Votre adresse</h1>
     <p class="res-intro" data-si-mise-a-jour hidden>Laissez vide ce qui n'a pas changé.</p>
@@ -441,7 +441,7 @@ garder la place (js/blocage.js) — l'inscription part de la page du paiement. {
   </section>
 
   {% comment %} Téléphone obligatoire, e-mail facultatif (décision du 24/11/2026). {% endcomment %}
-  <section class="res-ecran" data-ecran="confiance" data-si-coordonnees data-nom-retour="Votre personne de confiance">
+  <section class="res-ecran" data-ecran="confiance" data-si-coordonnees data-nom-retour="Votre personne de confiance" hidden>
     {% include reservation/retour.html %}
     <h1 tabindex="-1">Votre personne de confiance</h1>
     <p class="res-intro" data-si-mise-a-jour hidden>Laissez vide ce qui n'a pas changé.</p>
@@ -475,7 +475,7 @@ garder la place (js/blocage.js) — l'inscription part de la page du paiement. {
     {% include reservation/nav.html %}
   </section>
 
-  <section class="res-ecran" data-ecran="declaration" data-nom-retour="Votre déclaration">
+  <section class="res-ecran" data-ecran="declaration" data-nom-retour="Votre déclaration" hidden>
     {% include reservation/retour.html %}
     <h1 tabindex="-1">Votre déclaration</h1>
     <div class="res-panneau">
@@ -512,7 +512,7 @@ garder la place (js/blocage.js) — l'inscription part de la page du paiement. {
   Le récapitulatif et les cases viennent de la page du rendez-vous (js/reservation.js) ;
   ouvert par le lien d'un e-mail, cet écran est retiré. {% endcomment %}
   {% include reservation/reglement.html id="q-reglement" attente="oui" %}
-  <section class="res-ecran" data-ecran="verifier" data-si-attente data-nom-retour="Vérifiez et confirmez">
+  <section class="res-ecran" data-ecran="verifier" data-si-attente data-nom-retour="Vérifiez et confirmez" hidden>
     {% include reservation/retour.html %}
     <h1 tabindex="-1">Vérifiez et confirmez</h1>
     <p class="res-intro" data-deja-reserve hidden>Votre rendez-vous est réservé. Il reste à le régler.</p>

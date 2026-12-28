@@ -147,6 +147,14 @@ body:has(.res-parcours-traits) { overflow-x: clip; }
   &.est-fait span { width: 100%; }
 }
 
+// --- Rien ne s'affiche pour disparaître aussitôt (Florent, 28/12/2026) ---
+// La page garde la place de son contenu, invisible, le temps que ses scripts la mettent en
+// ordre (_includes/reservation/parcours.html, js/parcours.js).
+.parcours-attend .res-page { visibility: hidden; }
+// « Un instant… » ne se dit que si l'attente dure : la réponse vient d'ordinaire avant.
+.res-attente { animation: res-attente 0.2s 1s both; }
+@keyframes res-attente { from { opacity: 0; } }
+
 // --- Un écran : il glisse et s'efface en changeant ---
 .res-ecran {
   transition: opacity 0.18s ease, transform 0.18s ease;

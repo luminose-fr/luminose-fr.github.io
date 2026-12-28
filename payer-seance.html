@@ -22,7 +22,7 @@ balises: false
 <section class="campagne-section campagne-etape res-section">
   <div class="campagne-conteneur">
       <div class="res-page res-fin" data-paiement="seance" data-api="{{ site.api_origine | default: "https://api.luminose.fr" }}">
-        {% include reservation/parcours.html surtitre="Paiement de votre séance" etape=1 libelles="Paiement|Confirmation" %}
+        {% include reservation/parcours.html surtitre="Paiement de votre séance" etape=1 libelles="Paiement|Confirmation" attend="oui" %}
 
         {% comment %} Venu de la réservation, par carte (16/12/2026) : le rendez-vous est déjà
         réservé, et le reste quoi qu'il arrive au paiement (js/paiement.js). Le récapitulatif mène
@@ -32,7 +32,7 @@ balises: false
 
         {% include reservation/sans-script.html cache="[data-vue]" %}
 
-        <div data-vue="chargement" role="status">
+        <div class="res-attente" data-vue="chargement" role="status">
           <h1>Paiement</h1>
           <p>Un instant, je retrouve votre séance…</p>
         </div>
@@ -105,7 +105,7 @@ balises: false
           {% include reservation/sortie.html %}
         </div>
 
-        <div data-vue="verification" role="status" hidden>
+        <div class="res-attente" data-vue="verification" role="status" hidden>
           <h1>Paiement</h1>
           <p>Je vérifie votre paiement auprès de Stancer…</p>
         </div>

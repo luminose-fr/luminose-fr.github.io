@@ -27,7 +27,7 @@ balises: false
       {% include reservation/parcours.html surtitre="Votre rendez-vous" etape=1 libelles="Nouveau créneau|Confirmation" %}
 
       {% include reservation/sans-script.html cache="[data-vue]" %}
-      <div data-vue="chargement" role="status">
+      <div class="res-attente" data-vue="chargement" role="status">
         <p>Un instant, je retrouve votre rendez-vous…</p>
       </div>
 

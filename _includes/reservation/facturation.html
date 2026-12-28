@@ -12,7 +12,7 @@
   paiement : code postal court et ville sur une ligne à partir de la tablette.
   Paramètre : pays (« oui » pour une séance à distance : le pays est demandé ; sinon la France).
 {% endcomment %}
-<section class="res-ecran" data-ecran="facturation" data-si-adresse data-nom-retour="Votre adresse">
+<section class="res-ecran" data-ecran="facturation" data-si-adresse data-nom-retour="Votre adresse" hidden>
   {% include reservation/retour.html %}
   <h1 tabindex="-1">Votre adresse</h1>
   <p class="res-intro"><span data-si-stage-payant>Pour établir vos factures. </span>Elle ne vous sera demandée qu'une fois.</p>

@@ -17,7 +17,7 @@ balises: false
   <div class="campagne-conteneur">
     <div class="res-page">
       {% if stages_site.size > 0 %}
-      {% include reservation/parcours.html surtitre="Inscription" etape=1 libelles="Inscription|Paiement|Confirmation" %}
+      {% include reservation/parcours.html surtitre="Inscription" etape=1 libelles="Inscription|Paiement|Confirmation" avancement=0 attend="oui" %}
       {% include reservation/questionnaire.html contexte="groupe" questionnaire="non" intitule="Stage en groupe." choix="non" evenements=stages_site suite="/respiration-holotropique/inscription-etape-2.html" reel="oui" %}
       {% else %}
       <h1>Inscription à un stage</h1>

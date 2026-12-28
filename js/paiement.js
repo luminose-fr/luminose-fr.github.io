@@ -423,7 +423,11 @@
     // Payer une inscription déjà enregistrée : par le jeton du lien reçu, ou par la référence.
     function payer(corps) {
       montrer('chargement');
+      // Le sur-titre attend le nom du stage, plutôt que de dire « Inscription » entre-temps.
+      var surtitre = document.querySelector('.res-surtitre');
+      if (surtitre && surtitre.title === 'Inscription') surtitre.style.visibility = 'hidden';
       appeler('/v1/inscriptions/paiement', corps).then(function (r) {
+        if (surtitre) surtitre.style.visibility = '';
         if (!r) return montrer('panne');
         if (r.ok !== true) {
           if (r.motif === 'lien_invalide') return montrer('invalide');
