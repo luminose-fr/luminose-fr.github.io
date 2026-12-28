@@ -1,0 +1,542 @@
+{% comment %}
+  Le questionnaire de santé, un sujet par écran. Chaque écran : un titre, le contenu,
+  les boutons — rien de ce qui a déjà été dit n'y revient. Les questions et les champs
+  sont posés en blanc dans un panneau pâle aux coins arrondis, comme les formulaires
+  du site ; les écrans de texte (accueil, avertissement) restent sur le fond de la page.
+  L'avancement se lit dans la barre du parcours (reservation/parcours.html), que la page
+  pose au-dessus.
+
+  Paramètres :
+  - contexte : seance (après une réservation sur le site), decouverte (toujours la version
+    complète), groupe (inscription à une journée) ou journee (questionnaire d'une
+    journée dont l'inscription se fait chez l'organisateur) ;
+  - suite : la page qui suit l'envoi ;
+  - questionnaire : « non » pour une journée sans breathwork (date et coordonnées seules) ;
+  - evenements : pour un groupe, les dates proposées : des évènements du site, ou, dans
+    une maquette, des dates écrites (id, date, heure, places). Quand la
+    page s'ouvre depuis celle d'un évènement (?notion_page_id=<id>, que son bouton
+    « S'inscrire » porte déjà aujourd'hui), cette date est retenue, l'écran du choix
+    disparaît et l'inscription commence par les coordonnées, qui la rappellent ;
+  - intitule : pour un groupe ou une journée, la phrase qui la nomme ;
+  - choix : « non » pour une inscription à un stage du site (Florent, 07/12/2026) : on
+    arrive depuis la page du stage, qui l'a déjà choisi. Sans stage retenu, l'écran du
+    choix renvoie à l'agenda au lieu de proposer des dates. Chaque date porte data-sante
+    (« oui » : le stage demande le questionnaire de santé), que la page lit pour aiguiller.
+
+  La suite des écrans dépend des réponses (js/reservation.js) :
+  - data-version : l'écran ou la question n'existe que dans cette version ;
+  - data-si-coordonnees : écrans de la version complète, ou de la version de suivi
+    quand la personne choisit de mettre ses informations à jour ; l'écran « vous » y est
+    aussi, pour la seule date de naissance, quand Gestion ne la connaît pas (27/12/2026) ;
+  - data-si-mineur : l'écran de l'autorisation parentale, entre 16 et 17 ans ;
+  - l'écran « identite » ne demande que ce qui manque. Après une réservation sur le site,
+    le nom et l'e-mail ne sont jamais redemandés : la séance les porte.
+
+  Ce que le formulaire envoie de plus que les réponses (décisions du 24/11/2026) :
+  prestation, version, invitee_uuid ou notion_page_id, envoi_id (un identifiant par
+  envoi, pour que Make ignore un doublon).
+
+  method="post" et le onsubmit en ligne : si le script ne se charge pas, le navigateur
+  ne doit jamais envoyer les réponses dans l'adresse de la page.
+
+  reel : « oui » sur une page du site. Le formulaire porte alors data-api, l'origine de
+  l'API de gestion (site.api_origine, celle de la production par défaut, CLAUDE.md), et le
+  questionnaire part vraiment vers la porte publique (POST /v1/questionnaires). Sans lui —
+  les maquettes —, l'envoi reste simulé. Une inscription à un stage n'envoie rien ici
+  (une inscription complète ou rien, 15/12/2026) : la page garde la place quinze minutes,
+  puis laisse dans l'onglet le stage, les coordonnées et, s'il y en a un, le questionnaire ;
+  l'inscription part avec lui, de la page du paiement (inscription-etape-2.html).
+{% endcomment %}
+{% assign contexte = include.contexte | default: "seance" %}
+{% assign avec_questionnaire = true %}
+{% if include.questionnaire == "non" %}{% assign avec_questionnaire = false %}{% endif %}
+{% if contexte == "seance" %}
+  {% capture objet %}votre séance{% endcapture %}
+{% elsif contexte == "decouverte" %}
+  {% capture objet %}notre échange préalable{% endcapture %}
+{% else %}
+  {% capture objet %}notre entretien préalable{% endcapture %}
+{% endif %}
+{% if contexte == "groupe" %}
+  {% capture bouton_envoi %}Continuer{% endcapture %}
+  {% assign prestation = "groupe" %}
+{% elsif contexte == "journee" %}
+  {% capture bouton_envoi %}Envoyer le questionnaire{% endcapture %}
+  {% assign prestation = "groupe" %}
+{% else %}
+  {% capture bouton_envoi %}Envoyer le questionnaire{% endcapture %}
+  {% assign prestation = "seance" %}
+{% endif %}
+
+{% comment %} L'origine de l'API : pour envoyer le questionnaire, ou, pour un stage, pour
+garder la place (js/blocage.js) — l'inscription part de la page du paiement. {% endcomment %}
+{% assign appel_api = false %}
+{% if include.reel == "oui" %}{% if avec_questionnaire or contexte == "groupe" %}{% assign appel_api = true %}{% endif %}{% endif %}
+{% include reservation/sans-script.html cache=".res-formulaire" %}
+<form class="res-formulaire" method="post" action="" onsubmit="return false" data-questionnaire data-contexte="{{ contexte }}" data-suite="{{ include.suite }}"{% if appel_api %} data-api="{{ site.api_origine | default: "https://api.luminose.fr" }}"{% endif %}{% if contexte == "decouverte" %} data-version-fixe="complet"{% endif %}{% unless avec_questionnaire %} data-version-fixe="aucune"{% endunless %} novalidate>
+  <p class="is-sr-only" aria-live="polite" data-annonce></p>
+  <input type="hidden" name="prestation" value="{{ prestation }}">
+  <input type="hidden" name="envoi_id" value="">
+  {% comment %} Le champ piège : invisible, seul un robot le remplit, et l'API refuse alors l'envoi. {% endcomment %}
+  <input type="text" name="site_web" value="" class="is-hidden" tabindex="-1" autocomplete="off" aria-hidden="true">
+  {% if contexte == "seance" or contexte == "decouverte" %}<input type="hidden" name="invitee_uuid" value="">{% endif %}
+  {% comment %} Le retour du premier écran, vers la page d'avant quand elle est connue : la
+  page du rendez-vous qui précède le questionnaire, la page du stage ou l'agenda pour une
+  inscription. js/reservation.js lui donne son adresse et le place devant le titre du
+  premier écran ; ouvert par le lien d'un e-mail, il reste caché : il n'y a rien avant. {% endcomment %}
+  {% if contexte == "groupe" %}{% include reservation/retour.html adresse="/evenements.html" libelle="L'agenda" %}{% else %}{% include reservation/retour.html page="oui" %}{% endif %}
+  {% if contexte == "decouverte" %}<input type="hidden" name="version" value="complet">{% endif %}
+  {% unless avec_questionnaire %}<input type="hidden" name="version" value="aucune">{% endunless %}
+
+  {% comment %} ——— Premier écran : ce qui vient d'être réservé, ou la date à choisir ——— {% endcomment %}
+  {% if contexte == "seance" %}
+  <section class="res-ecran" data-ecran="accueil" data-nom-retour="Le questionnaire de santé">
+    {% include reservation/retour.html %}
+    {% comment %} Deux accueils (15/12/2026) : rouvert par le lien d'un e-mail, la séance est
+    déjà réservée ; juste après le choix du créneau sur le site, elle le sera à l'envoi du
+    questionnaire (js/reservation.js retire celui qui ne vaut pas). {% endcomment %}
+    <h1 class="res-titre-coche" tabindex="-1" data-sans-attente>{% include coche.html %}<span>Votre séance est réservée</span></h1>
+    <h1 tabindex="-1" data-si-attente>Le questionnaire de santé</h1>
+    <p class="res-date" data-reservation hidden><span data-reservation-date></span><span data-reservation-nom></span></p>
+    <p data-sans-attente>Il reste le questionnaire de santé, obligatoire avant la séance. Comptez moins de 5&nbsp;minutes.</p>
+    <p data-si-attente>Dernière étape&nbsp;: le questionnaire de santé, obligatoire avant la séance. Comptez moins de 5&nbsp;minutes. Votre séance est réservée à son envoi.</p>
+    <p class="help res-garde" data-rdv-garde hidden></p>
+    {% include reservation/nav.html libelle="Commencer" %}
+  </section>
+  {% elsif contexte == "decouverte" %}
+  <section class="res-ecran" data-ecran="accueil" data-nom-retour="Le questionnaire de santé">
+    {% include reservation/retour.html %}
+    <h1 class="res-titre-coche" tabindex="-1" data-sans-attente>{% include coche.html %}<span>Votre échange est réservé</span></h1>
+    <h1 tabindex="-1" data-si-attente>Le questionnaire de santé</h1>
+    <p class="res-date" data-reservation hidden><span data-reservation-date></span><span data-reservation-nom></span></p>
+    <p data-sans-attente>Il reste le questionnaire de santé, obligatoire avant l'échange. Comptez moins de 5&nbsp;minutes.</p>
+    <p data-si-attente>Dernière étape&nbsp;: le questionnaire de santé, obligatoire avant l'échange. Comptez moins de 5&nbsp;minutes. Votre échange est réservé à son envoi.</p>
+    <p class="help res-garde" data-rdv-garde hidden></p>
+    {% include reservation/nav.html libelle="Commencer" %}
+  </section>
+  {% elsif contexte == "journee" %}
+  {% assign e = include.evenements | first %}
+  <input type="hidden" name="notion_page_id" value="{{ e.id }}">
+  <section class="res-ecran" data-ecran="accueil" data-nom-retour="Le questionnaire de santé">
+    {% include reservation/retour.html %}
+    <h1 tabindex="-1">Le questionnaire de santé</h1>
+    <p>{{ include.intitule }}</p>
+    <p>Il est obligatoire avant le stage. Comptez moins de 5&nbsp;minutes. L'inscription se fait ensuite sur le site de l'organisateur.</p>
+    {% include reservation/nav.html libelle="Commencer" %}
+  </section>
+  {% else %}
+  <section class="res-ecran" data-ecran="journee" data-nom-retour="Le stage">
+    {% include reservation/retour.html %}
+    {% if include.choix == "non" %}
+    <h1 id="t-journee" tabindex="-1">Choisissez d'abord votre stage</h1>
+    <p class="res-intro">L'inscription se fait depuis la page du stage, dans l'agenda.</p>
+    <div class="res-actions"><a class="button is-primary" href="{{ site.baseurl }}/evenements.html">Voir l'agenda</a></div>
+    <div hidden>
+    {% else %}
+    <h1 id="t-journee" tabindex="-1">Choisissez votre stage</h1>
+    <p class="res-intro">{{ include.intitule }}</p>
+    {% endif %}
+    <div class="res-panneau">
+      <div class="res-choix" data-requis role="radiogroup" aria-labelledby="t-journee">
+        {% for e in include.evenements %}
+        {% comment %} Un évènement du site (collection _evenements), ou une date de maquette
+        déjà écrite en texte. {% endcomment %}
+        {% if e.notion_page_id %}
+          {% assign e_id = e.notion_page_id %}
+          {% capture e_date %}{{ e.date | jourEvenement | strip }}{% endcapture %}
+          {% comment %} Un stage sur plusieurs jours dit aussi son dernier jour (19/12/2026). {% endcomment %}
+          {% assign e_j1 = e.date | date: "%Y-%m-%d" %}{% assign e_j2 = e.date_fin | date: "%Y-%m-%d" %}
+          {% if e_j1 == e_j2 or e.date_fin == nil %}{% capture e_heure %}de {{ e.date | heure }} à {{ e.date_fin | heure }}{% endcapture %}{% else %}{% capture e_heure %}à {{ e.date | heure }}, jusqu'au {{ e.date_fin | jourEvenement | strip | downcase }} à {{ e.date_fin | heure }}{% endcapture %}{% endif %}
+          {% comment %} Rappelée en tête des coordonnées : sur plusieurs jours, en une phrase
+          (Florent, 20/12/2026), « Du samedi 13 février 2027 à 9 h 30 au dimanche 14 février à 17 h 00 ». {% endcomment %}
+          {% if e_j1 == e_j2 or e.date_fin == nil %}{% capture e_libelle %}{{ e_date }}, {{ e_heure }}{% endcapture %}{% else %}{% assign e_a1 = e.date | date: "%Y" %}{% assign e_a2 = e.date_fin | date: "%Y" %}{% capture e_fin %}{{ e.date_fin | jourEvenement | strip | downcase }}{% endcapture %}{% if e_a1 == e_a2 %}{% assign e_fin = e_fin | split: " " | pop | join: " " %}{% endif %}{% capture e_libelle %}Du {{ e.date | jourEvenement | strip | downcase }} à {{ e.date | heure }} au {{ e_fin }} à {{ e.date_fin | heure }}{% endcapture %}{% endif %}
+          {% capture e_places %}{% if e.nombre_places_libres == 1 %}il reste 1 place{% elsif e.nombre_places_libres > 1 and e.nombre_places_libres <= 3 %}il reste {{ e.nombre_places_libres }} places{% endif %}{% endcapture %}
+        {% else %}
+          {% assign e_id = e.id %}
+          {% assign e_date = e.date %}
+          {% assign e_heure = e.heure %}
+          {% assign e_places = e.places %}
+          {% capture e_libelle %}{{ e.date }}, {{ e.heure }}{% endcapture %}
+        {% endif %}
+        <div class="res-choix-option">
+          <input class="is-checkradio" id="journee-{{ forloop.index }}" type="radio" name="notion_page_id" value="{{ e_id }}" data-libelle="{{ e_libelle | strip }}"{% if e.notion_page_id %}{% capture e_sante %}{% include reservation/stage-sante.html stage=e %}{% endcapture %} data-surtitre="{{ e.title | escape }} — {{ e.date | datesCourtes: e.date_fin }}" data-adresse="{{ site.baseurl }}{{ e.url }}" data-sante="{{ e_sante | strip }}"{% capture e_offert %}{% include reservation/stage-offert.html stage=e %}{% endcapture %}{% if e_offert contains "oui" %} data-offert{% endif %}{% endif %}>
+          <label for="journee-{{ forloop.index }}">{{ e_date }}<span class="res-choix-detail">{{ e_heure }}{% if e_places and e_places != "" %} · {{ e_places }}{% endif %}</span></label>
+        </div>
+        {% endfor %}
+        <p class="help is-danger res-erreur">Choisissez une date.</p>
+      </div>
+    </div>
+    {% if include.choix == "non" %}</div>{% else %}{% include reservation/nav.html %}{% endif %}
+  </section>
+  {% endif %}
+
+  {% comment %} Les coordonnées avant la santé, partout (Florent, 15/12/2026 : quoi, qui,
+  santé, récapitulatif, paiement ; remises dans cet ordre pour les stages le 19/12/2026).
+  Après une réservation sur le site, cet écran ne demande que ce qui manque. {% endcomment %}
+  <section class="res-ecran" data-ecran="identite" data-nom-retour="Vos coordonnées">
+    {% include reservation/retour.html %}
+    {% if contexte == "groupe" %}
+    {% comment %} Le premier écran d'une inscription à un stage (Florent, 20/12/2026) : l'accueil
+    qui rappelait la date n'ajoutait qu'un clic. La date et la place gardée passent ici, entre
+    le titre et le formulaire. Le stage complet (_includes/reservation/inscription-suite.html)
+    change le titre, dit pourquoi, retire le formulaire et mène à l'agenda. {% endcomment %}
+    <h1 tabindex="-1" data-titre-identite>Vos coordonnées</h1>
+    <p class="res-date" data-journee-libelle hidden></p>
+    {% comment %} Sa ligne est gardée, vide, jusqu'à la réponse de gestion : rien ne bouge à son arrivée. {% endcomment %}
+    <p class="help res-garde" data-place-garde data-en-attente aria-live="polite">&nbsp;</p>
+    <p data-si-complet hidden>Toutes les places sont prises. Les prochains stages sont dans l'agenda.</p>
+    {% else %}
+    <h1 tabindex="-1">Vos coordonnées</h1>
+    {% endif %}
+    <div class="res-panneau res-coordonnees">
+      {% comment %} La civilité, sur sa ligne, juste avant le prénom et le nom (Florent,
+      03/12/2026), dans toutes les coordonnées (07/12/2026). Le questionnaire de santé
+      l'envoie avec les coordonnées ; une inscription sans questionnaire, avec l'identité
+      (_includes/reservation/inscription-suite.html, js/paiement.js). Quand la réservation
+      porte déjà le prénom et le nom, qui ne sont pas redemandés ici, js/reservation.js la
+      remet en tête de « À propos de vous ».
+      {% endcomment %}
+      {% include reservation/civilite.html id="genre" name="coordonnees_participant[genre]" repere="oui" %}
+      <div class="res-champ" data-requis data-identite="prenom">
+        <label for="prenom">Prénom</label>
+        <input class="input is-purple-bordered" id="prenom" type="text" name="coordonnees_participant[prenom]" autocomplete="given-name">
+        <p class="help is-danger res-erreur">Indiquez votre prénom.</p>
+      </div>
+      <div class="res-champ" data-requis data-identite="nom">
+        <label for="nom">Nom</label>
+        <input class="input is-purple-bordered" id="nom" type="text" name="coordonnees_participant[nom]" autocomplete="family-name">
+        <p class="help is-danger res-erreur">Indiquez votre nom.</p>
+      </div>
+      <div class="res-champ" data-requis data-identite="email">
+        <label for="email">E-mail</label>
+        <input class="input is-purple-bordered" id="email" type="email" name="coordonnees_participant[email]" autocomplete="email" data-format="email" pattern="{{ site.data.formats.email }}">
+        <p class="help is-danger res-erreur">Indiquez une adresse e-mail valide.</p>
+      </div>
+      <div class="res-champ" data-requis data-identite="telephone">
+        {% comment %} Le même libellé et la même aide qu'à la réservation (06/12/2026). {% endcomment %}
+        <label for="telephone">Téléphone portable</label>
+        <p class="help" id="telephone-aide">Pour le rappel par SMS.</p>
+        <input class="input is-purple-bordered" id="telephone" type="tel" name="coordonnees_participant[telephone]" autocomplete="tel" data-format="telephone" pattern="{{ site.data.formats.telephone }}" aria-describedby="telephone-aide">
+        <p class="help is-danger res-erreur">Indiquez un numéro à dix chiffres, ou avec l'indicatif du pays (+33…).</p>
+      </div>
+    </div>
+    {% if avec_questionnaire %}
+    {% include reservation/nav.html %}
+    {% else %}
+    {% include reservation/envoi.html %}
+    {% include reservation/nav.html envoi="oui" libelle=bouton_envoi %}
+    {% endif %}
+  </section>
+
+  {% if contexte == "groupe" %}{% include reservation/facturation.html %}{% endif %}
+
+  {% if avec_questionnaire %}
+  {% comment %} ——— La question qui décide de la version. Le serveur ne la déduit jamais :
+  afficher ce qu'il sait d'une adresse e-mail dirait à n'importe qui si cette personne
+  est déjà venue. Question et réponses de Florent (24/11/2026) : si la réponse est
+  fausse, il recontacte la personne. ——— {% endcomment %}
+  {% unless contexte == "decouverte" %}
+  <section class="res-ecran" data-ecran="version" data-nom-retour="Votre expérience">
+    {% include reservation/retour.html %}
+    <h1 id="t-version" tabindex="-1">Avez-vous déjà fait du breathwork avec moi&nbsp;?</h1>
+    <div class="res-panneau">
+      <div class="res-choix" data-requis role="radiogroup" aria-labelledby="t-version">
+        <div class="res-choix-option">
+          <input class="is-checkradio" id="version-suivi" type="radio" name="version" value="suivi">
+          <label for="version-suivi">Oui</label>
+        </div>
+        <div class="res-choix-option">
+          <input class="is-checkradio" id="version-complet" type="radio" name="version" value="complet">
+          <label for="version-complet">Non</label>
+        </div>
+        <p class="help is-danger res-erreur">Choisissez une réponse.</p>
+      </div>
+    </div>
+    {% include reservation/nav.html %}
+  </section>
+  {% endunless %}
+
+  {% comment %} ——— L'avertissement. En entier pour une première fois. Pour qui a déjà fait
+  du breathwork avec Florent (décision du 24/11) : un rappel en deux phrases, la phrase
+  d'origine sur la confidentialité, et un bouton qui déplie le texte complet. ——— {% endcomment %}
+  <section class="res-ecran" data-ecran="avertissement" data-version="complet" data-nom-retour="À lire avant de répondre">
+    {% include reservation/retour.html %}
+    <h1 tabindex="-1">À lire avant de répondre</h1>
+    {% include reservation/avertissement.html objet=objet %}
+    {% include reservation/nav.html %}
+  </section>
+
+  {% unless contexte == "decouverte" %}
+  <section class="res-ecran" data-ecran="rappel" data-version="suivi" data-nom-retour="Un rappel avant de répondre">
+    {% include reservation/retour.html %}
+    <h1 tabindex="-1">Un rappel avant de répondre</h1>
+    <p>Le breathwork holotropique peut impliquer des expériences intenses, et il n'est pas recommandé dans certaines situations de santé.</p>
+    <p>Votre situation a pu changer depuis votre dernière séance&nbsp;: répondez selon ce qu'elle est aujourd'hui.</p>
+    <p>Les réponses aux questions suivantes sont destinées à m'aider à préparer {% if contexte == "seance" %}votre séance{% else %}le stage{% endif %} et resteront strictement confidentielles.</p>
+    <p class="res-savoir"><button type="button" class="res-lien" data-deplier="texte-complet" data-libelle-ouvert="Masquer le texte complet" aria-expanded="false" aria-controls="texte-complet">Relire le texte complet</button></p>
+    <div id="texte-complet" class="res-deplie" hidden>
+      {% include reservation/avertissement.html %}
+    </div>
+    {% include reservation/nav.html %}
+  </section>
+  {% endunless %}
+
+  {% comment %} La phrase sous le titre (validée le 24/11) : sans case « je ne sais pas »,
+  un doute doit pencher vers « oui », et un « oui » ne doit pas faire peur. {% endcomment %}
+  <section class="res-ecran" data-ecran="sante-1" data-nom-retour="Votre santé">
+    {% include reservation/retour.html %}
+    <h1 tabindex="-1">Votre santé</h1>
+    <p class="res-intro">En cas de doute, répondez «&nbsp;oui&nbsp;». Un «&nbsp;oui&nbsp;» n'annule rien d'office&nbsp;: il me dit que nous devons en parler avant.</p>
+    <div class="res-panneau">
+      <p class="res-intro">Avez-vous des antécédents, avez-vous été diagnostiqué ou êtes-vous actuellement confronté à l'une des situations suivantes&nbsp;?</p>
+      <div class="res-lignes">
+        {% include reservation/question.html id="cardio" nom="sante[maladie-cardio]" libelle="Maladies cardiovasculaires, hypertension artérielle non régulée" %}
+        {% include reservation/question.html id="avc" nom="sante[avc]" libelle="Accidents vasculaires cérébraux, accident ischémique transitoire, anévrisme connu, crises d'épilepsie ou autres troubles cérébraux ou neurologiques" %}
+        {% include reservation/question.html id="psy" nom="sante[trouble-psy]" libelle="Trouble psychiatrique diagnostiqué et traitement éventuel" version="complet" %}
+        {% include reservation/question.html id="chirurgie" nom="sante[chirurgie]" libelle="Chirurgie ou fracture récente (&lt;1&nbsp;an), ostéoporose sévère" %}
+        {% include reservation/question.html id="infection" nom="sante[infection]" libelle="Maladies infectieuses ou transmissibles présentes ou actuelles" %}
+        {% include reservation/question.html id="glaucome" nom="sante[glaucome]" libelle="Glaucome, Décollement de la rétine" %}
+        {% include reservation/question.html id="asthme" nom="sante[asthme]" libelle="Asthme sévère" %}
+      </div>
+    </div>
+    {% include reservation/nav.html %}
+  </section>
+
+  {% comment %} Dans la version de suivi, les deux questions « Depuis votre dernière
+  séance… » ouvrent cet écran : elles ne sont plus mêlées à la liste des antécédents,
+  dont la période n'est pas la même. {% endcomment %}
+  <section class="res-ecran" data-ecran="sante-2" data-nom-retour="Autres informations">
+    {% include reservation/retour.html %}
+    <h1 tabindex="-1">Autres informations</h1>
+    <div class="res-panneau">
+      <div class="res-lignes">
+        {% include reservation/question.html id="psy-depuis" nom="sante[trouble-psy-depuis]" libelle="Depuis votre dernière séance, un trouble psychiatrique a-t-il été diagnostiqué, ou un traitement a-t-il été commencé, modifié ou arrêté&nbsp;?" version="suivi" %}
+        {% include reservation/question.html id="difficile-depuis" nom="sante_suite[difficile-depuis]" libelle="Depuis votre dernière séance, avez-vous vécu des expériences difficiles à intégrer&nbsp;?" version="suivi" %}
+        {% include reservation/question.html id="enceinte" nom="sante_suite[enceinte]" libelle="Êtes-vous actuellement enceinte&nbsp;?" sans_objet="monsieur" %}
+        {% include reservation/question.html id="suivi" nom="sante_suite[suivi]" libelle="Suivez-vous actuellement une thérapie ou participez-vous à un groupe de soutien quelconque&nbsp;?" %}
+        {% include reservation/question.html id="deja-rh" nom="sante_suite[deja-rh]" libelle="Avez-vous déjà fait l'expérience de la Respiration Holotropique&nbsp;? Dans quelles conditions&nbsp;? (détailler plus bas)" version="complet" sans_objet="pratique" %}
+        {% include reservation/question.html id="spirituel" nom="sante_suite[spirituel]" libelle="Avez-vous déjà vécu des expériences spirituelles difficiles à intégrer, ou traversez-vous actuellement une urgence ou une crise spirituelle&nbsp;?" version="complet" %}
+        {% include reservation/question.html id="autre" nom="sante_suite[autre]" libelle="Y a-t-il autre chose concernant votre état physique ou émotionnel dont nous devrions être informés&nbsp;? (détailler plus bas)" %}
+      </div>
+      {% comment %} Obligatoire seulement après un « oui » aux deux questions qui y renvoient. {% endcomment %}
+      <div class="res-champ" data-requis data-requis-si="sante_suite[deja-rh],sante_suite[autre]">
+        <label for="informations-complementaires">Merci de partager ici toute information que vous souhaitez porter à ma connaissance.</label>
+        <p class="help" id="informations-aide">Si vous avez répondu «&nbsp;oui&nbsp;» à une question, dites-m'en quelques mots ici.</p>
+        <textarea class="textarea is-purple-bordered" id="informations-complementaires" name="informations-complementaires" autocomplete="off" aria-describedby="informations-aide"></textarea>
+        <p class="help is-danger res-erreur">Dites-m'en quelques mots&nbsp;: l'une de vos réponses demande une précision.</p>
+      </div>
+    </div>
+    {% include reservation/nav.html %}
+  </section>
+
+  {% endif %}
+
+  {% if avec_questionnaire %}
+  <section class="res-ecran" data-ecran="reprise" data-version="suivi" data-nom-retour="Depuis votre dernier questionnaire">
+    {% include reservation/retour.html %}
+    <h1 tabindex="-1">Depuis votre dernier questionnaire</h1>
+    <div class="res-panneau">
+      <p class="res-intro" id="t-reprise">Votre adresse, votre profession ou votre personne de confiance ont-elles changé&nbsp;?</p>
+      <div class="res-choix" data-requis role="radiogroup" aria-labelledby="t-reprise">
+        <div class="res-choix-option">
+          <input class="is-checkradio" id="reprise-garder" type="radio" name="coordonnees_reprises" value="garder">
+          <label for="reprise-garder">Non, rien n'a changé</label>
+        </div>
+        <div class="res-choix-option">
+          <input class="is-checkradio" id="reprise-maj" type="radio" name="coordonnees_reprises" value="mettre-a-jour">
+          <label for="reprise-maj">Oui, je les mets à jour</label>
+        </div>
+        <p class="help is-danger res-erreur">Choisissez une réponse.</p>
+      </div>
+    </div>
+    {% include reservation/nav.html %}
+  </section>
+
+  <section class="res-ecran" data-ecran="vous" data-si-coordonnees data-nom-retour="À propos de vous">
+    {% include reservation/retour.html %}
+    <h1 tabindex="-1">À propos de vous</h1>
+    <p class="res-intro" data-naissance-connue hidden>Laissez vide ce qui n'a pas changé.</p>
+    {% comment %} Déjà pratiqué avec Florent, mais l'âge n'est pas connu de Gestion : la date se
+    demande, même si « rien n'a changé » (Florent, 27/12/2026). {% endcomment %}
+    <p class="res-intro" data-naissance-inconnue hidden>J'ai besoin de votre date de naissance<span data-aussi-profession hidden> et de votre profession</span>.<span data-profession-gardee hidden> Laissez vide votre profession si elle n'a pas changé.</span></p>
+    {% comment %} Un filet : la fiche d'une personne qui a déjà pratiqué est incomplète. Ce qui
+    manque se demande, même si « rien n'a changé » (Florent, 27/12/2026). {% endcomment %}
+    <p class="res-intro" data-profession-inconnue hidden>Il me manque votre profession.</p>
+    <div class="res-panneau">
+      {% comment %} Trois champs courts : le pavé numérique d'un téléphone n'a pas de barre
+      oblique. Le script recompose la date au format attendu par Make (jj/mm/aaaa) dans le
+      champ caché. À partir de 16 ans (décision du 24/11/2026). {% endcomment %}
+      <fieldset class="res-champ res-naissance" data-requis data-date data-age-minimum="16" data-erreur-format="Indiquez votre date de naissance : jour, mois, année." data-erreur-age="Le breathwork holotropique est proposé à partir de 16 ans.">
+        <legend>Date de naissance</legend>
+        <div class="res-naissance-champs">
+          <div>
+            <label class="help" for="naissance-jour">Jour</label>
+            <input class="input is-purple-bordered" id="naissance-jour" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" autocomplete="bday-day" data-date-partie="jour">
+          </div>
+          <div>
+            <label class="help" for="naissance-mois">Mois</label>
+            <input class="input is-purple-bordered" id="naissance-mois" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" autocomplete="bday-month" data-date-partie="mois">
+          </div>
+          <div>
+            <label class="help" for="naissance-annee">Année</label>
+            <input class="input is-purple-bordered" id="naissance-annee" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="bday-year" data-date-partie="annee">
+          </div>
+        </div>
+        <input type="hidden" name="coordonnees_participant[date-naissance]" data-date-valeur>
+        <p class="help is-danger res-erreur"></p>
+      </fieldset>
+      {% comment %} Avant 16 ans : dite dès que la date est complète, sans attendre « Continuer »
+      (Florent, 26/12/2026). {% endcomment %}
+      <div class="notification res-age" data-age-refus role="status" hidden>
+        <p>Cet âge minimum peut être revu au cas par cas. Appelez-moi directement au <a href="tel:+33637332655">06&nbsp;37&nbsp;33&nbsp;26&nbsp;55</a>&nbsp;: nous en parlerons.</p>
+      </div>
+      <div class="res-champ" data-requis data-profession>
+        <label for="profession">Profession</label>
+        <input class="input is-purple-bordered" id="profession" type="text" name="coordonnees_participant[profession]" autocomplete="organization-title">
+        <p class="help is-danger res-erreur">Indiquez votre profession.</p>
+      </div>
+    </div>
+    {% include reservation/nav.html %}
+  </section>
+
+  {% comment %} Entre 16 et 17 ans, l'autorisation d'un parent (décision du 24/11/2026) :
+  l'écran prévient, Make alerte Florent d'après la date de naissance, et Florent s'en
+  occupe au cas par cas — il n'existe pas de formulaire. {% endcomment %}
+  <section class="res-ecran" data-ecran="autorisation" data-si-mineur data-nom-retour="Autorisation parentale">
+    {% include reservation/retour.html %}
+    <h1 tabindex="-1">Autorisation parentale</h1>
+    <p>Vous avez moins de 18&nbsp;ans&nbsp;: une autorisation signée de l'un de vos parents, ou de votre représentant légal, est nécessaire.</p>
+    <p>Je reviens vers vous à ce sujet avant {% if contexte == "groupe" or contexte == "journee" %}le stage{% else %}la séance{% endif %}.</p>
+    {% include reservation/nav.html %}
+  </section>
+
+  <section class="res-ecran" data-ecran="adresse" data-si-coordonnees data-nom-retour="Votre adresse">
+    {% include reservation/retour.html %}
+    <h1 tabindex="-1">Votre adresse</h1>
+    <p class="res-intro" data-si-mise-a-jour hidden>Laissez vide ce qui n'a pas changé.</p>
+    <p class="res-intro" data-si-manque hidden>Il me manque votre adresse.</p>
+    <div class="res-panneau">
+      <div class="res-champ" data-requis>
+        <label for="adresse">Adresse</label>
+        <input class="input is-purple-bordered" id="adresse" type="text" name="coordonnees_participant[adresse]" autocomplete="street-address" maxlength="200">
+        <p class="help is-danger res-erreur">Indiquez votre adresse.</p>
+      </div>
+      {% comment %} La disposition et le contrôle de l'adresse de la page de paiement
+      (payer-seance.html, 19/12/2026) : code postal court et ville sur une ligne à partir de la
+      tablette, chacun sur la sienne au téléphone. {% endcomment %}
+      <div class="res-champs-ligne-large">
+        <div class="res-champ res-champ-court" data-requis>
+          <label for="code-postal">Code postal</label>
+          <input class="input is-purple-bordered" id="code-postal" type="text" name="coordonnees_participant[code_postal]" autocomplete="postal-code" maxlength="12" data-format="codePostal">
+          <p class="help is-danger res-erreur">Indiquez votre code postal.</p>
+        </div>
+        <div class="res-champ" data-requis>
+          <label for="ville">Ville</label>
+          <input class="input is-purple-bordered" id="ville" type="text" name="coordonnees_participant[ville]" autocomplete="address-level2" maxlength="80">
+          <p class="help is-danger res-erreur">Indiquez votre ville.</p>
+        </div>
+      </div>
+    </div>
+    {% include reservation/nav.html %}
+  </section>
+
+  {% comment %} Téléphone obligatoire, e-mail facultatif (décision du 24/11/2026). {% endcomment %}
+  <section class="res-ecran" data-ecran="confiance" data-si-coordonnees data-nom-retour="Votre personne de confiance">
+    {% include reservation/retour.html %}
+    <h1 tabindex="-1">Votre personne de confiance</h1>
+    <p class="res-intro" data-si-mise-a-jour hidden>Laissez vide ce qui n'a pas changé.</p>
+    <p class="res-intro" data-si-manque hidden>Il me manque son nom et son téléphone.</p>
+    <p class="res-intro">La personne à contacter en cas de nécessité. Prévenez-la que vous me confiez ses coordonnées.</p>
+    {% comment %} La même carte que « Vos coordonnées » : la civilité sur sa ligne, puis deux
+    colonnes à partir de 769 px, une seule sur téléphone (Florent, 03/12/2026). {% endcomment %}
+    <div class="res-panneau res-coordonnees">
+      {% include reservation/civilite.html id="pc-genre" name="coordonnees_secours[genre]" %}
+      <div class="res-champ" data-requis>
+        <label for="pc-prenom">Prénom</label>
+        <input class="input is-purple-bordered" id="pc-prenom" type="text" name="coordonnees_secours[prenom]" autocomplete="off">
+        <p class="help is-danger res-erreur">Indiquez son prénom.</p>
+      </div>
+      <div class="res-champ" data-requis>
+        <label for="pc-nom">Nom</label>
+        <input class="input is-purple-bordered" id="pc-nom" type="text" name="coordonnees_secours[nom]" autocomplete="off">
+        <p class="help is-danger res-erreur">Indiquez son nom.</p>
+      </div>
+      <div class="res-champ" data-requis>
+        <label for="pc-tel">Téléphone</label>
+        <input class="input is-purple-bordered" id="pc-tel" type="tel" name="coordonnees_secours[telephone]" autocomplete="off" data-format="telephone" pattern="{{ site.data.formats.telephone }}">
+        <p class="help is-danger res-erreur">Indiquez un numéro à dix chiffres, ou avec l'indicatif du pays (+33…).</p>
+      </div>
+      <div class="res-champ" data-requis data-facultatif>
+        <label for="pc-email">E-mail (facultatif)</label>
+        <input class="input is-purple-bordered" id="pc-email" type="email" name="coordonnees_secours[email]" autocomplete="off" data-format="email" pattern="{{ site.data.formats.email }}">
+        <p class="help is-danger res-erreur">Cette adresse e-mail n'est pas valide.</p>
+      </div>
+    </div>
+    {% include reservation/nav.html %}
+  </section>
+
+  <section class="res-ecran" data-ecran="declaration" data-nom-retour="Votre déclaration">
+    {% include reservation/retour.html %}
+    <h1 tabindex="-1">Votre déclaration</h1>
+    <div class="res-panneau">
+      <div class="res-declaration" data-requis>
+        <input class="is-checkradio" id="declaration-sante" type="checkbox" name="declaration-sante" value="on">
+        <label for="declaration-sante">Je confirme par la présente que j'ai lu et compris les informations données au début de ce questionnaire, que j'ai répondu à toutes les questions de manière complète et honnête et que je n'ai dissimulé aucune information. Pour autant que je sache, mon état de santé générale est bon.</label>
+        <p class="help is-danger res-erreur">Cochez la déclaration pour continuer.</p>
+      </div>
+      {% comment %} L'accord pour conserver les réponses (décision du 24/11/2026) : une case à
+      part, non cochée. Le texte déplié résume l'article 14 des CGV. {% endcomment %}
+      <div class="res-declaration" data-requis>
+        <input class="is-checkradio" id="consentement-donnees" type="checkbox" name="consentement-donnees" value="on">
+        <label for="consentement-donnees">J'accepte que Florent Jaouali conserve mes réponses pour préparer et suivre mes séances.</label>
+        <p class="help is-danger res-erreur">Cochez cette case pour continuer.</p>
+      </div>
+    </div>
+    {% if contexte == "groupe" %}
+    <p class="res-avant-envoi">Votre questionnaire part avec votre inscription, à l'étape suivante. Votre inscription est confirmée après relecture du questionnaire.<span data-si-stage-payant> Si je dois vous déconseiller le stage, vous êtes remboursé(e) en totalité.</span></p>
+    {% endif %}
+    {% if contexte == "groupe" %}<p class="help res-garde" data-place-garde hidden></p>{% endif %}
+    {% include reservation/envoi.html %}
+    {% include reservation/nav.html envoi="oui" libelle=bouton_envoi %}
+    {% unless contexte == "groupe" %}<p class="help" data-sans-attente>Vous recevrez un accusé de réception par e-mail.</p>{% endunless %}
+    <p class="res-savoir"><button type="button" class="res-lien" data-deplier="notice-donnees" data-libelle-ouvert="Masquer ces précisions" aria-expanded="false" aria-controls="notice-donnees">Ce que deviennent mes données</button></p>
+    <div id="notice-donnees" class="res-deplie" hidden>
+      <p>Vos coordonnées et vos réponses servent uniquement à gérer vos rendez-vous et à suivre vos séances. Elles ne sont jamais transmises à des tiers à des fins commerciales.</p>
+      <p>Elles sont conservées au plus 3&nbsp;ans après votre dernière séance.</p>
+      <p>Vous pouvez à tout moment les consulter, les faire corriger ou les faire effacer en m'écrivant à <a href="mailto:florent@luminose.fr">florent@luminose.fr</a>. Le détail figure à l'article&nbsp;14 des <a href="/conditions-generales-de-vente.html" target="_blank" rel="noopener">conditions générales de vente</a>.</p>
+    </div>
+  </section>
+  {% if contexte == "seance" or contexte == "decouverte" %}
+  {% comment %} Juste après le choix du créneau sur le site (une inscription complète, ou
+  rien, 15/12/2026) : vérifier, puis envoyer le rendez-vous et le questionnaire ensemble.
+  Le récapitulatif et les cases viennent de la page du rendez-vous (js/reservation.js) ;
+  ouvert par le lien d'un e-mail, cet écran est retiré. {% endcomment %}
+  {% include reservation/reglement.html id="q-reglement" attente="oui" %}
+  <section class="res-ecran" data-ecran="verifier" data-si-attente data-nom-retour="Vérifiez et confirmez">
+    {% include reservation/retour.html %}
+    <h1 tabindex="-1"><span data-hors-paiement>Vérifiez et confirmez</span><span data-au-paiement hidden>Paiement par carte</span></h1>
+    <p class="res-intro" data-deja-reserve hidden>Votre rendez-vous est réservé. Il reste à le régler.</p>
+    <div class="res-panneau" data-hors-paiement>
+      <dl class="res-recap" data-attente-recap></dl>
+    </div>
+    <div class="res-panneau res-panneau-suite" data-avant-envoi>
+      <div class="res-declaration" data-requis data-attente-conditions>
+        <input class="is-checkradio" id="q-conditions" type="checkbox" name="conditions" value="on">
+        <label for="q-conditions"></label>
+        <p class="help is-danger res-erreur">Cochez cette case pour confirmer.</p>
+      </div>
+      <div class="res-declaration" data-attente-liste>
+        <input class="is-checkradio" id="q-attente" type="checkbox" name="liste_attente" value="on">
+        <label for="q-attente"></label>
+      </div>
+    </div>
+    <p class="help res-garde" data-rdv-garde hidden></p>
+    {% include reservation/envoi.html objet="rendez-vous" %}
+    {% include reservation/nav.html envoi="oui" libelle="Confirmer le rendez-vous" %}
+    <p class="help" data-reglement-carte hidden>La page sécurisée de Stancer, mon prestataire de paiement, s'ouvre ensuite. Si le paiement n'aboutit pas, votre rendez-vous est réservé quand même&nbsp;: le lien de paiement vous arrive par e-mail.</p>
+    {% include reservation/paiement-ici.html %}
+    <p class="help">Vous recevrez une confirmation par e-mail. Pour déplacer ou annuler un rendez-vous, il suffit de m'écrire ou de m'appeler.</p>
+  </section>
+  {% endif %}
+  {% endif %}
+</form>

@@ -1,0 +1,5 @@
+{% comment %}
+  « oui » si le stage est offert : son prix dit en tout et pour tout « Offert », « Gratuit »
+  ou « 0 € ». Un prix absent, ou une phrase, ne l'est pas.
+  Paramètre : stage.
+{% endcomment %}{% assign po = include.stage.html_prix | strip_html | replace: "&nbsp;", " " | strip | downcase | remove: "." | remove: " " | remove: " " | remove: " " %}{% if po == "offert" or po == "gratuit" or po == "0€" or po == "0€ttc" %}oui{% else %}non{% endif %}

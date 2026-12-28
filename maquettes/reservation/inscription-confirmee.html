@@ -1,0 +1,32 @@
+---
+layout: default
+title: "Maquette — Inscription terminée - Luminose"
+layout_remove_florent: true
+layout_remove_newsletter: true
+sitemap: false
+---
+<section class="section article confirmation confirmation-parcours">
+  <div class="container">
+    <div class="content">
+      <div class="confirmation-colonne">
+        <h1 class="confirmation-titre"><i class="icon icon-confirmation" aria-hidden="true"></i> Votre inscription est terminée&nbsp;!</h1>
+        <div class="confirmation-carte">
+          <p>Vous allez recevoir un e-mail de confirmation.</p>
+          <p data-si-breathwork>Je relis votre questionnaire avant la journée. Si une réponse demande que nous en parlions, je vous écris ou je vous appelle.</p>
+          <p>Vous recevrez un rappel par e-mail, avec plus de détails sur les aspects pratiques, une semaine avant la journée.</p>
+        </div>
+        <div class="confirmation-encart" data-si-breathwork>
+          <h2>Important</h2>
+          <p>S'il s'agit de <strong>votre première journée de breathwork holotropique avec moi</strong>, nous faisons d'abord un entretien d'environ 20 minutes (téléphone ou visio).</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<script>
+  // Une journée sans breathwork (?stage=sans-breathwork) : ni questionnaire, ni entretien.
+  (function () {
+    if (new URLSearchParams(location.search).get('stage') !== 'sans-breathwork') return;
+    Array.prototype.forEach.call(document.querySelectorAll('[data-si-breathwork]'), function (el) { el.remove(); });
+  })();
+</script>

@@ -5,20 +5,12 @@ section: decouverte-breathwork
 sitemap: false
 ---
 
-<section class="campagne-section campagne-etape">
+<section class="campagne-section campagne-etape res-section">
   <div class="campagne-conteneur">
-    {% include campagne/etapes.html etape=2 %}
-
-    <div class="content">
-      <h1>Choisissez le moment de l'entretien</h1>
-      <p>20 minutes offertes, pour faire connaissance avant la séance.</p>
-    </div>
-
-    <div id="calendly-decouverte" class="campagne-calendrier" data-calendly="rencontre_breathwork" data-etape-suivante="/respiration-holotropique/decouverte-confirmation.html"></div>
-
-    <div id="decouverte-sans-questionnaire" class="campagne-encart is-hidden">
-      <p>Le questionnaire de santé vient d'abord : il est obligatoire avant l'entretien.</p>
-      <p><a class="button is-primary" href="{{ site.baseurl }}/respiration-holotropique/decouverte-questionnaire.html">Remplir le questionnaire de santé</a></p>
+    <div class="res-page">
+      {% include reservation/parcours.html surtitre="Découverte du breathwork holotropique" etape=1 libelles="Créneau|Questionnaire|Confirmation" %}
+      {% include reservation/rendez-vous.html parcours="decouverte" retour_libelle="Découvrir le breathwork holotropique" retour_adresse="/respiration-holotropique/decouverte.html" type="rencontre_breathwork" intro="20&nbsp;minutes offertes, en visio, pour faire connaissance avant la séance. Le questionnaire de santé suit le choix du créneau&nbsp;; l'échange est réservé à son envoi." suite="/respiration-holotropique/decouverte-questionnaire.html" transmettre="oui" reel="oui" %}
     </div>
   </div>
 </section>
+{% include reservation/scripts.html calendrier="oui" %}

@@ -1,0 +1,218 @@
+// ============================================
+// L'en-tête pour téléphone, sous 769 px — _includes/entete-telephone.html, appelé par
+// la navigation (_includes/navigation.html) ; comportement : js/entete-mobile.js.
+//
+// Une barre de 60 px collée en haut (logo, « Rendez-vous », « Menu »), le menu du
+// premier niveau ouvert sous elle, et le sous-menu de la rubrique sur une ligne qui
+// défile sur le côté, non collé. La page en cours n'y est pas centrée : le lien
+// précédent reste coupé, pour montrer qu'il défile ; ses liens font 44 px de haut.
+//
+// L'habillage « astres » (Florent, 30/11/2026) : la barre et le sous-menu sont du violet
+// du haut du ciel (.zone-ciel : encre ivoire et lavande) ; « Rendez-vous » est un
+// bouton plein ivoire, « Menu » un bouton contour. Le menu ouvert : le dégradé du ciel
+// continue sous la barre, deux groupes de liens en Futura, la rubrique en cours en
+// pastille. Couleurs : celles du thème (_sass/ui-theme.scss).
+//
+// Une seule des deux variantes existe à une largeur donnée. L'en-tête pour téléphone
+// et son sous-menu portent is-hidden-tablet (Bulma : « screen and (min-width: 769px),
+// print ») ; l'en-tête d'origine est masqué par la requête exactement complémentaire,
+// « not screen and (min-width: 769px) », et non par « max-width: 768px », qui
+// laisserait les deux à 768,5 px. À l'impression, c'est l'en-tête d'origine.
+// ============================================
+@use "ui-variables" as v;
+
+$barre: 3.75rem;
+
+// Sous le seuil : tout ce qui suit, sauf le thème sombre.
+@media not screen and (min-width: 769px) {
+  // --- L'en-tête d'origine laisse la place, en entier ---
+  header.entete-ordinateur { display: none; }
+
+  // Une ancre, ou un élément qui reçoit le focus, n'arrive pas sous la barre. Par une
+  // marge sur ce qui défile, et non par scroll-padding sur html : une barre collée en
+  // haut tomberait dans cette marge, et y amener le focus ferait remonter la page.
+  body > :not([data-entete-mobile]),
+  body > :not([data-entete-mobile]) * { scroll-margin-top: calc(#{$barre} + 0.5rem); }
+
+  // --- La barre : logo à gauche, rendez-vous et menu à droite ---
+  // Collée en permanence. Dès que la page a défilé (js/entete-mobile.js, par un
+  // IntersectionObserver), un filet discret apparaît sous elle, en fondu de 200 ms.
+  .entete-mobile {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background-color: var(--ciel-haut);
+    box-shadow: 0 1px 0 transparent;
+    transition: box-shadow 200ms ease-out;
+
+    &.a-defile { box-shadow: 0 1px 0 var(--trait); }
+  }
+
+  .entete-barre {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    height: $barre;
+    padding: 0 1rem;
+  }
+
+  .entete-logo {
+    flex: 0 1 auto;
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    min-height: 44px;
+
+    // Le logo d'aujourd'hui, teinté en ivoire : 132 px, 112 sous 375 px, 100 sous 340.
+    img {
+      display: block;
+      width: 132px;
+      height: auto;
+      max-width: 100%;
+      filter: brightness(0) invert(0.95) sepia(0.25);
+    }
+  }
+
+  .entete-actions {
+    flex: 0 0 auto;
+    display: flex;
+    gap: 0.5rem;
+
+    // 44 px de haut ; un libellé ne se coupe jamais.
+    .button {
+      min-height: 44px;
+      padding: 0 1.1rem;
+      font-size: 0.9375rem;
+      white-space: nowrap;
+    }
+
+    // « Menu » et « Fermer » occupent la même largeur : rien ne bouge au changement.
+    [data-entete-menu] { min-width: 5.25rem; }
+  }
+
+  // --- Le menu, ouvert sous la barre : le ciel continue ---
+  .entete-menu {
+    position: fixed;
+    top: $barre;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    padding: 1.25rem 0.75rem 3rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: linear-gradient(180deg, var(--ciel-haut), var(--ciel-bas));
+    // Fermé : hors de l'écran, du clavier et des lecteurs d'écran.
+    visibility: hidden;
+    opacity: 0;
+    transition: opacity 0.18s ease, visibility 0s linear 0.18s;
+
+    &.est-ouvert {
+      visibility: visible;
+      opacity: 1;
+      transition: opacity 0.18s ease;
+    }
+
+    ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    // Les rubriques (56 px, 20 px), puis le second groupe (52 px, 17 px, lavande).
+    a {
+      display: flex;
+      align-items: center;
+      min-height: 56px;
+      padding: 0 1.125rem;
+      border-radius: 999px;
+      font-size: 1.25rem;
+      color: var(--fort);
+      text-decoration: none;
+    }
+
+    ul + ul { margin-top: 1.75rem; }
+
+    ul + ul a {
+      min-height: 52px;
+      font-size: 1.0625rem;
+      color: var(--texte);
+    }
+
+    // La rubrique en cours : une pastille ivoire à 15 %.
+    a[aria-current] {
+      background-color: rgba(251, 239, 227, 0.15);
+      font-family: v.$family-medium;
+    }
+  }
+
+  html.entete-menu-ouvert { overflow: hidden; }
+
+  // --- Le sous-menu de la rubrique : une ligne, qui défile sur le côté ---
+  .entete-sous-menu {
+    // Les liens se repèrent par rapport à lui (js/entete-mobile.js).
+    position: relative;
+    display: flex;
+    gap: 0.125rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding: 0 0.625rem 0.625rem;
+    background-color: var(--ciel-haut);
+    font-size: 0.9375rem;
+    // Aucun fondu aux bouts (Florent, 01/12/2026) : les liens sont coupés net par le
+    // bord de l'écran, et c'est ce qui signale le défilement.
+    &::-webkit-scrollbar { display: none; }
+
+    // Un lien : lavande, 44 px de haut pour le doigt.
+    a {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      padding: 0 0.875rem;
+      border-radius: 999px;
+      white-space: nowrap;
+      color: var(--texte);
+      text-decoration: none;
+    }
+
+    // La page en cours : une pastille ivoire à 24 %, en Medium.
+    a[aria-current] {
+      background-color: rgba(251, 239, 227, 0.24);
+      color: var(--fort);
+      font-family: v.$family-medium;
+    }
+
+    // Le dernier lien garde une marge en fin de défilement.
+    a:last-child { margin-right: 1rem; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .entete-menu,
+    .entete-menu.est-ouvert,
+    .entete-mobile { transition: none; }
+  }
+
+  // Les téléphones étroits (360 px est très courant sur Android) : le logo et les
+  // marges se réduisent, les libellés restent sur une ligne.
+  @media (max-width: 374px) {
+    .entete-barre { gap: 0.375rem; padding: 0 0.75rem; }
+    .entete-logo img { width: 112px; }
+    .entete-actions { gap: 0.375rem; }
+    .entete-actions .button { padding: 0 0.875rem; }
+    .entete-actions [data-entete-menu] { min-width: 4.75rem; }
+  }
+
+  @media (max-width: 339px) {
+    .entete-logo img { width: 100px; }
+    .entete-actions .button { padding: 0 0.75rem; font-size: 0.875rem; }
+    .entete-actions [data-entete-menu] { min-width: 4.25rem; }
+  }
+}
+
+// À l'impression, la requête ci-dessus vaut aussi (« not screen ») : l'en-tête
+// d'origine s'imprime, comme avant ; celui pour téléphone, masqué par is-hidden-tablet,
+// ne s'imprime pas.
+@media print {
+  header.entete-ordinateur { display: block; }
+}

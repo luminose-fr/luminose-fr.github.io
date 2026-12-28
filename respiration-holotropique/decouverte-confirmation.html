@@ -1,19 +1,32 @@
 ---
 layout: campagne
-title: "Entretien réservé - Découvrir la respiration holotropique - Luminose"
+title: "Échange réservé - Découvrir la respiration holotropique - Luminose"
 section: decouverte-breathwork
 sitemap: false
 ---
-
-<section class="campagne-section campagne-etape">
+{% comment %}
+  La fin de la découverte du breathwork holotropique : après le rendez-vous et le
+  questionnaire de santé. Une fin de parcours (corrections du 06/12/2026) : la barre
+  remplie, le titre à la coche, la carte de la date (event_start_time, transmis par le
+  questionnaire), « La suite », une seule sortie.
+{% endcomment %}
+{% include reservation/fin-garde.html vers="/respiration-holotropique/decouverte.html" %}
+<section class="campagne-section campagne-etape res-section">
   <div class="campagne-conteneur">
-    {% include campagne/etapes.html etape=3 %}
-
-    <div class="content">
-      <h1>Votre entretien est réservé</h1>
-      <p>Vous allez recevoir un e-mail de confirmation, avec la date, l'heure et tous les détails.</p>
-      <p>Pendant l'entretien, nous parlons de ce qui vous amène et de vos réponses au questionnaire. Si c'est le bon moment, nous fixons ensemble la date de la séance.</p>
-      <p><a class="campagne-lien-secondaire" href="{{ site.baseurl }}/respiration-holotropique.html">En attendant, en savoir plus sur le breathwork holotropique</a></p>
+    <div class="res-page res-fin">
+      {% include reservation/parcours.html surtitre="Découverte du breathwork holotropique" etape=3 libelles="Créneau|Questionnaire|Confirmation" avancement=100 %}
+      <h1 class="res-titre-coche">{% include coche.html %}<span data-titre-reserve="Votre échange est réservé">Votre questionnaire est bien arrivé</span></h1>
+      <div class="res-panneau res-fin-carte">
+        <p class="res-fin-date" data-fin-date hidden><strong></strong></p>
+        <p>Vous avez reçu l'e-mail de confirmation, avec la date et l'heure de l'échange. Pour le déplacer ou l'annuler, écrivez-moi par e-mail à <a href="mailto:florent@luminose.fr">florent@luminose.fr</a>, ou par SMS ou téléphone au <a href="tel:+33637332655">06&nbsp;37&nbsp;33&nbsp;26&nbsp;55</a>.</p>
+        <div class="res-fin-suite">
+          <h2>La suite</h2>
+          <ol>
+            <li>Pendant l'échange, nous parlons de ce qui vous amène et de vos réponses au questionnaire. Si c'est le bon moment, nous fixons ensemble la date de la séance.</li>
+          </ol>
+        </div>
+      </div>
+      {% include reservation/fin.html %}
     </div>
   </div>
 </section>

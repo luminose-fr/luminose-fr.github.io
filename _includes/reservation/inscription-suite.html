@@ -1,0 +1,193 @@
+{% comment %}
+  Le script commun aux deux pages de l'inscription à un stage (un seul parcours,
+  Florent, 07/12/2026) : respiration-holotropique/inscription-etape-1.html, avec le
+  questionnaire de santé, et stages/inscription.html, sans lui.
+
+  1. L'aiguillage. On arrive depuis la page du stage (?notion_page_id=…), dont le
+     bouton mène déjà à la bonne page. Un lien ancien ou recopié, vers l'autre : chaque
+     date porte data-sante (« oui » : le stage demande le questionnaire). L'identifiant
+     se lit dans window.luminoseParametres : le script de tête l'a déjà retiré de
+     l'adresse. Un identifiant qu'aucun stage proposé ne porte (le lien d'un ancien
+     e-mail, un stage passé) : l'écran du choix dit que le lien n'est plus valable, et
+     mène à l'agenda.
+  2. La place gardée (15/12/2026, js/blocage.js) : dès que le stage est connu, gestion la
+     garde quinze minutes ; la page le dit, et le jeton suit jusqu'au paiement.
+  3. Le passage au paiement. Le formulaire envoyé (res:envoye), la page du paiement
+     (js/paiement.js) reprend le stage, le sur-titre, l'identité, la place gardée et, s'il
+     y en a un, le questionnaire, qui part joint à l'inscription — une inscription
+     complète, ou rien. Gardés dans l'onglet, jamais dans l'adresse. Et son retour : cette
+     page, au nom de l'écran quitté, tant que l'inscription n'est pas enregistrée.
+
+  Paramètres : sante (« oui » ou « non », ce que contient cette page) ; autre (l'adresse
+  de l'autre page).
+{% endcomment %}
+<script>
+  (function () {
+    var formulaire = document.querySelector('[data-questionnaire]');
+    if (!formulaire) return;
+    var ici = '{{ include.sante }}';
+    var autre = '{{ site.baseurl }}{{ include.autre }}';
+
+    // Une date déjà retenue (lien d'un évènement) qui n'est pas de cette page : l'autre.
+    var recus = window.luminoseParametres || {};
+    var retenue = String(recus.notion_page_id || new URLSearchParams(location.search).get('notion_page_id') || '');
+    var radios = formulaire.querySelectorAll('input[name="notion_page_id"][data-sante]');
+    var connue = false;
+    for (var i = 0; i < radios.length; i++) {
+      if (!retenue || radios[i].value !== retenue) continue;
+      connue = true;
+      if (radios[i].dataset.sante !== ici) {
+        var versLAutre = new URL(autre, location.origin);
+        new URLSearchParams(location.search).forEach(function (valeur, nom) { versLAutre.searchParams.set(nom, valeur); });
+        versLAutre.searchParams.set('notion_page_id', retenue);
+        location.replace(versLAutre.pathname + versLAutre.search);
+        return;
+      }
+    }
+    // Le premier affichage, avant les scripts différés (21/12/2026) : sans quoi la page
+    // montre un instant tous ses écrans, « Inscription » dans le ciel, puis les remplace,
+    // et les blocs bougent. Le stage retenu : seul l'écran des coordonnées, sa date et le
+    // sur-titre. Le moteur d'écrans (js/reservation.js) arrive ensuite au même état.
+    var radioRetenu = null;
+    for (var k = 0; k < radios.length; k++) if (connue && radios[k].value === retenue) radioRetenu = radios[k];
+    if (radioRetenu) {
+      var identite = formulaire.querySelector('[data-ecran="identite"]');
+      Array.prototype.forEach.call(formulaire.querySelectorAll('.res-ecran'), function (e) { e.hidden = e !== identite; });
+      // Le retour vers la page du stage, à sa place devant le titre (comme poserLeRetour).
+      var lienStage = formulaire.querySelector('a[data-retour-page]');
+      if (lienStage && radioRetenu.dataset.adresse) {
+        lienStage.setAttribute('href', radioRetenu.dataset.adresse);
+        lienStage.querySelector('[data-retour-libelle]').textContent = 'Le stage';
+        identite.insertBefore(lienStage, identite.querySelector('[data-retour]') || identite.querySelector('h1'));
+        lienStage.hidden = false;
+      }
+      var dateRappelee = formulaire.querySelector('[data-journee-libelle]');
+      if (dateRappelee) { dateRappelee.textContent = radioRetenu.dataset.libelle; dateRappelee.hidden = false; }
+      var ciel = document.querySelector('.res-surtitre');
+      if (ciel && ciel.firstElementChild && radioRetenu.dataset.surtitre) {
+        ciel.firstElementChild.textContent = radioRetenu.dataset.surtitre;
+        ciel.title = radioRetenu.dataset.surtitre;
+      }
+    }
+    if (retenue && !connue) {
+      var titre = document.getElementById('t-journee');
+      var consigne = titre && titre.parentNode.querySelector('.res-intro');
+      if (titre) titre.textContent = 'Ce lien n\'est plus valable';
+      if (consigne) consigne.textContent = 'Ce stage n\'est plus ouvert aux inscriptions. Les prochains stages sont dans l\'agenda\u00a0: l\'inscription se fait depuis la page de chacun.';
+    }
+
+    // ——— La place gardée quinze minutes ———
+    var CLE_PLACE = 'luminose_blocage_place';
+    var place = null;
+    try { place = JSON.parse(sessionStorage.getItem(CLE_PLACE) || 'null'); } catch (e) { place = null; }
+    if (place && !(new Date(place.jusqua).getTime() > Date.now())) place.jusqua = null;
+    var textes = formulaire.querySelectorAll('[data-place-garde]');
+    // Un stage complet (18/12/2026), dit sur l'écran des coordonnées, le premier depuis le
+    // 20/12/2026 : le titre change, la date reste, une phrase dit pourquoi, le formulaire
+    // disparaît, et l'agenda remplace « Continuer ». Une autre date (maquettes) le rend.
+    var TITRE_COMPLET = 'Ce stage est complet';
+    function suiteDeLEcran(el, complet) {
+      var ecran = el.closest('.res-ecran');
+      if (!ecran) return;
+      var titre = ecran.querySelector('[data-titre-identite]');
+      if (titre) {
+        if (!titre.dataset.titreOrdinaire) titre.dataset.titreOrdinaire = titre.textContent;
+        titre.textContent = complet ? TITRE_COMPLET : titre.dataset.titreOrdinaire;
+      }
+      Array.prototype.forEach.call(ecran.querySelectorAll('[data-si-complet]'), function (p) { p.hidden = !complet; });
+      Array.prototype.forEach.call(ecran.querySelectorAll('.res-panneau, .res-envoi'), function (bloc) {
+        bloc.style.display = complet ? 'none' : '';
+      });
+      var nav = ecran.querySelector('.res-nav:not([data-complet])');
+      var agenda = ecran.querySelector('.res-nav[data-complet]');
+      if (complet && !agenda) {
+        agenda = document.createElement('div');
+        agenda.className = 'res-nav';
+        agenda.setAttribute('data-complet', '');
+        var lien = document.createElement('a');
+        lien.className = 'button is-primary';
+        lien.href = '{{ site.baseurl }}/evenements.html';
+        lien.textContent = 'Voir l\'agenda';
+        agenda.appendChild(lien);
+        if (nav) nav.parentNode.insertBefore(agenda, nav.nextSibling); else ecran.appendChild(agenda);
+      }
+      // Le style aussi : .res-nav se déclare en flex, ce qui l’emporte sur [hidden].
+      if (agenda) { agenda.hidden = !complet; agenda.style.display = complet ? "" : "none"; }
+      if (nav) { nav.hidden = !!complet; nav.style.display = complet ? "none" : ""; }
+    }
+    function montrer() {
+      Array.prototype.forEach.call(textes, function (el, i) {
+        el.removeAttribute('data-en-attente');
+        suiteDeLEcran(el, false);
+        window.LuminoseBlocage.afficher(el, (place && place.jusqua) || '', 'Votre place', i === 0 ? function () {
+          formulaire.dispatchEvent(new CustomEvent('res:mesure', { detail: { nom: 'Blocage expiré', proprietes: { quoi: 'place' } } }));
+        } : null);
+      });
+    }
+    function direComplet() {
+      Array.prototype.forEach.call(textes, function (el) {
+        el.removeAttribute('data-en-attente');
+        el.textContent = '';
+        el.hidden = true;
+        suiteDeLEcran(el, true);
+      });
+    }
+    function retenirLaPlace() {
+      try { sessionStorage.setItem(CLE_PLACE, JSON.stringify(place)); } catch (e) { /* un rechargement redemandera */ }
+    }
+    function garderLaPlace(evenement) {
+      if (!window.LuminoseBlocage || !formulaire.dataset.api || !evenement) return;
+      if (place && place.evenement === evenement && place.jusqua) return montrer();
+      // Le jeton est retenu avant la réponse (js/blocage.js) : qu'elle tarde ou se perde,
+      // l'inscription le rend, et la personne ne se heurte pas à sa propre place gardée.
+      place = { blocage: place ? place.blocage : window.LuminoseBlocage.tirerJeton(), jusqua: null, evenement: evenement };
+      retenirLaPlace();
+      window.LuminoseBlocage.garder(formulaire.dataset.api, '/v1/inscriptions/blocage', { evenement: evenement, jeton: place.blocage }, function (r) {
+        if (place.evenement !== evenement) return;
+        if (r && r.ok === true) {
+          place.jusqua = r.jusqua;
+          retenirLaPlace();
+          montrer();
+          formulaire.dispatchEvent(new CustomEvent('res:mesure', { detail: { nom: 'Créneau gardé', proprietes: { quoi: 'place' } } }));
+          return;
+        }
+        if (r && r.ok === false && r.motif === 'journee_complete') direComplet(); else montrer();
+      });
+    }
+    // Ce script tourne avant js/blocage.js et le moteur d'écrans (chargés en defer) : la
+    // première demande attend qu'ils soient là.
+    function auDepart() {
+      var choisie = formulaire.querySelector('input[name="notion_page_id"]:checked');
+      if (choisie) garderLaPlace(choisie.value);
+      else if (retenue && connue) garderLaPlace(retenue);
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', auDepart);
+    else auDepart();
+    formulaire.addEventListener('change', function (e) {
+      if (e.target.name === 'notion_page_id' && e.target.checked) garderLaPlace(e.target.value);
+    });
+
+    formulaire.addEventListener('res:envoye', function (e) {
+      var f = formulaire, v = function (n) { return f.elements[n] ? String(f.elements[n].value || '').trim() : ''; };
+      try {
+        sessionStorage.setItem('luminose_inscription', JSON.stringify({
+          evenement: v('notion_page_id'),
+          // Le sur-titre (l'évènement et sa date) : la page du paiement le reprend.
+          surtitre: (document.querySelector('.res-surtitre') || {}).title || null,
+          // Le questionnaire, joint à l'inscription quand elle partira (packages/contrat,
+          // questionnaireJoint) ; et la place gardée, que gestion rend à l'inscription.
+          questionnaire: e.detail && e.detail.questionnaire ? e.detail.questionnaire : null,
+          // L'adresse de facturation, saisie après les coordonnées (21/12/2026) ; rien si gestion la connaît.
+          adresse: e.detail && e.detail.adresse ? e.detail.adresse : null,
+          blocage: place && place.evenement === v('notion_page_id') ? place.blocage : null,
+          jusqua: place && place.evenement === v('notion_page_id') ? place.jusqua : null,
+          // Le retour de la page du paiement (17/12/2026) : cette page, sur l'écran quitté.
+          // Rien n'est encore parti ; son brouillon reste dans l'onglet jusqu'à l'inscription.
+          retour: { page: location.pathname, nom: e.detail && e.detail.nomRetour ? e.detail.nomRetour : null },
+          identite: { civilite: v('coordonnees_participant[genre]'), prenom: v('coordonnees_participant[prenom]'), nom: v('coordonnees_participant[nom]'),
+            email: v('coordonnees_participant[email]'), telephone: v('coordonnees_participant[telephone]') },
+        }));
+      } catch (erreur) { /* sans stockage, la page de paiement demande de reprendre l'inscription */ }
+    });
+  })();
+</script>

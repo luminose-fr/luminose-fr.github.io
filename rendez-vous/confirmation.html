@@ -1,0 +1,64 @@
+---
+layout: campagne
+title: "Rendez-vous réservé - Luminose"
+section: reservation
+sitemap: false
+---
+{% comment %}
+  La confirmation d'un rendez-vous pris sur le site, pour les types sans questionnaire
+  (séance, séance à distance, séance enfant, premier échange). La date et le type
+  arrivent dans l'adresse : rien de personnel. Le type rencontre_breathwork (la
+  découverte) n'y vient jamais : il passe par le questionnaire de la découverte ; sa
+  branche est retirée (07/12/2026).
+  Une fin de parcours (corrections du 06/12/2026) : le gabarit des parcours, la barre
+  remplie, le titre à la coche, la carte de la date, « La suite », une seule sortie.
+  Le sur-titre est celui de la page du rendez-vous, retrouvé par le type.
+{% endcomment %}
+{% include reservation/fin-garde.html vers="/rendez-vous.html" %}
+<section class="campagne-section campagne-etape res-section">
+  <div class="campagne-conteneur">
+    <div class="res-page res-fin" data-confirmation-rdv>
+      {% include reservation/parcours.html surtitre="Rendez-vous" etape=2 libelles="Rendez-vous|Confirmation" avancement=100 suite="Confirmation" fin="oui" %}
+      <h1 class="res-titre-coche">{% include coche.html %}<span>Votre <span class="insecable">rendez-vous</span> est réservé</span></h1>
+      <div class="res-panneau res-fin-carte">
+        <p class="res-fin-date" data-fin-date hidden><strong></strong></p>
+        <p>Vous allez recevoir un e-mail de confirmation.</p>
+        <div class="res-fin-suite">
+          <h2>La suite</h2>
+          <ol>
+            <li data-si-reglement="especes">Le règlement se fait en espèces, le jour de la séance.</li>
+            <li data-si-reglement="carte">Si le paiement par carte n'a pas abouti, le lien pour régler est dans l'e-mail de confirmation.</li>
+            <li data-si-type="seance seance_distance seance_enfant" data-si-reglement="">Le paiement se fait au moins 3 jours avant la séance.</li>
+            <li data-si-type="seance_distance">Le lien de la visio est dans l'e-mail de confirmation.</li>
+            <li data-si-type="rencontre">En visio, le lien est dans l'e-mail de confirmation. Par téléphone, je vous appelle à l'heure du rendez-vous.</li>
+            <li>Un rappel vous est envoyé par e-mail, puis par SMS.</li>
+            <li>Pour déplacer ou annuler le rendez-vous, écrivez-moi par e-mail à <a href="mailto:florent@luminose.fr">florent@luminose.fr</a>, ou par SMS ou téléphone au <a href="tel:+33637332655">06&nbsp;37&nbsp;33&nbsp;26&nbsp;55</a>.</li>
+          </ol>
+        </div>
+      </div>
+      {% include reservation/fin.html evenements="oui" %}
+    </div>
+  </div>
+</section>
+<script>
+  // Le type vient de l'adresse : il choisit les lignes de « La suite » et le sur-titre,
+  // celui de la page où le rendez-vous a été pris. Sans type, la page reste juste.
+  (function () {
+    var bloc = document.querySelector('[data-confirmation-rdv]');
+    var type = new URLSearchParams(location.search).get('type') || '';
+    Array.prototype.forEach.call(bloc.querySelectorAll('[data-si-type]'), function (ligne) {
+      if (ligne.dataset.siType.split(' ').indexOf(type) < 0) ligne.remove();
+    });
+    var SURTITRES = {
+      rencontre: 'Premier échange de 20 minutes',
+      seance: 'Séance individuelle',
+      seance_distance: 'Séance à distance',
+      seance_enfant: 'Séance enfant'
+    };
+    var surtitre = bloc.querySelector('.res-surtitre');
+    if (surtitre && SURTITRES[type]) {
+      (surtitre.firstElementChild || surtitre).textContent = SURTITRES[type];
+      surtitre.title = SURTITRES[type];
+    }
+  })();
+</script>

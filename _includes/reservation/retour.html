@@ -1,0 +1,21 @@
+{% comment %}
+  Le retour d'un parcours, un seul (Florent, 17/12/2026) : sous la progression et le
+  sur-titre, au-dessus du titre de l'écran, sur tous les écrans qui ont une étape d'avant.
+  Un chevron fin et un libellé, sans pastille ; le libellé nomme l'étape où il mène
+  (« Le créneau », « Vos coordonnées »), jamais l'action.
+
+  Deux formes qui se ressemblent à l'identique (classe res-parent, la même que les retours
+  de l'aiguillage du rendez-vous) :
+  - un lien, quand il mène à une autre page : adresse (sans site.baseurl) et libelle.
+    Sans adresse, avec page="oui", le lien est posé vide et caché : le script de la page
+    lui donne son adresse et son libellé quand la page d'avant est connue (la réservation
+    laissée dans l'onglet, le stage choisi) ;
+  - un bouton, sans paramètre, quand il mène à l'écran d'avant de la même page : posé
+    caché devant le titre de chaque écran, js/reservation.js lui donne le nom de l'écran
+    effectivement vu juste avant (data-nom-retour), ou le cache.
+
+  Le lien de la page d'avant (data-retour-page) fait la même chose que le retour du
+  navigateur : quand la page d'avant est celle d'où l'on vient, js/parcours.js revient
+  dans l'historique au lieu de l'ouvrir à nouveau. La saisie y est gardée.
+{% endcomment %}
+{% if include.adresse or include.page == "oui" %}<a class="res-parent" data-retour-page{% if include.adresse %} href="{{ site.baseurl }}{{ include.adresse }}"{% else %} hidden{% endif %}><span class="is-sr-only">Retour : </span><span data-retour-libelle>{{ include.libelle }}</span></a>{% else %}<button type="button" class="res-parent" data-retour hidden><span class="is-sr-only">Retour : </span><span data-retour-libelle></span></button>{% endif %}

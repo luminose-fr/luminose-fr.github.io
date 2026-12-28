@@ -1,0 +1,24 @@
+---
+layout: campagne
+title: "Maquette — Inscription sans questionnaire - Luminose"
+section: maquette-reservation
+sitemap: false
+evenements_maquette:
+  - id: maquette-1
+    date: Samedi 30 janvier
+    heure: de 9 h 30 à 18 h 30
+    places: il reste 2 places
+  - id: maquette-2
+    date: Samedi 13 mars
+    heure: de 9 h 30 à 18 h 30
+---
+
+<section class="campagne-section campagne-etape res-section">
+  <div class="campagne-conteneur">
+    <div class="res-page">
+      {% include reservation/parcours.html surtitre="Stage" etape=1 libelles="Inscription|Paiement|Confirmation" %}
+      {% include reservation/questionnaire.html contexte="groupe" questionnaire="non" intitule="Journée de méditation, en groupe." evenements=page.evenements_maquette suite="/maquettes/reservation/paiement.html" %}
+    </div>
+  </div>
+</section>
+<script defer src="{{ site.baseurl }}/js/reservation.js"></script>

@@ -1,3 +1,8 @@
+{% comment %}
+  Les témoignages : une rangée de cartes qui défile au doigt, à la molette et au
+  clavier (la rangée prend le focus ; elle porte le nom du titre). Textes, auteurs,
+  notes et dates : ceux de _data/temoignages, intacts (CLAUDE.md, garde-fou 2).
+{% endcomment %}
 {% if site.data.temoignages %}
 	{% if page.slug == 'accueil' %}
 		{% assign temoignages = site.data.temoignages | slice: 0,9 %}
@@ -6,36 +11,27 @@
 	{% endif %}
 {% endif %}
 {% if temoignages.size > 0 %}
-<div class="temoignages carousel-container">
-	<div class="light-bg carousel-wrapper">
-		<button class="button is-white is-purple-bordered carousel-button left"></button>
-		<button class="button is-white is-purple-bordered carousel-button right"></button>
-		<p class="illustration"><i class="icon icon-temoignages"></i></p>
-		<h3>Témoignages</h3>
-		<div class="columns carousel">
-			{% for temoignage in temoignages %}	
-				
-			<div class="column is-one-third temoignage n-{{ forloop.index }}">
-				<div class="white-bg">
-				<div class="texte">" {{ temoignage.texte | strip_html }} "</div>
-				</div>
-				<div class="metadata-container">
+<div class="temoignages">
+	<h3 id="titre-temoignages">Témoignages</h3>
+	<div class="temoignages-defile" tabindex="0" role="region" aria-labelledby="titre-temoignages">
+		{% for temoignage in temoignages %}
+		<div class="temoignage">
+			<div class="texte">" {{ temoignage.texte | strip_html }} "</div>
+			<div class="metadata-container">
 				<div class="auteur">{{ temoignage.auteur | strip_html }}</div>
 				<div class="etoiles">
-						{% for i in (1..5) %}
-							{% if i > temoignage.etoiles %}
-							<i class="far fa-star"></i>
-							{% else %}
-							<i class="fas fa-star"></i>
-							{% endif %}
-						{% endfor %}			    
+					{% for i in (1..5) %}
+						{% if i > temoignage.etoiles %}
+						<i class="far fa-star"></i>
+						{% else %}
+						<i class="fas fa-star"></i>
+						{% endif %}
+					{% endfor %}
 				</div>
 				<small class="date">{{ temoignage.date | strip_html }}</small>
-				
-				</div>
 			</div>
-			{% endfor %}
 		</div>
+		{% endfor %}
 	</div>
 </div>
 {% endif %}

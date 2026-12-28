@@ -1,0 +1,18 @@
+{%- comment -%}
+  La date et les heures d'un stage, en étiquettes ; sur plusieurs jours, le premier et le
+  dernier (25/12/2026 : la page d'un stage de deux jours n'en disait qu'un).
+  evenement : le stage. forme="heures" : sous une date déjà
+  affichée en vignette, les heures et, s'il y en a un, le dernier jour. forme="texte" : la
+  même chose, sans étiquette.
+{%- endcomment -%}
+{%- assign q_e = include.evenement -%}
+{%- assign q_j1 = q_e.date | date: "%Y-%m-%d" -%}{%- assign q_j2 = q_e.date_fin | date: "%Y-%m-%d" -%}
+{%- assign q_un = false -%}{%- if q_j1 == q_j2 or q_e.date_fin == nil -%}{%- assign q_un = true -%}{%- endif -%}
+{%- assign q_fin = q_e.date_fin | jourEvenement | strip | downcase -%}
+{%- if include.forme == "texte" -%}
+{%- if q_un -%}de {{ q_e.date | heure }} à {{ q_e.date_fin | heure }}{%- else -%}à {{ q_e.date | heure }}, jusqu'au {{ q_fin }} à {{ q_e.date_fin | heure }}{%- endif -%}
+{%- elsif include.forme == "heures" -%}
+{%- if q_un -%}<span class="is-styled-tag">de {{ q_e.date | heure }} à {{ q_e.date_fin | heure }}</span>{%- else -%}<span class="is-styled-tag">à {{ q_e.date | heure }}</span> <span class="is-styled-tag">jusqu'au {{ q_fin }} à {{ q_e.date_fin | heure }}</span>{%- endif -%}
+{%- elsif q_un -%}<span class="valeur is-styled-tag">{{ q_e.date | jourEvenement }}</span> <span class="valeur is-styled-tag">de {{ q_e.date | heure }} à {{ q_e.date_fin | heure }}</span>
+{%- else -%}<span class="valeur is-styled-tag">Du {{ q_e.date | jourEvenement | strip | downcase }} à {{ q_e.date | heure }}</span> <span class="valeur is-styled-tag">au {{ q_fin }} à {{ q_e.date_fin | heure }}</span>
+{%- endif -%}

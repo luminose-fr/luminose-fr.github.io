@@ -76,61 +76,26 @@ var App = {
     this._config = {
       ...config,
       environment: config.environment || 'development',
-      montants: {
-        journee_rh: 16000,
-      },
       keys: {
-        rh: {
-          stripe_public: "pk_test_jaaVMCX9nPpVoDs4KdUHKOZH00zzHDOBPo", // TEST
-        },
-        recaptcha: "6LdU--4tAAAAAHDEXbOhexyFtjzmP0XXI0UxYZya", // clé de site, publique
         mixpanel: "fa35e86c7f3557240400dea308a4d821", // jeton du projet (UE), public par nature
       },
       urls: {
-        calendly: {
-          rencontre:      'https://calendly.com/luminose/rencontre?hide_gdpr_banner=1&hide_event_type_details=1&primary_color=6163a5',
-          adulte:         'https://calendly.com/luminose/seance-adulte?hide_gdpr_banner=1&hide_event_type_details=1&primary_color=6163a5',
-          adultevisio:    'https://calendly.com/luminose/seance-adulte-distance?hide_gdpr_banner=1&hide_event_type_details=1&primary_color=6163a5',
-          enfant:         'https://calendly.com/luminose/seance-enfant?hide_gdpr_banner=1&hide_event_type_details=1&primary_color=6163a5',
-          respiration:    'https://calendly.com/luminose/seance-respiration-holotropique?hide_gdpr_banner=1&hide_event_type_details=1&primary_color=6163a5',
-          rencontre_breathwork: 'https://calendly.com/luminose/rencontre-breathwork?hide_gdpr_banner=1&hide_event_type_details=1&primary_color=6163a5',
-        },
         rh: {
           formulaire_paiment: window.location.origin + "/respiration-holotropique/inscription-etape-2.html",
           confirmation_paiment: window.location.origin + "/respiration-holotropique/inscription-etape-3.html",
-          make_webhook_get_payment_intent: "https://hook.eu1.make.com/fwj3qqn7fcpnyo7m2anjw21esql2292k", // TEST
-          make_webhook_send_coupon_update_payment_intent: "https://hook.eu1.make.com/7twhzl9jnganhgcy5e5xarvquak10y8r", // TEST
-          stripe_script: "https://js.stripe.com/v3/",
-        },
-        payer_seance: {
-          make_webhook_seances_a_payer: "https://hook.eu1.make.com/mtqu7fz8xx5v2pg27iee659qli6tdi46", // TEST
-          make_webhook_adresse_client: "https://hook.eu1.make.com/14c3wd70k7d1zmqd2wrnx9ue8kolbsvv",
-          stancer_base: "https://payment.stancer.com/test_", // TEST
-        },
-        paiement_confirme: {
-          // Ces deux URL sont volontairement présentes dans les deux environnements :
-          // c'est le paramètre « env » de la return_url (posée par Make à la création du
-          // payment intent) qui décide, et non le build Jekyll. Voir setupPaiementConfirme.
-          make_webhook_paiement_confirme_test: "https://hook.eu1.make.com/jsl8tzgu9bh5fli6v92v09i5okwn19sb", // TEST
-          make_webhook_paiement_confirme_live: "https://hook.eu1.make.com/shbft7f8lbheln3rkslehg5l3qpyhhcb", // LIVE
         },
         futura_font: window.location.origin + "/fonts/5313918/55e6a203-1f50-4971-89d0-17ca0150f29d.woff",
       }
     };
-
-    if (this._config.environment == "production") {
-      this._config.keys.rh.stripe_public = "pk_live_P2BYIjcwyPoYiBqB9yHQYwAn00hWHz2vkg";
-      this._config.urls.rh.make_webhook_get_payment_intent = "https://hook.eu1.make.com/269wcbq6nktemc3pvuuevkp7rbje1iny";
-      this._config.urls.rh.make_webhook_send_coupon_update_payment_intent = "https://hook.eu1.make.com/5bz49mf812gykm8p9khxffr9tho7c5ev";
-      this._config.urls.payer_seance.stancer_base = "https://payment.stancer.com/"; // LIVE
-      this._config.urls.payer_seance.make_webhook_seances_a_payer = "https://hook.eu1.make.com/nc3ub8v7a4vgeh9casbtfcbq5deka4x4"; // LIVE
-    }
 
     // Appel automatique de la méthode `run` après l'initialisation
     this._run();
   },
 
   _run: function() {
+    // Une page chargée avec #prise-rdv part vers l'aiguillage du rendez-vous
+    // (_includes/head.html) : elle ne mesure rien et ne s'installe pas.
+    if (window.luminoseRenvoi) return;
     // console.log(`App running in ${this._config.environment} mode`);
     this.setupMesure();
     this.setupEvenementsMesure();
@@ -139,18 +104,11 @@ var App = {
     this.setupViewport();
     this.setupCookiesModal();
     this.setupNavigation();
-    this.setupCarouselTemoignages();
-    this.setupButtonPriseRdv();
     this.setupSocialLinks();
-    this.setupButtonConfirmationQuestionnaireSante();
     this.setupClicAnnonce();
     this.setupFormPrefill();
     this.setupFormValidation();
-    this.setupPaiementAtelier();
-    this.setupPayerSeance();
-    this.setupPaiementConfirme();
-    this.setupParcoursDecouverte();
-    this.setupRecaptcha();
+    this.setupNewsletter();
     this.respiration.run();
   },
 
@@ -298,14 +256,8 @@ var App = {
     try { this._mesure.bibliotheque.register(proprietes); } catch (e) { /* idem */ }
   },
 
-  // Les événements mesurés en plus des pages vues.
-  _typeRdv: null, // la clé de urls.calendly du calendrier ouvert (rencontre, adulte…)
-  _EVENEMENTS_CALENDLY: {
-    'calendly.event_type_viewed': 'Calendly - calendrier affiché',
-    'calendly.date_and_time_selected': 'Calendly - créneau choisi',
-    'calendly.event_scheduled': 'Calendly - rendez-vous pris'
-  },
-
+  // Les événements mesurés en plus des pages vues. Les étapes des parcours de réservation
+  // (js/reservation.js, js/reservation-rdv.js) passent aussi par _mesurer.
   setupEvenementsMesure: function() {
     // « Clic CTA » : un seul écouteur, en phase de capture, pour tous les boutons data-track,
     // y compris ceux des plugins Jekyll et ceux ajoutés par le JavaScript.
@@ -317,24 +269,6 @@ var App = {
       if (cta === 'bt_prise_rdv_deja_client') this._retenirMesure({ deja_client: true });
       this._mesurer('Clic CTA', { cta: cta });
     }, true);
-
-    // Les étapes du calendrier Calendly. Jamais e.data.payload : il contient les adresses
-    // de l'invité et du rendez-vous. Après la prise de rendez-vous, la page change :
-    // l'événement attend dans la file de Mixpanel et part de la page suivante.
-    // Calendly envoie calendly.event_type_viewed deux fois au même instant : un même
-    // message reçu deux fois en moins d'une seconde ne compte qu'une fois.
-    var derniers = {};
-    window.addEventListener('message', (e) => {
-      if (e.origin !== 'https://calendly.com' || !e.data || typeof e.data.event !== 'string') return;
-      if (!Object.prototype.hasOwnProperty.call(this._EVENEMENTS_CALENDLY, e.data.event)) return;
-      var maintenant = Date.now();
-      if (derniers[e.data.event] && maintenant - derniers[e.data.event] < 1000) return;
-      derniers[e.data.event] = maintenant;
-      var nom = this._EVENEMENTS_CALENDLY[e.data.event];
-      var proprietes = {};
-      if (this._typeRdv) proprietes.type_rdv = this._typeRdv;
-      this._mesurer(nom, proprietes);
-    });
   },
 
   // Page /cookies.html : s'opposer à la mesure, ou la rétablir. Le bouton reste désactivé
@@ -449,27 +383,22 @@ var App = {
     this.navbars = {
       main: null,
       secondary: null,
-      relative: null,
-      mobileNavbarBrand: null
+      relative: null
     };
     this.navbarsHeights = {
       main: null,
       mainNavigation: null,
-      mobileMenu: null,
       secondary: null
     };
     if (this.navbars.main == null) {
       this.navbars.main = document.getElementById("main-navbar");
       this.navbars.relative = document.getElementById('relative-navbar');
       this.navbars.secondary = document.getElementById('secondary-navbar');
-      this.navbars.mobileNavbarBrand = document.getElementById("mobile-navbar-brand");
-
-      this.burgerButton = document.getElementById('bt-navigation');
     }
+    // Sous 769 px, la navigation est l'en-tête pour téléphone (js/entete-mobile.js).
     if (this.navbars.main !== null) {
       this._loadNavbarsHeights();
       this._stickNavigation();
-      this._enableButtonBurger();
     }
     if (this.hypnotherapyTabs == null) {
       this.hypnotherapyTabs = document.getElementById("hypnotherapy-tabs");
@@ -491,6 +420,9 @@ var App = {
 
       // Load the good tab depending on anchor and scroll accorgingly
       var realblockHeight = this.navbarsHeights.secondary; //this.navbarsHeights.main +
+      // Sous 769 px, la barre collée de l'en-tête pour téléphone (0 au-dessus : masquée).
+      var barreTelephone = document.querySelector('[data-entete-mobile]');
+      if (barreTelephone) realblockHeight += barreTelephone.offsetHeight;
       var elementPosition = that.hypnotherapyTabs.getBoundingClientRect().top;
       var offsetPosition = elementPosition + window.pageYOffset - realblockHeight;
       //console.log(offsetPosition);
@@ -552,190 +484,7 @@ var App = {
     }
   },
 
-  setupCarouselTemoignages: function() {
-    const carouselContainer = document.querySelector(".temoignages.carousel-container");
-    if (carouselContainer === null) return;
-    const carousel = carouselContainer.querySelector(".carousel");
-    const temoignages = carousel.querySelectorAll(".temoignage");
-    const btnLeft = carouselContainer.querySelector(".button.left");
-    const btnRight = carouselContainer.querySelector(".button.right");
-    
-    const temoignagesAffiches = 3; // Nombre de témoignages visibles en même temps
-    const totalTemoignages = temoignages.length;
-    const maxIndex = Math.ceil(totalTemoignages / temoignagesAffiches) - 1; // Dernier index possible
-    const that = this;
-    let index = 0;
 
-    
-
-    btnRight.addEventListener("click", function () {
-      if (index < maxIndex) {
-        index++;
-        that._updateCarousel(carousel, btnLeft, btnRight, index, maxIndex);
-      }
-    });
-
-    btnLeft.addEventListener("click", function () {
-      if (index > 0) {
-        index--;
-        that._updateCarousel(carousel, btnLeft, btnRight, index, maxIndex);
-      }
-    });
-
-    that._updateCarousel(carousel, btnLeft, btnRight, index, maxIndex);
-  },
-
-  _updateCarousel:function(carousel, btnLeft, btnRight, index, maxIndex) {
-    const offset = -(index * 100) + "%";
-    carousel.style.transform = `translateX(${offset})`;
-
-    // Gérer l'état des boutons
-    btnLeft.disabled = index === 0;
-    btnRight.disabled = index === maxIndex;
-  },
-
-  setupButtonPriseRdv() {
-    const modalElement = document.querySelector('#md-prise-rdv');
-    if (modalElement) {
-      const modal = new BulmaModal('#md-prise-rdv');
-      const buttons = document.querySelectorAll('.bt-prise-rdv');
-      const buttonsRetour = modalElement.querySelectorAll(".modal-bt-retour");
-      const btSliderNextNouveau = modalElement.querySelector("#bt-choix-nouveau-client");
-      const btSliderNextDejaClient = modalElement.querySelector("#bt-choix-deja-client");
-      const btSliderNextAdulte = modalElement.querySelector("#bt-choix-lieu-adulte");
-      const track = modalElement.querySelector(".carousel-track");
-      const panels = {
-        home: modalElement.querySelector("#panel-home"),
-        nouveauClient: modalElement.querySelector("#panel-nouveau-client"),
-        dejaClient: modalElement.querySelector("#panel-deja-client"),
-        adulteChoixLieu: modalElement.querySelector("#panel-seance-adulte")
-      };
-
-      // Pile de navigation pour gérer l'historique
-      let navigationStack = ['home'];
-
-      buttons.forEach(button => {
-        button.addEventListener('click', (e) => {
-          e.preventDefault();
-          modal.show();
-          // Les boutons « échange offert » ouvrent directement l'étape Nouveau client
-          if (button.dataset.panel === 'nouveau-client') {
-            navigateTo('nouveauClient');
-          }
-        });
-      });
-
-      const navigateTo = (targetPanel) => {
-        // Ajoute le panneau cible à la pile
-        navigationStack.push(targetPanel);
-        
-        // Réorganise les panneaux dans l'ordre de navigation
-        track.innerHTML = "";
-        navigationStack.forEach(panelKey => {
-          track.appendChild(panels[panelKey]);
-        });
-
-        // Anime vers le dernier panneau
-        requestAnimationFrame(() => {
-          track.style.transform = `translateX(-${100 * (navigationStack.length - 1)}%)`;
-        });
-      };
-
-      const goBack = () => {
-        if (navigationStack.length > 1) {
-          // Retire le panneau actuel de la pile
-          navigationStack.pop();
-          
-          // Anime vers le panneau précédent
-          track.style.transform = `translateX(-${100 * (navigationStack.length - 1)}%)`;
-        }
-      };
-
-      const resetNavigation = () => {
-        navigationStack = ['home'];
-        track.innerHTML = "";
-        track.appendChild(panels.home);
-        track.style.transform = 'translateX(0%)';
-      };
-
-      // Navigation depuis home
-      btSliderNextNouveau.addEventListener("click", (e) => {
-        e.preventDefault();
-        navigateTo("nouveauClient");
-      });
-
-      btSliderNextDejaClient.addEventListener("click", (e) => {
-        e.preventDefault();
-        navigateTo("dejaClient");
-      });
-
-      // Navigation depuis dejaClient vers adulte (3e niveau)
-      btSliderNextAdulte.addEventListener("click", (e) => {
-        e.preventDefault();
-        navigateTo("adulteChoixLieu");
-      });
-
-      // Boutons retour
-      buttonsRetour.forEach(btn => {
-        btn.addEventListener("click", () => goBack());
-      });
-
-      // Reset à la fermeture de la modale
-      modal.on('modal:close', () => resetNavigation());
-
-      // Gestion des liens Calendly
-      Object.entries(this._config.urls.calendly).forEach(([key, url]) => {
-        const button = document.querySelector(`#bt-seance-${key}`);
-        if (button) {
-          button.addEventListener('click', (e) => {
-            e.preventDefault();
-            modal.close();
-            this._typeRdv = key; // pour la mesure des étapes du calendrier (setupEvenementsMesure)
-            // Calculés au clic : le visiteur a pu faire son choix de cookies depuis le chargement.
-            Calendly.initPopupWidget({ url, utm: this._getUtmParams() });
-          });
-        }
-      });
-
-      // Ouverture automatique depuis l'URL
-      if (window.location.hash === '#prise-rdv') {
-        modal.show();
-        const uri = window.location.toString();
-        if (uri.indexOf("#") > 0) {
-          const clean_uri = uri.substring(0, uri.indexOf("#"));
-          window.history.replaceState({}, document.title, clean_uri);
-        }
-      }
-    }
-  },
-
-  setupButtonConfirmationQuestionnaireSante: function() {
-    if (document.querySelector('.is-questionnaire-sante') !== null) {
-      // Les coordonnées données à Calendly préremplissent le questionnaire, sans passer
-      // par l'adresse : le lien du bouton reste sans paramètre.
-      var coordonnees = {};
-      var correspondances = {
-        invitee_first_name: 'coordonnees_participant[prenom]',
-        invitee_last_name: 'coordonnees_participant[nom]',
-        invitee_email: 'coordonnees_participant[email]',
-        text_reminder_number: 'coordonnees_participant[telephone]'
-      };
-      Object.entries(correspondances).forEach(([parametre, champ]) => {
-        var valeur = this._parametrePrive(parametre);
-        if (valeur !== '') coordonnees[champ] = valeur;
-      });
-      if (Object.keys(coordonnees).length === 0) return;
-      document.querySelectorAll('.is-questionnaire-sante').forEach((bouton) => {
-        var chemin = new URL(bouton.href).pathname;
-        this._preparerParametres(chemin, coordonnees);
-        // Ouvert dans un nouvel onglet (Ctrl+clic, clic molette, appui long), le questionnaire
-        // n'a pas ce sessionStorage : au geste sur le bouton, on passe aussi par localStorage.
-        ['pointerdown', 'click'].forEach((evenement) => {
-          bouton.addEventListener(evenement, () => this._transmettreParametres(chemin, coordonnees));
-        });
-      });
-    }
-  },
 
   // Paramètres personnels : le script de tête (_includes/head.html) les retire de
   // l'adresse et les range pour la page, dans window.luminoseParametres et dans
@@ -795,7 +544,7 @@ var App = {
   // --- Le clic d'annonce (Google Ads) ---
   // Avec l'accord du visiteur seulement, l'identifiant du clic (gclid, ou wbraid et gbraid
   // sur iPhone) est rangé dans le stockage local, 90 jours au plus, avec les utm_* de la
-  // même adresse. Calendly le reçoit au format « type:identifiant » (_getUtmParams), puis
+  // même adresse. Il part avec la réservation (provenanceReservation), et gestion le remet à
   // Make, qui le transmet à Google. Sans accord, rien n'est rangé, et le script de tête
   // efface ce qui l'était (luminoseEffacerTraceursPublicitaires, _includes/head.html).
   _CLE_CLIC_ANNONCE: 'luminose_clic_annonce',
@@ -833,7 +582,7 @@ var App = {
     } catch (e) { /* sans stockage, le clic n'est simplement pas retenu */ }
   },
 
-  // Le clic retenu, { type, id, utm_* }, ou null.
+  // Le clic retenu, { type, id, date, utm_* }, ou null. date : l'instant du clic, en millisecondes.
   _clicAnnonce: function() {
     try {
       if (this._getCookie(this._COOKIE_CONSENTEMENT) !== 'accepte') return null;
@@ -844,7 +593,7 @@ var App = {
         var lisible = clic !== null && typeof clic === 'object' && this._TYPES_CLIC_ANNONCE.indexOf(clic.type) >= 0 &&
           this._identifiantClicValable(clic.id) && typeof clic.date === 'number';
         if (lisible && Date.now() - clic.date <= this._DUREE_CLIC_ANNONCE * 24 * 60 * 60 * 1000) {
-          return { type: clic.type, id: clic.id, utm_source: clic.utm_source || '', utm_medium: clic.utm_medium || '',
+          return { type: clic.type, id: clic.id, date: clic.date, utm_source: clic.utm_source || '', utm_medium: clic.utm_medium || '',
                    utm_campaign: clic.utm_campaign || '', utm_term: clic.utm_term || '' };
         }
         localStorage.removeItem(this._CLE_CLIC_ANNONCE); // plus de 90 jours, ou illisible
@@ -853,9 +602,75 @@ var App = {
       // Repli, surtout pour les visiteurs qui ont accepté avant ce module : le cookie _gcl_aw
       // de la balise Google, « GCL.<horodatage>.<gclid> ». Pas de repli sur _gcl_gb : on ne
       // sait pas s'il porte un gbraid ou un wbraid, et Google refuserait le mauvais type.
-      var id = this._getCookie('_gcl_aw').split('.').slice(2).join('.');
-      return this._identifiantClicValable(id) ? { type: 'gclid', id: id } : null;
+      var morceaux = this._getCookie('_gcl_aw').split('.');
+      var id = morceaux.slice(2).join('.');
+      var secondes = Number(morceaux[1]);
+      return this._identifiantClicValable(id) ? { type: 'gclid', id: id, date: secondes > 0 ? secondes * 1000 : Date.now() } : null;
     } catch (e) { return null; }
+  },
+
+  // Ce que la réservation transmet à gestion du clic d'annonce (contrat /v1, provenance) :
+  // { clic: { type, id, date }, utm: { utm_source… } }, ou null. Avec l'accord du visiteur
+  // seulement (_clicAnnonce) ; sans clic retenu, rien — pas même les utm_*. La date est
+  // celle du clic, à Paris (aaaa-mm-jj). Gestion seule décide d'en faire une conversion.
+  provenanceReservation: function() {
+    try {
+      var clic = this._clicAnnonce();
+      if (clic === null) return null;
+      var jour = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris', year: 'numeric', month: '2-digit', day: '2-digit' })
+        .format(new Date(clic.date));
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(jour)) return null;
+      var provenance = { clic: { type: clic.type, id: clic.id, date: jour } };
+      var utm = {};
+      ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term'].forEach(function(cle) {
+        if (clic[cle]) utm[cle] = String(clic[cle]).slice(0, 200);
+      });
+      if (Object.keys(utm).length) provenance.utm = utm;
+      return provenance;
+    } catch (e) { return null; }
+  },
+
+  // --- Le signal de réservation pour Tag Manager (la balise de secours) ---
+  // La conversion principale part de gestion (conversion hors ligne) ; celle-ci la double,
+  // et Google Ads les dédoublonne par le numéro de commande. À la réservation réussie d'un
+  // premier échange seulement (TYPES_CONVERSION : l'échange, et la découverte du breathwork),
+  // la page pousse { event: 'rendez_vous_reserve', type_rdv, numero_commande } — rien
+  // d'autre : ni référence du questionnaire, ni date, ni identité. numero_commande est
+  // l'identifiant opaque de la séance que gestion rend (numeroDeCommande), le même que celui
+  // de sa conversion hors ligne ; absent de la réponse, l'évènement part sans lui. Une séance
+  // ne pousse rien. Avec l'accord du visiteur seulement, et jamais depuis une page à
+  // « balises: false » (window.luminosePage.balises) : Tag Manager peut y être injecté hors du
+  // site. Puis « partir » : dès que Tag Manager a traité l'évènement (eventCallback), ou au
+  // bout d'une seconde au plus. Tag Manager absent de la page (développement, recette, script
+  // bloqué avant d'être demandé) : on part tout de suite. Jamais la suite ne dépend de lui.
+  _ATTENTE_BALISES: 1000, // ms
+  _TYPES_CONVERSION: ['rencontre', 'rencontre_breathwork'],
+
+  signalerReservation: function(typeRdv, numeroCommande, partir) {
+    var parti = false;
+    var une = function() {
+      if (parti) return;
+      parti = true;
+      partir();
+    };
+    try {
+      if (this._TYPES_CONVERSION.indexOf(typeRdv) < 0) return une();
+      if (window.luminosePage && window.luminosePage.balises === false) return une();
+      if (this._getCookie(this._COOKIE_CONSENTEMENT) !== 'accepte') return une();
+      var signal = { event: 'rendez_vous_reserve', type_rdv: typeRdv };
+      if (typeof numeroCommande === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(numeroCommande)) signal.numero_commande = numeroCommande;
+      var balises = document.querySelector('script[src*="googletagmanager.com/gtm.js"]');
+      window.dataLayer = window.dataLayer || [];
+      if (balises === null) {
+        window.dataLayer.push(signal);
+        return une();
+      }
+      setTimeout(une, this._ATTENTE_BALISES);
+      signal.eventCallback = function() { une(); };
+      window.dataLayer.push(signal);
+    } catch (e) {
+      une();
+    }
   },
 
   getParamFromCurrentPage: function(param_name) {
@@ -1014,684 +829,10 @@ var App = {
     }
   },
 
-  setupPaiementAtelier: function() {
-    if (document.querySelector('#conditions-annulation') !== null) {
-      var checkboxConditionsAnnulation  = document.querySelector('#conditions-annulation');
-      var optionsPaiements = document.querySelector('#options-paiement');
-      optionsPaiements.stripeLoaded = false;
-      optionsPaiements.stripeForm   = optionsPaiements.querySelector('#form-stripe-elements');
-      optionsPaiements.submitButton = optionsPaiements.querySelector('button[type=submit]');
-      optionsPaiements.couponButton = optionsPaiements.querySelector('button#apply-coupon');
-      optionsPaiements.couponInput  = optionsPaiements.querySelector('input#coupon');
-      optionsPaiements.couponError  = optionsPaiements.querySelector('div#coupon-error');
-      optionsPaiements.couponSuccess= optionsPaiements.querySelector('div#coupon-success');
-      optionsPaiements.fieldset     = optionsPaiements.querySelector('fieldset');
-      optionsPaiements.amountDue    = optionsPaiements.querySelector('#amount-due');      
-      
-      optionsPaiements.enable = async function() {
-        if (!optionsPaiements.stripeLoaded) {
-          await that._loadStripeScript();
-          that._loadStripeElements(optionsPaiements);
-          optionsPaiements.stripeLoaded = true;
-        }
-        optionsPaiements.classList.remove("is-disabled");
-        optionsPaiements.fieldset.disabled = false;
-      };
-      optionsPaiements.disable = function() {
-        optionsPaiements.classList.add("is-disabled");
-        optionsPaiements.fieldset.disabled = true;
-      };
-      var that = this;
-      checkboxConditionsAnnulation.addEventListener("input", (event) => {
-        if (checkboxConditionsAnnulation.checked) {          
-          optionsPaiements.enable();
-        } else {
-          optionsPaiements.disable();
-        }
-      });
-
-      optionsPaiements.couponInput.addEventListener("keydown", function (event) {
-        if (event.keyCode === 13) {
-          optionsPaiements.couponButton.click();
-        }
-      });
-    }
-  },
-  _loadStripeScript: function() {
-    return new Promise((resolve, reject) => {
-      const script = document.createElement('script');
-      script.src = this._config.urls.rh.stripe_script;
-      script.async = true;
-      script.onload = () => resolve();
-      script.onerror = () => reject(new Error('Failed to load Stripe script'));
-      document.head.appendChild(script);
-    });
-  },
-
-  _loadStripeElements: async function (optionsPaiements) {
-    const { keys, urls } = this._config;
-    const divDonneesInscription = document.querySelector('#donnees-inscription');
-    const stripe = Stripe(keys.rh.stripe_public);
-    const metadata = { notion_page_id: this._parametrePrive("notion_page_id") };
-    const futuraFontUrl = urls.futura_font;
-    const appearance = {
-      theme: 'stripe',
-      variables: { 
-        colorPrimary: '#6163A5',
-        fontFamily: '"Futura LT W05 Book", sans-serif',
-        fontWeightLight: '300',
-        borderRadius: '8px',
-      }
-    };
-    
-    const billingDetails = this._getBillingDetails();
-    const donneesCompletes = this._areBillingDetailsComplete(billingDetails); 
-    const clientSecret = await this._createPaymentIntent(urls.rh.make_webhook_get_payment_intent, metadata);
-  
-    if (!clientSecret) return;
-  
-    const elements = stripe.elements({ 
-      clientSecret, 
-      loader: 'auto', 
-      appearance, 
-      fonts: [
-                {
-                  family: "Futura LT W05 Book",
-                  src: `url(${futuraFontUrl})`,
-                  weight: "500",
-                },
-      ]
-    });
-    const paymentElement = elements.create('payment', {
-      layout: 'accordion',
-      fields: { billingDetails: this._getBillingDetailsFields(donneesCompletes) },
-      defaultValues: { billingDetails: donneesCompletes ? billingDetails : {} },
-    });
-  
-    paymentElement.mount('#payment-element');
-  
-    if (!donneesCompletes) {
-      const addressElement = elements.create('address', { mode: 'billing' });
-      addressElement.mount('#address-element');
-    }
-  
-    this._setupFormSubmission(elements, stripe, optionsPaiements, billingDetails, urls.rh.confirmation_paiment);
-    this._setupStripeCouponButton(clientSecret, stripe, optionsPaiements);
-  },
-  
-  _getBillingDetails: function () {
-    const extractValue = (key) => {
-      const value = this._parametrePrive(key).trim();
-      return value || null; // Retourne null si la valeur est vide
-    };
-  
-    const email = extractValue("email");
-    const prenom = extractValue("prenom");
-    const nom = extractValue("nom");
-    const phone = extractValue("telephone");
-    const city = extractValue("ville");
-    const postal_code = extractValue("code_postal");
-  
-    const billingDetails = {};
-    if (email) billingDetails.email = email;
-    if (prenom || nom) billingDetails.name = `${prenom || ""} ${nom || ""}`.trim();
-    if (phone) billingDetails.phone = phone;
-  
-    billingDetails.address = {};
-    if (city) billingDetails.address.city = city;
-    if (postal_code) billingDetails.address.postal_code = postal_code;
-    billingDetails.address.country = "FR"; // Toujours défini
-  
-    return billingDetails;
-  },
-  
-  _areBillingDetailsComplete: function (billingDetails) {
-    return (
-      billingDetails.email &&
-      billingDetails.name &&
-      billingDetails.phone &&
-      billingDetails.address?.city &&
-      billingDetails.address?.postal_code
-    );
-  },
-  
-  _getBillingDetailsFields: function (donneesCompletes) {
-    return donneesCompletes
-      ? { email: 'never', name: 'never', phone: 'never' }
-      : {};
-  },
-  
-  _createPaymentIntent: async function (url, metadata) {
-    const montant_journee_rh = this._config.montants.journee_rh;
-    try {
-      const response = await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          amount: montant_journee_rh,
-          currency: "eur",
-          metadata,
-        }),
-      });
-  
-      const { clientSecret, error } = await response.json();
-      if (error) {
-        // console.error("Erreur lors de la création du PaymentIntent:", error.message);
-        return null;
-      }
-  
-      // console.log("Client secret reçu.");
-      return clientSecret;
-    } catch (err) {
-      // console.error("Erreur lors de la requête au backend:", err);
-      return null;
-    }
-  },
-  
-  _setupFormSubmission: function (elements, stripe, optionsPaiements, billingDetails, returnUrl) {
-    const form = optionsPaiements.stripeForm;
-    let submitted = false;
-  
-    form.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      if (submitted) return;
-      if (document.activeElement.id == "coupon") return;
-
-  
-      submitted = true;
-      optionsPaiements.fieldset.disabled = true;
-  
-      try {
-        // console.log("Envoi des billingDetails:", billingDetails);
-  
-        const { error } = await stripe.confirmPayment({
-          elements,
-          confirmParams: {
-            return_url: returnUrl,
-            payment_method_data: { billing_details: billingDetails },
-          },
-        });
-  
-        if (error) throw new Error(error.message);
-      } catch (err) {
-        // console.error("Erreur lors de la confirmation de paiement:", err.message);
-        submitted = false;
-        optionsPaiements.fieldset.disabled = false;
-      }
-    });
-  },
-
-  _setupStripeCouponButton: async function (clientSecret, stripe, optionsPaiements) {
-    optionsPaiements.couponButton.addEventListener("click", async () => {
-      const couponCode = optionsPaiements.couponInput.value;
-      if (couponCode != '') {
-        optionsPaiements.fieldset.disabled = true;
-        optionsPaiements.couponError.innerHTML = "";
-        optionsPaiements.couponError.classList.add('is-hidden');
-        const montant_journee_rh = this._config.montants.journee_rh;
-        const paymentIntentId = clientSecret.split('_secret')[0];
-
-        try {
-          const response = await fetch(this._config.urls.rh.make_webhook_send_coupon_update_payment_intent, {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-            },
-            body: JSON.stringify({
-              paymentIntentId: paymentIntentId, // ID du PaymentIntent
-              couponCode: couponCode,
-              originalAmount: montant_journee_rh, // Montant initial en centimes
-            }),
-          });
-      
-          const { data, error } = await response.json();
-          if (error) {
-            // PB dans la réponse de Make OU code promo invalide
-            // console.error("Erreur lors de la recherche du code promo:", error.message);
-            optionsPaiements.couponError.innerHTML = error.message;
-            optionsPaiements.couponError.classList.remove('is-hidden');
-            optionsPaiements.fieldset.disabled = false;
-            return null;
-          } else {
-            optionsPaiements.couponSuccess.innerHTML = 'Code coupon appliqué : <span class="tag is-white">' + data.couponCode + '</span> <span class="tag is-white">-' + (data.amountOff / 100) + '€</span>';
-            optionsPaiements.couponSuccess.classList.remove('is-hidden');
-            optionsPaiements.amountDue.innerHTML = '<s>' +  (data.originalAmount / 100) + '€</s> ' + (data.updatedAmount / 100) + '€';
-            // console.log(data);
-            optionsPaiements.fieldset.disabled = false;
-            return true;
-          }        
-        } catch (err) {
-          // PB de connexion avec Make
-          // console.error("Erreur lors de la requête au backend:", err);
-          message = 'Il semble qu\'il y ait un problème technique. Si vous pensez que votre code est valide, merci de me contacter par e-mail : <a href="mailto:florent@luminose.fr">florent@luminose.fr</a>';
-          optionsPaiements.couponError.innerHTML = message;
-          optionsPaiements.couponError.classList.remove('is-hidden');
-          optionsPaiements.fieldset.disabled = false;
-          return null;
-        }
-      }
-    });
-  },
-
-  // Page /paiement-confirme.html : le client y est redirigé automatiquement par la page
-  // de paiement Stancer (return_url du payment intent, redirection au bout de 3 secondes).
-  // Le paramètre « pi » identifie le payment intent, le paramètre « env » indique quel
-  // scénario Make doit vérifier ce paiement : le scénario TEST détient la clé de test,
-  // le scénario LIVE la clé de production. Un pi qui ne correspond pas à la clé du
-  // scénario appelé reste introuvable côté Stancer : les deux environnements ne peuvent
-  // pas se contaminer, même si quelqu'un bricole l'URL.
-  setupPaiementConfirme: function() {
-    const root = document.getElementById("paiement-confirme-root");
-    const page = document.getElementById("pg-paiement-confirme");
-    if (!root || !page) return;
-
-    const cfg = this._config.urls.paiement_confirme;
-    const isTest = (this.getParamFromCurrentPage("env") || "").trim().toLowerCase() === "test";
-    const webhook = isTest ? cfg.make_webhook_paiement_confirme_test : cfg.make_webhook_paiement_confirme_live;
-
-    const PC_VIEWS = ["pc-loader", "pc-success", "pc-pending", "pc-no-pi", "pc-error"];
-
-    const showOne = (id) => {
-      PC_VIEWS.forEach((viewId) => {
-        const el = document.getElementById(viewId);
-        if (el) el.classList.toggle("is-hidden", viewId !== id);
-      });
-    };
-
-    const fillError = (msg) => {
-      const msgEl = document.getElementById("pc-error-msg");
-      if (msgEl) msgEl.textContent = msg || "Une erreur s'est produite.";
-      showOne("pc-error");
-    };
-
-    const fillSuccess = (json) => {
-      const detailsEl = document.getElementById("pc-success-details");
-      if (detailsEl) {
-        const montant = json && json.montant != null ? json.montant + " €" : null;
-        detailsEl.textContent = montant ? "Montant réglé : " + montant + "." : "";
-      }
-      showOne("pc-success");
-    };
-
-    // Repère visuel : en environnement de test, on ne doit jamais confondre une
-    // confirmation d'essai avec un vrai règlement.
-    if (isTest) {
-      const h1 = page.querySelector("h1");
-      if (h1) {
-        const testTag = document.createElement("span");
-        testTag.className = "is-styled-tag ps-test-tag";
-        testTag.textContent = "Test";
-        h1.appendChild(document.createTextNode(" "));
-        h1.appendChild(testTag);
-      }
-    }
-
-    const paymentIntentId = (this.getParamFromCurrentPage("pi") || "").trim();
-
-    const verifierPaiement = () => {
-      if (!webhook) {
-        fillError("La vérification du paiement n'est pas encore configurée.");
-        return;
-      }
-      showOne("pc-loader");
-      const url = webhook + (webhook.indexOf("?") >= 0 ? "&" : "?") + "pi=" + encodeURIComponent(paymentIntentId);
-      // Make peut ne jamais répondre — scénario en erreur, ou module « Webhook response »
-      // placé trop loin dans le flux. Sans délai maximum, la requête ne rejette jamais et
-      // le client reste indéfiniment sur le loader.
-      const controller = new AbortController();
-      const delaiMax = window.setTimeout(() => controller.abort(), 20000);
-      fetch(url, { method: "GET", signal: controller.signal })
-        .then((res) => res.text().then((text) => ({ status: res.status, ok: res.ok, text })))
-        .then(({ status, ok, text }) => {
-          let json = null;
-          try {
-            json = JSON.parse(text);
-          } catch (e) {
-            throw new Error(ok ? "Réponse invalide du serveur." : "HTTP " + status);
-          }
-          if (!ok && !(json && json.response_type)) throw new Error("HTTP " + status);
-          switch (json && json.response_type) {
-            case "success":
-              fillSuccess(json);
-              break;
-            case "not_paid":
-            case "not_found":
-              showOne("pc-pending");
-              break;
-            default:
-              fillError("Réponse inattendue du serveur.");
-          }
-        })
-        .catch((err) => {
-          // Délai dépassé : le paiement a très probablement abouti côté Stancer, on ne
-          // montre donc pas une erreur mais l'écran d'attente, avec son bouton de reprise.
-          if (err && err.name === "AbortError") {
-            showOne("pc-pending");
-            return;
-          }
-          fillError(err && err.message ? err.message : "Erreur réseau ou serveur.");
-        })
-        .then(() => window.clearTimeout(delaiMax));
-    };
-
-    const retryIds = ["pc-pending-retry", "pc-error-retry"];
-    retryIds.forEach((id) => {
-      const el = document.getElementById(id);
-      if (el) el.addEventListener("click", verifierPaiement);
-    });
-
-    if (!paymentIntentId) {
-      showOne("pc-no-pi");
-      return;
-    }
-    verifierPaiement();
-  },
-
-  setupPayerSeance: function() {
-    const root = document.getElementById("payer-seance-root");
-    const page = document.getElementById("pg-payer-seance");
-    if (!root || !page) return;
-
-    const cfg = this._config.urls.payer_seance;
-    const webhook1 = cfg.make_webhook_seances_a_payer;
-    const webhook2 = cfg.make_webhook_adresse_client;
-    const stancerBase = cfg.stancer_base;
-    const isTest = this._config.environment !== "production";
-
-    const PS_VIEWS = ["ps-loader", "ps-no-email", "ps-error", "ps-list", "ps-multi", "ps-validation-error", "ps-none", "ps-no-client", "ps-form"];
-
-    const formatDate = (iso) => {
-      try {
-        const d = new Date(iso);
-        const mo = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
-        return d.getDate() + " " + mo[d.getMonth()] + " " + d.getFullYear();
-      } catch (e) { return iso || ""; }
-    };
-
-    const hideAll = () => {
-      PS_VIEWS.forEach((id) => {
-        const el = document.getElementById(id);
-        if (el) el.classList.add("is-hidden");
-      });
-    };
-
-    const showOne = (id) => {
-      hideAll();
-      const el = document.getElementById(id);
-      if (el) el.classList.remove("is-hidden");
-    };
-
-    const showLoader = () => showOne("ps-loader");
-    const showNoEmail = () => showOne("ps-no-email");
-    const showMulti = () => showOne("ps-multi");
-    const showValidationError = () => showOne("ps-validation-error");
-    const showNone = () => showOne("ps-none");
-    const showNoClientFound = () => showOne("ps-no-client");
-
-    const fillError = (msg, showRetry) => {
-      const msgEl = document.getElementById("ps-error-msg");
-      const retryWrap = document.getElementById("ps-error-retry-wrap");
-      if (msgEl) msgEl.textContent = msg || "";
-      if (retryWrap) retryWrap.classList.toggle("is-hidden", !showRetry);
-      showOne("ps-error");
-    };
-
-    const fillList = (data) => {
-      const container = document.getElementById("ps-list-items");
-      const tpl = document.getElementById("ps-item-tpl");
-      if (!container || !tpl) return;
-      container.innerHTML = "";
-      const items = data.seances || [];
-      items.forEach((item) => {
-        const sessions = Array.isArray(item.seances) ? item.seances : [];
-        sessions.forEach((seance) => {
-          const pi = seance.stancer_payment_intent_id;
-          const amount = seance.stancer_payment_intent_amount != null ? seance.stancer_payment_intent_amount + " €" : "—";
-          const dateStr = seance.date_start ? "Séance du " + formatDate(seance.date_start) : "";
-          const clone = tpl.content.cloneNode(true);
-          const linkEl = clone.querySelector(".ps-seance-link");
-          const nomEl = clone.querySelector(".ps-seance-nom");
-          const emailEl = clone.querySelector(".ps-seance-email");
-          const dateEl = clone.querySelector(".ps-seance-date");
-          const amountEl = clone.querySelector(".ps-seance-amount");
-          const descEl = clone.querySelector(".description");
-          if (nomEl) nomEl.textContent = item.nom || "";
-          if (emailEl) emailEl.textContent = item.email || "";
-          if (dateEl) dateEl.textContent = dateStr;
-          if (amountEl) amountEl.textContent = "Montant à régler : " + amount;
-          if (isTest && descEl) {
-            const testTag = document.createElement("span");
-            testTag.className = "is-styled-tag ps-test-tag";
-            testTag.textContent = "Test";
-            descEl.appendChild(testTag);
-          }
-          if (linkEl) {
-            const url = pi && String(pi).trim() ? stancerBase + encodeURIComponent(String(pi).trim()) : null;
-            if (url) {
-              linkEl.setAttribute("href", url);
-            } else {
-              linkEl.removeAttribute("href");
-              linkEl.setAttribute("aria-disabled", "true");
-              linkEl.addEventListener("click", (e) => e.preventDefault());
-            }
-          }
-          container.appendChild(clone);
-        });
-      });
-      showOne("ps-list");
-    };
-
-    const fillForm = (data) => {
-      const raw = data.client;
-      const c = Array.isArray(raw) ? raw[0] : (raw || {});
-      const opts = data.country_options || [];
-      const clientId = document.getElementById("ps-form-client-id");
-      const genre = document.getElementById("ps-form-genre");
-      const nom = document.getElementById("ps-form-nom");
-      const email = document.getElementById("ps-form-email");
-      const adresse = document.getElementById("ps-form-adresse");
-      const codePostal = document.getElementById("ps-form-code-postal");
-      const ville = document.getElementById("ps-form-ville");
-      const paysSel = document.getElementById("ps-form-pays");
-      const errEl = document.getElementById("ps-form-error");
-      if (clientId) clientId.value = c.id || "";
-      if (genre) genre.value = c.genre || "";
-      if (nom) nom.value = c.nom || "";
-      if (email) email.value = c.email || "";
-      if (adresse) adresse.value = c.adresse || "";
-      if (codePostal) codePostal.value = c.code_postal || "";
-      if (ville) ville.value = c.ville || "";
-      if (paysSel) {
-        paysSel.innerHTML = '<option value="">Pays</option>';
-        opts.forEach((o) => {
-          const opt = document.createElement("option");
-          opt.value = o.name || "";
-          opt.textContent = o.name || "";
-          if (o.name === c.pays) opt.selected = true;
-          paysSel.appendChild(opt);
-        });
-      }
-      if (errEl) {
-        errEl.classList.add("is-hidden");
-        errEl.textContent = "";
-      }
-      
-      // Ajouter is-danger sur les champs required vides
-      const requiredFields = [adresse, codePostal, ville, paysSel];
-      requiredFields.forEach((field) => {
-        if (field && (!field.value || field.value.trim() === "")) {
-          this._showInputFieldError(field);
-        }
-      });
-      
-      showOne("ps-form");
-    };
-
-    let modalErreurPayerSeance = null;
-    try {
-      modalErreurPayerSeance = new BulmaModal("#md-erreur-payer-seance");
-    } catch (e) { /**/ }
-
-    const showModalError = (details) => {
-      const detailsEl = document.getElementById("payer-seance-error-details");
-      if (detailsEl) detailsEl.textContent = details || "erreur inconnue";
-      if (modalErreurPayerSeance) modalErreurPayerSeance.show();
-    };
-
-    const doRetry = () => {
-      if (modalErreurPayerSeance) modalErreurPayerSeance.close();
-      showLoader();
-      fetchWebhook1();
-    };
-
-    const retryEl = document.getElementById("ps-error-retry");
-    if (retryEl) retryEl.addEventListener("click", doRetry);
-
-    const btModalRetry = document.getElementById("bt-reessayer-payer-seance");
-    if (btModalRetry && modalErreurPayerSeance) {
-      btModalRetry.addEventListener("click", doRetry);
-    }
-
-    const form = document.getElementById("form-adresse-payer-seance");
-    const formErrEl = document.getElementById("ps-form-error");
-    
-    // Setup validation une seule fois comme dans inscription-etape-1
-    if (form && !form.dataset.validated) {
-      form.dataset.validated = "true";
-      const fields = form.querySelectorAll('input[required], select[required]');
-      const that = this;
-      
-      fields.forEach(function(field) {
-        field.addEventListener("blur", (event) => {
-          if (field.value != '') {
-            if (field.validity.valid) {
-              that._showInputFieldValid(field);
-            } else {
-              that._showInputFieldError(field);
-            }
-          } else {
-            if (!that._hasInputFieldError(field)) {
-              that._hideInputFieldInfos(field); 
-            }
-          }
-        });
-        field.addEventListener("input", (event) => {
-          if (that._hasInputFieldError(field)) {
-            if (field.validity.valid) {
-              that._showInputFieldValid(field);
-            }
-          }
-          if (that._hasInputFieldValid(field)) {
-            if (!field.validity.valid) {
-              that._showInputFieldError(field);
-            }
-          }
-        });
-      });
-    }
-    
-    if (form && formErrEl) {
-      form.addEventListener("submit", (e) => {
-        e.preventDefault();
-        formErrEl.classList.add("is-hidden");
-        formErrEl.textContent = "";
-        const btn = form.querySelector('button[type="submit"]');
-        if (!btn) return;
-        btn.classList.add("is-loading");
-        btn.disabled = true;
-        const fd = new FormData(form);
-        fetch(webhook2, { method: "POST", body: fd })
-          .then((res) => {
-            const ct = (res.headers.get("Content-Type") || "").toLowerCase();
-            if (ct.indexOf("application/json") !== -1) return res.json();
-            return res.text().then(() => { throw new Error("Réponse non-JSON"); });
-          })
-          .then((json) => {
-            btn.classList.remove("is-loading");
-            btn.disabled = false;
-            if (json && json.response_type === "success") {
-              showLoader();
-              fetchWebhook1();
-            } else {
-              formErrEl.textContent = "Une erreur s'est produite. Veuillez réessayer ou me contacter à florent@luminose.fr.";
-              formErrEl.classList.remove("is-hidden");
-            }
-          })
-          .catch(() => {
-            btn.classList.remove("is-loading");
-            btn.disabled = false;
-            formErrEl.textContent = "Erreur de connexion. Veuillez réessayer ou me contacter à florent@luminose.fr.";
-            formErrEl.classList.remove("is-hidden");
-          });
-      });
-    }
-
-    const fetchWebhook1 = () => {
-      const email = this._parametrePrive("email").trim();
-      if (!email) {
-        showNoEmail();
-        return;
-      }
-      const url = webhook1 + (webhook1.indexOf("?") >= 0 ? "&" : "?") + "email=" + encodeURIComponent(email);
-      fetch(url, { method: "GET" })
-        .then((res) => res.text().then((text) => ({ status: res.status, ok: res.ok, text })))
-        .then(({ status, ok, text }) => {
-          let json = null;
-          try {
-            json = JSON.parse(text);
-          } catch (e) {
-            if (!ok) throw new Error("HTTP " + status);
-            throw new Error("JSON invalide renvoyé par le webhook. Dans Make.com, assurez-vous que « client » et « country_options » sont des tableaux (arrays), pas des objets multiples séparés par des virgules.");
-          }
-          if (status === 422 && json && json.response_type === "error") {
-            showValidationError();
-            return { handled: true };
-          }
-          if (!ok) throw new Error("HTTP " + status);
-          return { handled: false, json };
-        })
-        .then((result) => {
-          if (!result || result.handled) return;
-          const json = result.json;
-          if (!json || typeof json.response_type !== "string") {
-            fillError("Réponse invalide du serveur.", true);
-            return;
-          }
-          switch (json.response_type) {
-            case "success":
-              fillList(json);
-              break;
-            case "missing_address":
-              fillForm(json);
-              break;
-            case "multiple_clients_multiple_seances_to_pay":
-              showMulti();
-              break;
-            case "no_seance_to_pay":
-              showNone();
-              break;
-            case "no_client_found":
-              showNoClientFound();
-              break;
-            default:
-              fillError("Réponse inattendue du serveur.", true);
-          }
-        })
-        .catch((err) => {
-          const msg = err && err.message ? err.message : "Erreur réseau ou serveur.";
-          fillError(msg, true);
-          showModalError(msg);
-        });
-    };
-
-    const email = this._parametrePrive("email").trim();
-    if (!email) {
-      showNoEmail();
-      return;
-    }
-    showLoader();
-    fetchWebhook1();
-  },
+  // Le paiement d'une journée et celui d'une séance passent par l'API de gestion depuis
+  // le 02/12/2026 : js/paiement.js (inscription-etape-2.html, payer-seance.html). Les
+  // anciens appels aux webhooks Make et à Stripe depuis ce fichier sont retirés, comme,
+  // le 07/12/2026, l'ancienne page de retour du paiement (paiement-confirme.html).
 
   _hasInputFieldError: function(field) {
       return field.classList.contains("is-danger");
@@ -1769,31 +910,9 @@ var App = {
     }
   },
   
-  // Les paramètres utm de Calendly, à calculer au moment de l'ouvrir. Avec l'accord du
-  // visiteur, le clic d'annonce retenu (_clicAnnonce) part dans utm_content au format
-  // « type:identifiant » (gclid:…, wbraid:…, gbraid:…), avec les utm_* de la visite qui
-  // l'a apporté ; Calendly les transmet à Make, qui se sert d'utm_content et d'utm_term.
-  // Sans accord ou sans clic retenu : ni identifiant ni utm_*. Calendly recopie pourtant
-  // de lui-même les utm_* de l'adresse de la page (widget.js, getUtmParamsFromHost) ; les
-  // nôtres passent après et l'emportent, des valeurs vides les neutralisent.
-  _getUtmParams: function() {
-    var clic = this._clicAnnonce();
-    if (clic === null) return { utmContent: '', utmTerm: '', utmSource: '', utmMedium: '', utmCampaign: '' };
-    return {
-      utmContent: clic.type + ':' + clic.id,
-      utmTerm: clic.utm_term || '',
-      utmSource: clic.utm_source || '',
-      utmMedium: clic.utm_medium || '',
-      utmCampaign: clic.utm_campaign || ''
-    };
-  },
-
-  // --- Parcours de découverte du breathwork (respiration-holotropique/decouverte*.html) ---
-  // Landing → questionnaire de santé → rendez-vous (Calendly) → confirmation.
-  // Le clic d'annonce ne suit plus dans l'adresse : avec l'accord du visiteur, il est
-  // rangé dès la landing (_retenirClicAnnonce) et Calendly le reçoit à l'étape du
-  // rendez-vous (_getUtmParams). Seuls le prénom, le nom et l'e-mail passent d'une page
-  // à l'autre, par sessionStorage, jamais par l'adresse (la mesure la lit).
+  // --- Ancien questionnaire de la découverte du breathwork ---
+  // Il menait à l'ancien agenda de rendez-vous, retiré : la découverte passe désormais par
+  // js/reservation.js. Reste l'envoi de l'ancien formulaire (setupFormValidation).
   _CLE_DECOUVERTE: 'luminose_decouverte_coordonnees',
 
   _passerAuRendezVous: function(etapeSuivante, formData) {
@@ -1811,82 +930,42 @@ var App = {
     window.location.href = suite.href;
   },
 
-  setupParcoursDecouverte: function() {
-    var that = this;
-    var conteneur = document.getElementById('calendly-decouverte');
-    if (conteneur === null) return;
+  // La lettre d'information : l'adresse part à l'API de gestion (POST /v1/newsletter),
+  // qui la remet à Brevo. Réponses : { ok: true }, un refus { ok: false, motif } en 200,
+  // ou une panne (5xx) — tout ce qui n'est pas { ok: true } se dit par le même message.
+  setupNewsletter: function() {
+    var formulaire = document.getElementById('newsletter-form');
+    if (formulaire === null) return;
+    var champ = formulaire.querySelector('input[name=email]');
+    var piege = formulaire.querySelector('input[name=site_web]');
+    var bouton = formulaire.querySelector('button[type=submit]');
+    var succes = document.getElementById('newsletter-succes');
+    var erreur = document.getElementById('newsletter-erreur');
 
-    // Le questionnaire de santé est obligatoire avant l'entretien.
-    if (new URLSearchParams(window.location.search).get('questionnaire') !== 'envoye') {
-      conteneur.classList.add('is-hidden');
-      document.getElementById('decouverte-sans-questionnaire').classList.remove('is-hidden');
-      return;
-    }
-
-    var url = this._config.urls.calendly[conteneur.dataset.calendly];
-    this._typeRdv = conteneur.dataset.calendly; // pour la mesure des étapes du calendrier (setupEvenementsMesure)
-    var coordonnees = {};
-    try { coordonnees = JSON.parse(sessionStorage.getItem(this._CLE_DECOUVERTE) || '{}') || {}; } catch (e) { coordonnees = {}; }
-    var nomComplet = ((coordonnees.prenom || '') + ' ' + (coordonnees.nom || '')).trim();
-    var prefill = {};
-    if (nomComplet) {
-      prefill.name = nomComplet;
-      prefill.firstName = coordonnees.prenom || '';
-      prefill.lastName = coordonnees.nom || '';
-    }
-    if (coordonnees.email) prefill.email = coordonnees.email;
-    var utm = this._getUtmParams();
-
-    // widget.js de Calendly se charge en async : on l'attend jusqu'à 5 secondes.
-    var afficher = function(essais) {
-      if (window.Calendly && typeof window.Calendly.initInlineWidget === 'function') {
-        Calendly.initInlineWidget({ url: url, parentElement: conteneur, prefill: prefill, utm: utm, resize: true });
-      } else if (essais > 0) {
-        setTimeout(function() { afficher(essais - 1); }, 250);
-      } else {
-        // Repli : un lien vers la page de réservation Calendly.
-        var lien = new URL(url);
-        if (nomComplet) lien.searchParams.set('name', nomComplet);
-        if (coordonnees.email) lien.searchParams.set('email', coordonnees.email);
-        if (utm.utmContent) lien.searchParams.set('utm_content', utm.utmContent);
-        if (utm.utmTerm) lien.searchParams.set('utm_term', utm.utmTerm);
-        conteneur.style.height = 'auto';
-        conteneur.innerHTML = '<p><a class="button is-primary is-medium" data-track="bt_decouverte_breathwork_calendly_repli"></a></p>';
-        conteneur.querySelector('a').href = lien.href;
-        conteneur.querySelector('a').textContent = "Choisir le moment de l'entretien";
-      }
-    };
-    afficher(20);
-
-    // Rendez-vous pris : on le signale, puis on passe à la confirmation, si Calendly
-    // (réglé pour rediriger lui-même) ne l'a pas déjà fait.
-    window.addEventListener('message', function(e) {
-      if (e.origin !== 'https://calendly.com' || !e.data || e.data.event !== 'calendly.event_scheduled') return;
-      window.dataLayer = window.dataLayer || [];
-      window.dataLayer.push({ event: 'rendez_vous_decouverte_breathwork' });
-      try { sessionStorage.removeItem(that._CLE_DECOUVERTE); } catch (err) { /* rien à nettoyer */ }
-      setTimeout(function() { window.location.href = new URL(conteneur.dataset.etapeSuivante, window.location.origin).href; }, 1500);
+    formulaire.addEventListener('submit', function(e) {
+      e.preventDefault();
+      erreur.classList.add('is-hidden');
+      if (!champ.checkValidity()) { champ.reportValidity(); return; }
+      bouton.disabled = true;
+      bouton.classList.add('is-loading');
+      fetch(formulaire.dataset.api + '/v1/newsletter', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: champ.value.trim(), site_web: piege.value })
+      })
+        .then(function(r) { return r.ok ? r.json() : { ok: false }; })
+        .catch(function() { return { ok: false }; })
+        .then(function(reponse) {
+          bouton.disabled = false;
+          bouton.classList.remove('is-loading');
+          if (reponse && reponse.ok === true) {
+            formulaire.classList.add('is-hidden');
+            succes.classList.remove('is-hidden');
+          } else {
+            erreur.classList.remove('is-hidden');
+          }
+        });
     });
-  },
-
-  // reCAPTCHA protège le formulaire de la lettre d'information (Brevo). Il se charge une
-  // seule fois, au premier geste dans ce formulaire, plutôt que sur chaque page. Le script
-  // de Brevo s'en sert à l'envoi (grecaptcha.ready puis execute).
-  setupRecaptcha: function() {
-    var formulaire = document.getElementById('sib-form');
-    if (formulaire === null || this._config.environment !== 'production') return;
-
-    var cle = this._config.keys.recaptcha;
-    var charger = function() {
-      formulaire.removeEventListener('focusin', charger);
-      formulaire.removeEventListener('pointerdown', charger);
-      var script = document.createElement('script');
-      script.src = 'https://www.google.com/recaptcha/api.js?render=' + encodeURIComponent(cle) + '&hl=fr';
-      script.async = true;
-      document.head.appendChild(script);
-    };
-    formulaire.addEventListener('focusin', charger);
-    formulaire.addEventListener('pointerdown', charger);
   },
 
   _setCookie: function(cname, cvalue, exdays) {
@@ -1910,100 +989,113 @@ var App = {
     return "";
   },
   
+  // L'en-tête d'ordinateur passe à sa version compacte, collée en haut, quand les liens
+  // du haut ont quitté l'écran. Un repère posé à cette hauteur et un IntersectionObserver
+  // le disent (pas d'écouteur de défilement). La place de l'en-tête est réservée à sa
+  // hauteur exacte : le contenu ne saute pas. Le fondu : _sass/ui-critical.scss.
   _stickNavigation: function() {
     var that = this;
+    var entete = document.querySelector('header.entete-ordinateur');
     that.sticky = {
       mainNavigation: that.navbars.main,
       relativeNavigation: that.navbars.relative,
       documentBody: document.body,
-      whenToStick: that._findWhenToStickNavigation()
+      whenToStick: 0
     };
-  
+    if (!('IntersectionObserver' in window)) return;
+
+    var colle = false;
+
+    // La hauteur de la barre collée, une fois le fondu fini : l'animation part d'une
+    // barre plus basse (_sass/ui-critical.scss), on la suspend le temps de mesurer.
+    var hauteurCollee = function() {
+      var barre = that.sticky.mainNavigation;
+      barre.style.animation = 'none';
+      var h = barre.offsetHeight;
+      barre.style.animation = '';
+      return h;
+    };
+
+    // La hauteur où la barre se colle : quand les liens du haut ont quitté l'écran (le
+    // bas de #secondary-navbar dans la page), mesurée tant que la barre n'est pas
+    // collée (collée, elle garde la dernière mesure).
+    var mesurer = function() {
+      if (!colle) {
+        that.sticky.whenToStick = Math.max(0, Math.round(that.navbars.secondary.getBoundingClientRect().bottom + window.pageYOffset));
+      }
+      repere.style.top = that.sticky.whenToStick + 'px';
+    };
+
+    var repere = document.createElement('div');
+    repere.className = 'repere-entete';
+    repere.setAttribute('aria-hidden', 'true');
+    document.body.insertBefore(repere, document.body.firstChild);
+
+    var coller = function() {
+      if (colle) return;
+      colle = true;
+      if (entete) {
+        // La barre est encore un peu plus bas que sa place collée : elle y monte pendant
+        // le fondu (--descente, lue par l'animation de _sass/ui-critical.scss).
+        entete.style.setProperty('--descente', Math.max(0, Math.round(that.sticky.mainNavigation.getBoundingClientRect().top)) + 'px');
+        entete.style.height = entete.getBoundingClientRect().height + 'px';
+      }
+      that.sticky.mainNavigation.classList.add("is-fixed-top");
+      that.sticky.documentBody.classList.add("has-navbar-fixed-top");
+      if (that.sticky.relativeNavigation) {
+        that.sticky.relativeNavigation.classList.add("is-fixed-top");
+        that.sticky.relativeNavigation.style.top = (hauteurCollee() - 1) + "px";
+        that.sticky.documentBody.classList.add("has-relative-navbar-fixed-top");
+      }
+    };
+
+    var decoller = function() {
+      if (!colle) return;
+      colle = false;
+      if (entete) entete.style.height = '';
+      that.sticky.mainNavigation.classList.remove("is-fixed-top");
+      that.sticky.documentBody.classList.remove("has-navbar-fixed-top");
+      if (that.sticky.relativeNavigation) {
+        that.sticky.relativeNavigation.classList.remove("is-fixed-top");
+        that.sticky.relativeNavigation.style.top = 0;
+        that.sticky.documentBody.classList.remove("has-relative-navbar-fixed-top");
+      }
+    };
+
+    // Sous 769 px, l'en-tête d'origine est masqué : rien ne se colle.
+    var auDessusDuSeuil = window.matchMedia('(min-width: 769px)');
+    var juger = function(sorti) {
+      if (auDessusDuSeuil.matches && sorti) coller(); else decoller();
+    };
+    var estSorti = function() { return repere.getBoundingClientRect().top < 0; };
+
+    var observateur = new IntersectionObserver(function(entrees) {
+      var e = entrees[entrees.length - 1];
+      juger(!e.isIntersecting && e.boundingClientRect.top < 0);
+    });
+
+    mesurer();
+    observateur.observe(repere);
+
+    var auPassageDuSeuil = function() { mesurer(); juger(estSorti()); };
+    if (auDessusDuSeuil.addEventListener) auDessusDuSeuil.addEventListener('change', auPassageDuSeuil);
+    else if (auDessusDuSeuil.addListener) auDessusDuSeuil.addListener(auPassageDuSeuil);
+
     window.addEventListener('resize', function() {
-      that.sticky.whenToStick = that._findWhenToStickNavigation();
-      if (that.sticky.documentBody.classList.contains("has-relative-navbar-fixed-top")) {
+      mesurer();
+      if (colle && that.sticky.relativeNavigation) {
         that.sticky.relativeNavigation.style.top = (that.sticky.mainNavigation.offsetHeight - 1) + "px";
       }
-    });
-  
-    window.addEventListener('scroll', function() {
-      if (!that.burgerButton.classList.contains('is-active')) { // Exécuter seulement si le menu mobile est inactif.
-        if (that.sticky.documentBody.scrollTop > (that.sticky.whenToStick) || document.documentElement.scrollTop > (that.sticky.whenToStick)) {
-          that.sticky.mainNavigation.classList.add("is-fixed-top");
-          that.sticky.documentBody.classList.add("has-navbar-fixed-top");
-  
-          if (that.sticky.relativeNavigation != undefined && window.innerWidth > 768) { // Ne pas sticker sur mobile
-            that.sticky.relativeNavigation.classList.add("is-fixed-top");
-            that.sticky.relativeNavigation.style.top = (that.sticky.mainNavigation.offsetHeight - 1) + "px";
-            that.sticky.documentBody.classList.add("has-relative-navbar-fixed-top");
-          }
-  
-        } else {
-          that.sticky.mainNavigation.classList.remove("is-fixed-top");
-          that.sticky.documentBody.classList.remove("has-navbar-fixed-top");
-  
-          if (that.sticky.relativeNavigation != undefined && window.innerWidth > 768) { // Ne pas sticker sur mobile
-            that.sticky.relativeNavigation.classList.remove("is-fixed-top");
-            that.sticky.relativeNavigation.style.top = 0;
-            that.sticky.documentBody.classList.remove("has-relative-navbar-fixed-top");
-          }
-        }
-      }
+      juger(estSorti());
     });
   },
-  
+
   _loadNavbarsHeights: function() {
     this.navbarsHeights.secondary = this.navbars.secondary.offsetHeight;
     this.navbarsHeights.mainNavigation = this.navbars.main.querySelector('#main-navigation').offsetHeight;
     this.navbarsHeights.main = this.navbars.main.offsetHeight;
-    this.navbarsHeights.mobileMenu = this.navbars.mobileNavbarBrand.querySelector('#mobile-navigation').offsetHeight;
   },
   
-  _findWhenToStickNavigation: function() {
-    var that = this;
-    that._loadNavbarsHeights();
-    var whenToStick = 0;
-    if (that.navbarsHeights.secondary == 0) { // Vue mobile car la nav est masquée et sa hauteur = 0
-      whenToStick = that.navbarsHeights.mainNavigation;
-    } else {
-      whenToStick = that.navbarsHeights.secondary;
-    }
-    return whenToStick;
-  },
-  
-  
-  _enableButtonBurger: function() {
-    var that = this;
-    var button = that.burgerButton;
-  
-    if (button !== null) {
-      button.addEventListener("click", function() {
-        // Get the target from the "data-target" attribute
-        const target = button.dataset.target;
-        const $target = document.getElementById(target);
-        var isShowing = !button.classList.contains('is-active');
-        var navIsFixed = that.sticky.mainNavigation.classList.contains('is-fixed-top');
-  
-        if (isShowing) {
-          that.currentScroll = document.documentElement.scrollTop;
-          document.body.classList.add('menu-active');
-          if (!navIsFixed) {
-            that.sticky.mainNavigation.classList.add("is-fixed-top");
-          }
-        } else {
-          document.body.classList.remove('menu-active');
-          that.sticky.mainNavigation.classList.remove("is-fixed-top");
-          window.scrollBy(0, that.currentScroll);
-        }
-  
-        button.classList.toggle('is-active');
-        $target.classList.toggle('is-active');
-        button.setAttribute('aria-expanded', isShowing ? 'true' : 'false');
-
-      });
-    }
-  },
-
   respiration: {
 
     _runningTimer: null,

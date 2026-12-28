@@ -1,7 +1,6 @@
 User-agent: *
 Sitemap: /sitemap.xml
 Disallow: /payer-seance.html
-Disallow: /paiement-confirme.html
 Disallow: /_modules/
 Disallow: /_drafts/
 Disallow: /_sass/

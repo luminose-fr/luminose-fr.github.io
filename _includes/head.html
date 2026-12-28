@@ -3,34 +3,47 @@
 {%- assign title = page.title -%}
   {% if page.date_fin != nil %}
     {%- assign humandate = page.date | jourEvenement -%}
+    {%- assign tete_j1 = page.date | date: "%Y-%m-%d" -%}{%- assign tete_j2 = page.date_fin | date: "%Y-%m-%d" -%}
+    {%- if tete_j1 != tete_j2 -%}{%- assign tete_an = page.date_fin | date: " %Y" -%}{%- assign humandate = page.date | datesCourtes: page.date_fin | append: tete_an -%}{%- endif -%}
     {%- assign title = page.title | append: ' (' | append: humandate | append: ')' -%}
   {% endif %}
 {% endif %}
 
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta http-equiv="X-UA-Compatible" content="IE=edge">
   {% if page.sitemap == false %}<meta name="robots" content="noindex">{% endif %}
   <title>{{ title }}</title>
   {% if page.preload_image %}
   <link rel="preload" as="image" type="image/webp" href="{{ page.preload_image }}">
   {% endif %}
+  {% comment %} Les trois polices du premier écran, demandées dès la tête de la page
+  (21/12/2026) : le texte (Futura Book), les titres (Abril) et les boutons (Futura
+  Medium). Sans quoi les deux dernières ne partaient qu'après la lecture des feuilles de
+  style, et les titres changeaient de police sous les yeux. {% endcomment %}
   <link rel="preload" as="font" type="font/woff2" href="/fonts/5313918/7a337894-f253-4a5d-a63e-0d8275cedec5.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="/fonts/5197317/e95ab4d7-0b64-43c7-88ec-c70de2273848.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="/fonts/ext/ext2.woff2" crossorigin>
   {% comment %}
     Le suffixe ?v= change à chaque build. Sans lui, le navigateur garde ces
     feuilles de style jusqu'à 31 jours (cache-control: max-age=2678400) et ne
     voit aucune modification, même après purge du cache Cloudflare.
     Même mécanisme que pour luminose.js, voir _includes/scripts.html.
   {% endcomment %}
+  {% comment %}
+    main.css se charge comme critical.css, avant le premier affichage. Chargée
+    après (media="print" puis onload), elle laissait voir la page sous critical.css
+    seule — onglets verts, bouton blanc sur blanc, carte de profil sans fond —,
+    le temps de son arrivée : à la première visite, et à chaque chargement en
+    recette, où rien n'est gardé en cache. Allégée à la construction, elle ne
+    coûte plus ce que le chargement différé devait épargner.
+  {% endcomment %}
   <link rel="stylesheet" href="/css/critical.css?v={{ site.time | date: "%s" }}">
-  <link rel="stylesheet" href="/css/main.css?v={{ site.time | date: "%s" }}" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="/css/main.css?v={{ site.time | date: "%s" }}">
   <link rel="stylesheet" href="https://fast.fonts.net/lt/1.css?apiType=css&c=7d5eecea-6a78-405f-9101-8527f4dd7b18&fontids=5313918" media="print" onload="this.media='all'">
-  <link rel="stylesheet" href="https://assets.calendly.com/assets/external/widget.css" media="print" onload="this.media='all'">
   <noscript>
-    <link rel="stylesheet" href="/css/main.css?v={{ site.time | date: "%s" }}">
     <link rel="stylesheet" href="https://fast.fonts.net/lt/1.css?apiType=css&c=7d5eecea-6a78-405f-9101-8527f4dd7b18&fontids=5313918">
-    <link rel="stylesheet" href="https://assets.calendly.com/assets/external/widget.css">
   </noscript>
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
@@ -71,12 +84,15 @@
            ne déclare pas GA4.
 
         2. Aucune donnée personnelle ne reste dans l'adresse : Mixpanel, GA4 et le
-           Pixel Meta la lisent. Les paramètres personnels (liens Calendly, liens
-           envoyés par e-mail…) sont retirés de l'adresse et rangés pour la page :
-           dans window.luminoseParametres, et dans sessionStorage sous la clé
-           « luminose_parametres:<chemin> », que relit _parametrePrive.
-           utm_content est retiré lui aussi, sans être rangé : après une réservation,
-           Calendly y renvoie le clic d'annonce (gclid:…), et le site ne le lit jamais.
+           Pixel Meta la lisent. Les paramètres personnels (ceux des liens envoyés
+           par e-mail, anciens comme récents) sont retirés de l'adresse et rangés pour
+           la page : dans window.luminoseParametres, et dans sessionStorage sous la clé
+           « luminose_parametres:<chemin> », que relit _parametrePrive. Le retrait se
+           fait ici, mais après que le navigateur a demandé la page : un paramètre
+           personnel est déjà parti avec cette demande, et le site n'en met donc
+           jamais dans ses propres liens.
+           utm_content est retiré lui aussi, sans être rangé : d'anciens liens de
+           réservation y portent un clic d'annonce (gclid:…), et le site ne le lit jamais.
 
         3. Les traces publicitaires (Google Ads, Meta) sont effacées à chaque page tant
            que le visiteur n'a pas accepté : jusqu'aux publications GTM des 14 et
@@ -88,7 +104,8 @@
            14/10/2026, sont effacées quel que soit le choix.
 
         4. window.luminosePage donne à la mesure (setupMesure dans js/luminose.js) la
-           section et la catégorie de la page.
+           section et la catégorie de la page, et dit si la page refuse les balises
+           (« balises: false ») : le signal de réservation n'en part jamais.
       {% endcomment %}
       try {
         window.luminoseConsentementAccepte = {
@@ -104,6 +121,7 @@
         }
       } catch (e) { /* le consentement reste refusé */ }
 
+      var adresseNettoyee = false;
       try {
         window.luminoseParametres = {};
         var prefixesPersonnels = ['invitee_', 'answer_', 'coordonnees_participant['];
@@ -140,7 +158,25 @@
           // Les autres paramètres (utm_*, gclid…) restent tels quels, avec l'ancre.
           history.replaceState(history.state, '', location.pathname + (segmentsGardes.length ? '?' + segmentsGardes.join('&') : '') + location.hash);
         }
+        adresseNettoyee = true;
       } catch (e) { /* l'adresse reste telle quelle */ }
+
+      {% comment %}
+        5. L'ancre #prise-rdv ouvrait la fenêtre de rendez-vous sur n'importe quelle
+           page ; des liens hors du site la visent encore (un lien annexe Google Ads
+           pointe sur https://www.luminose.fr/#prise-rdv). Elle mène désormais à
+           l'aiguillage du rendez-vous, par location.replace : « Précédent » ne ramène
+           pas sur l'ancre. L'adresse est celle que le point 2 vient de nettoyer, et
+           ses paramètres suivent (le clic d'annonce et les utm_* se lisent à
+           l'arrivée) ; si le nettoyage a échoué, aucun ne suit. La page quittée ne
+           charge ni Tag Manager ni la mesure (window.luminoseRenvoi).
+      {% endcomment %}
+      try {
+        if (location.hash === '#prise-rdv') {
+          window.luminoseRenvoi = true;
+          location.replace('{{ site.baseurl }}/rendez-vous.html' + (adresseNettoyee ? location.search : ''));
+        }
+      } catch (e) { /* la page reste affichée, sans la fenêtre */ }
 
       try {
         // Chaque cookie est effacé deux fois : posé sans domaine, ou sur .luminose.fr.
@@ -172,13 +208,18 @@
       } catch (e) { /* les traces restent jusqu'à la page suivante */ }
 
       try {
-        window.luminosePage = { section: {{ page.section | jsonify }}, categorie: {{ page.category | jsonify }} };
+        window.luminosePage = { section: {{ page.section | jsonify }}, categorie: {{ page.category | jsonify }}, balises: {% if page.balises == false %}false{% else %}true{% endif %} };
       } catch (e) { window.luminosePage = {}; }
     </script>
   
-  {% if jekyll.environment == "production" %}
+  {% comment %}
+    « balises: false » dans l'en-tête d'une page : Tag Manager n'y est pas chargé du
+    tout. Sur toute page qui affiche une question de santé ou un paiement (décision du
+    25/11/2026). Le bandeau de cookies et Mixpanel, dans le code du site, y marchent.
+  {% endcomment %}
+  {% if jekyll.environment == "production" and page.balises != false %}
     <!-- Google Tag Manager -->
-    <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+    <script>if (!window.luminoseRenvoi) (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
     new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
     j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);

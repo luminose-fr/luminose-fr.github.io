@@ -1,0 +1,10 @@
+{% comment %}
+  Sans JavaScript, un parcours de réservation ne peut pas avancer : la page le dit et donne
+  un autre moyen, au lieu d'attendre des créneaux qui ne viendront pas (25/12/2026).
+  Paramètre : cache (le sélecteur de ce que la page masque alors).
+{% endcomment %}
+<noscript>
+  <style>{{ include.cache }} { display: none !important; }</style>
+  <h1>Cette page demande JavaScript</h1>
+  <p>Votre navigateur le bloque ou ne le propose pas. Activez-le puis rechargez la page, ou écrivez-moi à <a href="mailto:florent@luminose.fr">florent@luminose.fr</a>. Vous pouvez aussi m'appeler au <a href="tel:+33637332655">06&nbsp;37&nbsp;33&nbsp;26&nbsp;55</a>.</p>
+</noscript>

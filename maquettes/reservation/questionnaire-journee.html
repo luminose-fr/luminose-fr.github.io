@@ -1,0 +1,21 @@
+---
+layout: campagne
+title: "Maquette — Questionnaire d'une journée - Luminose"
+section: maquette-reservation
+sitemap: false
+evenements_maquette:
+  - id: maquette-1
+    date: Samedi 30 janvier
+    heure: de 9 h 30 à 18 h 30
+balises: false
+---
+
+<section class="campagne-section campagne-etape res-section">
+  <div class="campagne-conteneur">
+    <div class="res-page">
+      {% include reservation/parcours.html surtitre="Questionnaire de santé" etape=1 libelles="Questionnaire|Inscription" %}
+      {% include reservation/questionnaire.html contexte="journee" intitule="Pour la journée de breathwork holotropique du samedi 30 janvier." evenements=page.evenements_maquette suite="/maquettes/reservation/questionnaire-journee-confirmation.html" %}
+    </div>
+  </div>
+</section>
+<script defer src="{{ site.baseurl }}/js/reservation.js"></script>

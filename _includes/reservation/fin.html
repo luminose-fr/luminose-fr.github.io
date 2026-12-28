@@ -1,0 +1,48 @@
+{% comment %}
+  Le bas d'une fin de parcours (corrections du 06/12/2026 ; proposition D du 09/12) :
+  d'abord la seule sortie, vers l'accueil du site, juste sous la carte qu'elle clôt ;
+  puis les évènements à venir, là où ils étaient déjà proposés (evenements="oui"). Le
+  haut (la barre à sa dernière étape, le titre à la coche, la carte et « La suite ») est
+  écrit dans chaque page : ses textes sont les siens.
+{% endcomment %}
+{% include reservation/sortie.html classe="res-fin-sortie-carte" %}
+{% if include.evenements == "oui" and site.evenements %}
+  {% assign evenements_futurs = site.evenements | where_exp: "evenements", "evenements.date_fin > site.time" %}
+  {% if evenements_futurs.size >= 1 %}
+  {% comment %} Le repère : un filet, interrompu par l'étoile à quatre branches. Il marque
+    le passage de la confirmation à la proposition (proposition D, 09/12/2026). {% endcomment %}
+  <div class="res-fin-repere" aria-hidden="true"><span></span></div>
+  {% include reservation/fin-evenements.html %}
+  {% endif %}
+{% endif %}
+{% comment %}
+  La date d'un rendez-vous, dans la carte : elle vient de l'adresse (event_start_time),
+  rien de personnel. Sans elle, la carte garde son message, sans date.
+{% endcomment %}
+<script>
+  (function () {
+    // Le rendez-vous et son questionnaire sont partis ensemble (?reserve=oui, 15/12/2026) :
+    // le titre dit ce qui compte, le rendez-vous réservé ; ouvert après le lien d'un
+    // e-mail, il garde « Votre questionnaire est bien arrivé ».
+    var titre = document.querySelector('[data-titre-reserve]');
+    if (titre && new URLSearchParams(location.search).get('reserve') === 'oui') titre.textContent = titre.dataset.titreReserve;
+    // Le règlement choisi (?reglement=…, 16/12/2026) choisit sa ligne de « La suite » ; sans
+    // lui (un lien d'e-mail, une séance offerte), la ligne d'avant reste.
+    var reglement = new URLSearchParams(location.search).get('reglement') || '';
+    if (!/^(carte|especes)$/.test(reglement)) reglement = '';
+    Array.prototype.forEach.call(document.querySelectorAll('[data-si-reglement]'), function (ligne) {
+      if (ligne.dataset.siReglement !== reglement) ligne.remove();
+    });
+    var zone = document.querySelector('[data-fin-date]');
+    if (!zone) return;
+    var debut = new URLSearchParams(location.search).get('event_start_time');
+    var date = debut ? new Date(debut) : null;
+    if (!date || isNaN(date)) return;
+    var jour = new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Paris' }).format(date);
+    var heures = new Intl.DateTimeFormat('fr-FR', { hour: 'numeric', minute: '2-digit', hour12: false, timeZone: 'Europe/Paris' }).format(date).split(':');
+    // Les insécables (17/12/2026) : « 21 décembre » et « 9 h 30 » ne se coupent pas.
+    jour = jour.replace(/(^|\D)1 /, '$11er ').replace(/(\d(?:er)?) /g, '$1\u00a0');
+    zone.querySelector('strong').textContent = jour.charAt(0).toUpperCase() + jour.slice(1) + ', à ' + Number(heures[0]) + '\u00a0h\u00a0' + heures[1];
+    zone.hidden = false;
+  })();
+</script>

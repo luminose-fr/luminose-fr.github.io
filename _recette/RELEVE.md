@@ -12,6 +12,10 @@ locale interceptée avant de partir et notée, dès le premier chargement.
   d'information, les questionnaires de santé, la découverte du breathwork.
 - **La fenêtre de rendez-vous** ouverte : les boutons `.bt-prise-rdv`,
   `#bt-choix-nouveau-client`, `[id^=bt-seance-]`.
+  *Depuis le 30/11/2026, cette fenêtre n'existe plus : les boutons `.bt-prise-rdv`
+  sont des liens vers l'aiguillage du rendez-vous, `/rendez-vous.html`, une page
+  parmi les autres, ou droit vers `/rendez-vous/rencontre.html`. L'essai en
+  navigateur suit ces liens et parcourt l'aiguillage écran par écran.*
 - **Les fenêtres et navigations** produites par script, notées.
 - **La lecture du code** — `js/luminose.js`, `_includes/`, `_layouts/` — pour ce
   qu'un parcours ne déclenche pas : les paiements, les préconnexions ajoutées au
@@ -29,8 +33,7 @@ locale interceptée avant de partir et notée, dès le premier chargement.
 | `assets.calendly.com`, `calendly.com` | script, feuille, cadre | sur presque toutes les pages ; la fenêtre de rendez-vous | **service** — bloqué |
 | `payment.stancer.com` | cadre, navigation | `payer-seance`, l'inscription à un stage : l'adresse vient de la réponse de l'API de gestion | **affichage**, par écart (03/12/2026) — `frame-src` seulement ; voir plus bas |
 | `js.stripe.com` | script | cité par le code de paiement | **service** — bloqué |
-| `sibforms.com`, `*.sibforms.com` (Brevo) | script ; envoi de formulaire | la lettre d'information (68 pages) | **service** — bloqué |
-| `www.google.com` | script | reCAPTCHA du formulaire Brevo | **service** — bloqué |
+| `api-recette.luminose.fr` | fetch | la lettre d'information (`POST /v1/newsletter`), depuis le 01/12/2026 : plus de formulaire Brevo ni de reCAPTCHA | **interne** — `connect-src`, l'API de gestion de recette |
 | `www.googletagmanager.com` | script | 80 pages | **service** — bloqué |
 | `api-eu.mixpanel.com`, `cdn.mxpnl.com` | xhr, script | 71 pages | **service** — bloqué |
 | `fast.fonts.net` | feuille | le comptage de licence de Fonts.com (les polices sont servies par le site) | **service** — bloqué |

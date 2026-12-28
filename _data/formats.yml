@@ -1,0 +1,10 @@
+# Ce qu'une adresse e-mail et un numéro de téléphone doivent être, pour tous les champs du
+# site (attribut `pattern`). Gestion applique les mêmes règles à la réception
+# (packages/contrat, briques.ts) : ce qui passe ici passe là-bas.
+#
+# E-mail : une extension d'au moins deux lettres (« .c » n'existe pas).
+email: |-
+  (?!\.)(?!.*\.\.)[A-Za-z0-9_'+\-\.]*[A-Za-z0-9_+\-]@(?:[A-Za-z0-9][A-Za-z0-9\-]*\.)+[A-Za-z]{2,}
+# Téléphone : dix chiffres en France, neuf après +33 ou 0033 ; ailleurs, l'indicatif du pays.
+telephone: |-
+  [ .\(\)\-]*(?:0[ .\(\)\-]*[1-9](?:[ .\(\)\-]*\d){8}|(?:\+|00)[ .\(\)\-]*3[ .\(\)\-]*3[ .\(\)\-]*0?[ .\(\)\-]*[1-9](?:[ .\(\)\-]*\d){8}|(?:\+|00)[ .\(\)\-]*(?!3[ .\(\)\-]*3)[1-9](?:[ .\(\)\-]*\d){7,14})[ .\(\)\-]*

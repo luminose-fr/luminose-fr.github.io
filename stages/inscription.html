@@ -1,0 +1,34 @@
+---
+layout: campagne
+title: "Inscription - Stage en groupe - Luminose"
+section: evenements
+sitemap: false
+balises: false
+---
+{% comment %}
+  L'inscription à un stage sans questionnaire de santé (méditation…), organisée sur le
+  site (un seul parcours, Florent, 07/12/2026 : respiration-holotropique/inscription-etape-1.html
+  en est la variante avec questionnaire) : la date, les coordonnées, puis le paiement
+  (inscription-etape-2.html), qui envoie l'inscription à gestion.
+{% endcomment %}
+{% include reservation/stages-du-site.html %}
+
+<section class="campagne-section campagne-etape res-section">
+  <div class="campagne-conteneur">
+    <div class="res-page">
+      {% if stages_site.size > 0 %}
+      {% include reservation/parcours.html surtitre="Inscription" etape=1 libelles="Inscription|Paiement|Confirmation" %}
+      {% include reservation/questionnaire.html contexte="groupe" questionnaire="non" intitule="Stage en groupe." choix="non" evenements=stages_site suite="/respiration-holotropique/inscription-etape-2.html" reel="oui" %}
+      {% else %}
+      <h1>Inscription à un stage</h1>
+      <p>L'inscription est impossible pour l'instant&nbsp;: aucun stage n'est ouvert sur le site.</p>
+      <div class="res-actions">
+        <a class="button is-primary" href="{{ site.baseurl }}/evenements.html">Voir l'agenda</a>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% if stages_site.size > 0 %}{% include reservation/scripts.html %}
+{% include reservation/inscription-suite.html sante="non" autre="/respiration-holotropique/inscription-etape-1.html" %}
+{% endif %}

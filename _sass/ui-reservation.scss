@@ -1,0 +1,1952 @@
+// ============================================
+// Réservation et questionnaire de santé — composants « res- ».
+// Branche parcours/reservation-questionnaire : d'abord servis par les maquettes
+// (maquettes/reservation/), puis par les vraies pages une fois validés.
+//
+// Le principe : UN sujet par écran. Chaque écran tient en quatre éléments, dans cet
+// ordre, et rien d'autre : la barre du parcours, un titre, le contenu, les boutons.
+// Ce qui a déjà été dit (la date réservée, l'avertissement, les coordonnées saisies
+// à la réservation) n'est pas répété sur les écrans suivants.
+//
+// LA RÈGLE DE CETTE FEUILLE : elle ne dessine rien que le site dessine déjà.
+// Titres, textes, liens, boutons, champs, aides, erreurs, étiquettes et radios portent
+// les classes du site (.button, .input.is-purple-bordered, .select, .textarea, .help,
+// .is-danger, .tag, .is-checkradio…) et en reçoivent l'apparence, thème sombre compris.
+// Ne vivent ici que : la mise en place (colonne, marges, rangées), et les trois choses
+// que le site n'a pas — la barre du parcours, l'enchaînement des écrans, le panneau
+// d'un écran (qui reprend le fond pâle et les blocs blancs de .light-bg / .white-bg).
+// Les actions sont des boutons ; les liens restent au texte courant.
+//
+// UNE EXCEPTION, décidée par Florent le 26/11/2026 : le choix du créneau reprend le
+// modèle des agendas en ligne — un calendrier du mois, puis les heures du jour. Le calendrier
+// est donc un quatrième élément propre à cette feuille ; il se dessine avec les
+// couleurs du panneau, et les heures restent des boutons du site.
+// ============================================
+@use "ui-variables" as v;
+@use "ui-theme" as t;
+@use "bulma-1.0.4/sass/utilities/mixins";
+
+// Les couleurs : celles du thème (_sass/ui-theme.scss), sous les noms de cette feuille.
+// L'habillage « astres » (Florent, 30/11/2026) : le ciel porte la progression ; le
+// contenu est fait de cartes. Dans un parcours, le titre de l'écran est sur le sol
+// (Florent, 02/12/2026) ; sur l'aiguillage, le titre reste dans le ciel.
+:root,
+[data-theme=dark],
+.theme-dark {
+  --res-titre: var(--fort);
+  --res-texte: var(--texte);
+  --res-accent: var(--texte);
+  --res-page: var(--fond);
+  --res-fond: var(--surface);
+  --res-fond-doux: var(--encart);
+  --res-trait: var(--trait);
+  --aig-courbe: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+// --- La page : une colonne étroite, centrée, qui commence juste sous le logo ---
+.campagne-section.res-section { padding-top: 0.5rem; }
+
+.res-page {
+  max-width: 34rem;
+  // Un écran court ne fait pas remonter le pied de page au milieu du téléphone.
+  min-height: 75vh;
+  min-height: 75svh;
+  margin: 0 auto;
+
+  // Le titre reçoit le focus à chaque changement d'écran, sans cadre.
+  h1:focus { outline: none; }
+}
+
+// Le reset de Bulma donne « display: block » aux sections : l'attribut hidden,
+// qui masque les écrans et les questions d'une autre version, doit l'emporter.
+.res-page [hidden] { display: none !important; }
+
+// Sans poids (:where) : les classes des paragraphes gardent la main sur leurs marges.
+:where(.res-page) p { margin: 0; }
+:where(.res-page) p + p { margin-top: 1rem; }
+
+// --- Le parcours : UNE barre pour deux niveaux (le site n'en a pas) ---
+// Chaque segment est une étape du parcours (rendez-vous, questionnaire, confirmation) ;
+// celui de l'étape en cours se remplit au fil des écrans du questionnaire. Pas de
+// second compteur dans la page.
+// Les traits restent collés en haut de l'écran quand la page défile ; les libellés,
+// eux, défilent : le repère tient en 4px et ne mange pas la hauteur qui reste quand
+// le clavier est ouvert.
+.res-parcours-traits,
+.res-parcours {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 0.375rem;
+}
+
+// Sur mobile, le site met « overflow-x: hidden » sur html ET sur body (ui-specifics) :
+// le body devient un conteneur de défilement qui ne défile jamais, et plus rien ne
+// peut se coller à l'écran. « clip » coupe le débordement de la même façon sans créer
+// ce conteneur. Limité aux pages qui portent la barre ; un navigateur qui ne connaît
+// pas :has() ou clip garde simplement une barre qui défile avec la page.
+body:has(.res-parcours-traits) { overflow-x: clip; }
+
+.res-parcours-traits {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  padding: 0.5rem 0 0.375rem;
+  // Opaque : le contenu passe dessous en défilant.
+  background-color: var(--res-page);
+}
+
+.res-parcours {
+  list-style: none;
+  margin: 0 0 2rem;
+  padding: 0;
+
+  // La taille des petits textes de la mise en page de campagne (son pied de page).
+  li {
+    min-width: 0;
+    font-size: 0.875rem;
+    line-height: 1.25;
+    color: var(--res-accent);
+
+    // Sur téléphone, quatre étapes tiennent à peine (19/12/2026) : « Questionnaire »
+    // débordait sur « Paiement ». Un corps plus petit, et un mot trop long se coupe à la
+    // ligne, avec un trait d'union, plutôt que de chevaucher l'étape voisine.
+    @media screen and (max-width: 768px) {
+      font-size: 0.75rem;
+      overflow-wrap: break-word;
+      hyphens: auto;
+    }
+  }
+
+  .est-en-cours { color: var(--res-titre); }
+
+  svg {
+    width: 0.75rem;
+    height: 0.75rem;
+    margin-right: 0.25rem;
+    vertical-align: -0.05em;
+  }
+}
+
+.res-parcours-trait {
+  display: block;
+  height: 4px;
+  border-radius: 2px;
+  background-color: var(--res-trait);
+  overflow: hidden;
+
+  span {
+    display: block;
+    width: 0;
+    height: 100%;
+    border-radius: 2px;
+    background-color: var(--res-accent);
+    transition: width 0.3s ease;
+  }
+
+  &.est-fait span { width: 100%; }
+}
+
+// --- Un écran : il glisse et s'efface en changeant ---
+.res-ecran {
+  transition: opacity 0.18s ease, transform 0.18s ease;
+
+  &.est-hors-champ {
+    opacity: 0;
+    transform: translateX(var(--res-decalage, 12px));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .res-ecran,
+  .res-parcours-trait span { transition: none; }
+  .res-ecran.est-hors-champ { transform: none; }
+}
+
+// Au-dessus du premier titre : ce pour quoi on s'inscrit, quand c'est déjà choisi.
+.res-contexte {
+  margin-bottom: 0.5rem;
+  font-size: 0.875rem;
+}
+
+// Le paragraphe qui suit le titre : la consigne de l'écran.
+.res-intro { margin-bottom: 1.5rem; }
+// Le titre d'un second groupe de champs sur le même écran (l'enfant, puis son parent).
+.res-intro-suite { margin-top: 2.25rem; }
+
+// Un texte déplié par un bouton, et une étiquette posée au-dessus d'un titre.
+.res-deplie { margin-top: 1rem; }
+
+// Ce qui déplie une précision : un lien dans la page, pas un bouton. L'attention va à la
+// réponse et à « Continuer » (Florent, 26/12/2026). La cible garde ses 44 px.
+.res-lien {
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+.res-avant-titre { margin-bottom: 1rem; }
+
+// Sur l'écran d'accueil, ce qui est réservé — la date, puis le nom de la réservation,
+// une ligne chacun : la couleur des textes forts du site.
+.res-date {
+  margin-bottom: 1rem;
+  color: var(--res-titre);
+
+  span { display: block; }
+  span:empty { display: none; }
+}
+
+// --- Un titre qui annonce une réussite : la coche à sa gauche, sur sa première ligne ---
+// Une coche au trait, sans disque, à l'encre forte (Florent, 17/12/2026) : le SVG de
+// _includes/coche.html. Le titre devient une rangée ; la coche reste au bord gauche de
+// la colonne, le texte se décale, et sa seconde ligne s'aligne sous lui. Calée sur la
+// ligne de base de la première ligne, puis descendue pour que son centre tombe sur la
+// hauteur des minuscules (1ex), quelle que soit la taille du titre. Les trois titres
+// de réussite du site : les parcours (res-titre-coche), et ceux des maquettes
+// (confirmation-titre, icon-text).
+h1.res-titre-coche,
+h1.confirmation-titre,
+h1.icon-text {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: baseline;
+  gap: 10px;
+
+  > .coche {
+    flex: none;
+    width: 28px;
+    height: 28px;
+    overflow: visible;
+    transform: translateY(calc((28px - 1ex) / 2));
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    color: var(--fort);
+  }
+
+  > span {
+    display: block;
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  // Sur un ciel de page (.ciel-page), le titre contourne la lune par un flottant : dans
+  // la rangée, il passe après le texte.
+  &::before { order: 1; }
+
+  @include mixins.tablet {
+    gap: 14px;
+
+    > .coche {
+      width: 34px;
+      height: 34px;
+      transform: translateY(calc((34px - 1ex) / 2));
+    }
+  }
+}
+
+// --- Les radios et la case du site (bulma-checkradio), inchangés à l'œil ---
+// Deux corrections, limitées à ces pages : le champ redevient atteignable au clavier
+// (la bibliothèque le met en display: none), et chaque réponse offre 44px au doigt.
+.res-page .is-checkradio[type=radio],
+.res-page .is-checkradio[type=checkbox] {
+  display: block;
+  width: 1px;
+  height: 1px;
+}
+
+.res-page .is-checkradio[type=radio] + label,
+.res-page .is-checkradio[type=checkbox] + label {
+  display: inline-block;
+  margin: 0;
+  padding: 0.625rem 0.5rem 0.625rem 2rem;
+  line-height: 1.5rem;
+}
+
+// Le rond et son point sont posés en absolu par la bibliothèque : une marge les
+// descend d'autant que le remplissage du libellé, sans toucher à leurs réglages.
+.res-page .is-checkradio[type=radio] + label::before,
+.res-page .is-checkradio[type=radio] + label::after,
+.res-page .is-checkradio[type=checkbox] + label::before,
+.res-page .is-checkradio[type=checkbox] + label::after { margin-top: 0.625rem; }
+
+.res-page .is-checkradio:focus-visible + label::before {
+  outline: 2px solid var(--res-titre);
+  outline-offset: 2px;
+}
+
+// --- Le panneau : ce qu'il y a à remplir, en blanc sur un fond pâle arrondi ---
+// Le fond pâle (.light-bg) et les blocs blancs (.white-bg) des formulaires du site,
+// à ses mesures : 0,75rem de marge intérieure sur téléphone, le rayon large de Bulma.
+// Un seul par écran ; les écrans de texte n'en ont pas.
+.res-panneau {
+  padding: 0.75rem;
+  border-radius: var(--bulma-radius-large);
+  background-color: var(--res-fond-doux);
+
+  // La question qui chapeaute une liste de réponses.
+  > .res-intro {
+    margin-bottom: 0.75rem;
+    color: var(--res-titre);
+  }
+
+  > :last-child { margin-bottom: 0; }
+}
+
+// --- Les questions de santé : un bloc blanc, une ligne pâle entre deux questions ---
+// Sur téléphone, Oui / Non passent SOUS le texte, comme sur le site aujourd'hui : la
+// question garde toute la largeur pour se lire. À partir de la tablette, la place
+// ne manque plus : réponses à droite, alignées en colonne.
+.res-lignes,
+.res-choix,
+.res-declaration {
+  border-radius: var(--bulma-radius-large);
+  background-color: var(--res-fond);
+  overflow: hidden;
+}
+
+.res-ligne {
+  padding: 0.75rem 0.75rem 0.25rem;
+
+  // Après une question visible seulement : une version du questionnaire en masque, et la
+  // première qui reste n'a pas de trait au-dessus d'elle (Florent, 27/12/2026).
+  &:not([hidden]) ~ & { border-top: 2px solid var(--res-fond-doux); }
+
+  .res-ligne-reponses { white-space: nowrap; }
+  .res-erreur { margin: 0 0 0.5rem; }
+}
+
+// --- Un choix dans une liste : une réponse par ligne, dans le même bloc blanc ---
+.res-choix {
+  .res-choix-option {
+    padding: 0 0.75rem;
+
+    &:not([hidden]) ~ .res-choix-option { border-top: 2px solid var(--res-fond-doux); }
+  }
+
+  .is-checkradio[type=radio] + label {
+    display: block;
+    padding-top: 0.75rem;
+    padding-bottom: 0.75rem;
+  }
+
+  .is-checkradio[type=radio] + label::before,
+  .is-checkradio[type=radio] + label::after { margin-top: 0.75rem; }
+
+  .res-choix-detail {
+    display: block;
+    font-size: 0.875rem;
+  }
+
+  .res-erreur {
+    margin: 0;
+    padding: 0.5rem 0.75rem 0.75rem;
+  }
+}
+
+// --- La déclaration : la case du site dans un bloc blanc, comme aujourd'hui ---
+.res-declaration { padding: 0.25rem 0.75rem; }
+
+// La déclaration, puis l'accord pour conserver les réponses : deux blocs séparés.
+.res-declaration + .res-declaration { margin-top: 0.75rem; }
+
+// Le bouton qui déplie les précisions sur les données, sous le panneau.
+.res-panneau + p { margin-top: 1rem; }
+// Un intertitre après un panneau (la commande de l'Oracle, 09/12/2026) : il s'en détache.
+// Un intertitre dans un écran (la commande de l'Oracle : coordonnées, livraison,
+// facturation) : sous le titre de l'écran, plus petit que lui, à la même distance de son
+// panneau (20/12/2026).
+.res-section .res-page form > h2,
+.res-section .res-page [data-facturation] > h2 {
+  margin-bottom: 1.25rem;
+  font-size: 1.5rem;
+}
+
+.res-panneau + h2 { margin-top: 2rem; }
+.res-panneau + [data-facturation] > h2 { margin-top: 2rem; }
+
+// --- Les champs : ceux du site (.input, .select, .textarea en .is-purple-bordered) ---
+// Seule la mise en place est d'ici : le libellé au-dessus du champ, jamais dedans.
+.res-champ {
+  margin-bottom: 1rem;
+
+  > label {
+    display: block;
+    margin-bottom: 0.375rem;
+    color: var(--res-titre);
+  }
+
+  .select,
+  .select select { width: 100%; }
+
+  // L'aide (.help du site) se lit entre le libellé et le champ.
+  > .help:not(.res-erreur) { margin: -0.125rem 0 0.375rem; }
+}
+
+.res-lignes + .res-champ { margin-top: 1.5rem; }
+.res-age { margin: 0 0 1rem; }
+
+.res-champs-ligne {
+  display: grid;
+  grid-template-columns: 7.5rem 1fr;
+  gap: 0 0.75rem;
+}
+
+.res-champ-court { max-width: 10rem; }
+
+// Code postal et ville sur une ligne à partir de la tablette seulement (Florent,
+// 16/12/2026, page de paiement) ; sur téléphone, chacun garde sa ligne. La colonne du
+// code postal tient « Indiquez votre code postal. » sur une ligne (19/12/2026) : à 10rem,
+// le message passait sur deux ou trois.
+.res-champs-ligne-large {
+  @include mixins.tablet {
+    display: grid;
+    grid-template-columns: 14rem 1fr;
+    gap: 0 0.75rem;
+
+    > .res-champ-court { max-width: none; }
+  }
+}
+
+// La civilité en trois pilules (Florent, 08/12/2026) : un groupe de boutons radio
+// (_includes/reservation/civilite.html). Chaque bouton couvre sa pilule, invisible ; la
+// pilule est le texte qui le suit.
+.res-champ-civilite {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+
+  > legend {
+    margin-bottom: 0.375rem;
+    padding: 0;
+    color: var(--res-titre);
+  }
+}
+
+.res-civilite {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.res-civilite-choix {
+  position: relative;
+  display: block;
+  cursor: pointer;
+
+  > input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  > span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 4.5rem;
+    height: 48px;
+    padding: 0 1rem;
+    border: 1px solid var(--trait-champ);
+    border-radius: 999px;
+    background-color: var(--surface);
+    color: var(--fort);
+    font-size: 1rem;
+    line-height: 1;
+    transition: background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+  }
+
+  &:hover > span { background-color: var(--encart); }
+
+  // Choisie : pleine, à l'encre forte.
+  > input:checked + span {
+    border-color: var(--fort);
+    background-color: var(--fort);
+    color: var(--sur-plein);
+    font-family: v.$family-medium;
+  }
+
+  // Le focus au clavier : la lueur diffuse des champs.
+  > input:focus-visible + span { box-shadow: var(--focus-lueur); }
+  > input:focus-visible:not(:checked) + span { border-color: var(--focus-trait); }
+
+  @media (prefers-reduced-motion: reduce) {
+    > span { transition: none; }
+  }
+}
+
+// En erreur : le contour d'alerte, à 2 px, sur les trois pilules.
+.res-champ-civilite.est-en-erreur .res-civilite-choix > span {
+  border-color: var(--alerte);
+  box-shadow: inset 0 0 0 1px var(--alerte);
+}
+.res-champ-civilite.est-en-erreur .res-civilite-choix > input:focus-visible + span {
+  box-shadow: inset 0 0 0 1px var(--alerte), var(--focus-lueur);
+}
+
+// La date de naissance : trois champs courts du site, côte à côte, chacun sous son
+// libellé — le pavé numérique d'un téléphone suffit à les remplir.
+.res-naissance {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+
+  legend {
+    margin-bottom: 0.375rem;
+    padding: 0;
+    color: var(--res-titre);
+  }
+
+  .res-naissance-champs {
+    display: grid;
+    grid-template-columns: 4.5rem 4.5rem 6.5rem;
+    gap: 0 0.75rem;
+  }
+
+  label.help { margin: 0 0 0.125rem; }
+
+  // Le message d'erreur n'élargit pas la colonne de la date : sur ordinateur, la
+  // profession garde la sienne.
+  > .res-erreur { width: 0; min-width: 100%; }
+}
+
+// --- Erreurs : dites à l'endroit où elles se corrigent ---
+// Le message est une aide du site en .is-danger, le champ porte .is-danger (le contour
+// rouge que le site lui donne déjà) : cette feuille ne fait que montrer ou cacher.
+.res-erreur { display: none; }
+
+.est-en-erreur {
+  > .res-erreur,
+  &.res-ligne .res-erreur { display: block; }
+}
+
+// --- Le bouton d'un écran : la suite (le retour est en haut, au-dessus du titre) ---
+// Ce sont les boutons du site, à leur taille ; seule leur mise en rangée est d'ici.
+.res-nav,
+.res-actions {
+  display: flex;
+  gap: 0.75rem;
+  margin-top: 2rem;
+}
+
+.res-nav {
+  .button.is-primary { flex: 1 1 auto; }
+}
+
+// La flèche du site (police « luminose »), celle du bouton « Retour » de la modale de
+// rendez-vous (ui-shared) : elle pointe à droite ; les flèches du calendrier s'en servent.
+@mixin fleche-du-site {
+  content: '\0042';
+  font-size: var(--bulma-size-7);
+  font-family: 'luminose';
+  font-style: normal;
+  font-weight: normal;
+  line-height: 1;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.res-nav + .help {
+  margin-top: 1rem;
+  text-align: center;
+}
+
+// Au récapitulatif, plusieurs textes et le paiement suivent le bouton : ils s'alignent à
+// gauche et gardent leur distance, même quand le premier est masqué (réservation faite).
+.res-nav ~ .help,
+.res-nav ~ [data-paiement],
+.res-nav ~ [data-paiement-ici] { margin-top: 1rem; }
+
+// Sous le bouton, la précision est centrée comme l'accusé de réception qu'elle suit.
+.res-nav ~ .res-savoir {
+  margin-top: 0.5rem;
+  text-align: center;
+
+  .res-lien { text-align: center; }
+}
+.res-nav + [data-reglement-carte] { text-align: left; }
+
+// Avant le dernier bouton : ce qu'il faut savoir avant d'envoyer (le remboursement
+// d'une journée), puis ce qui se passe pendant l'envoi — attente, échec.
+.res-avant-envoi,
+.res-envoi { margin-top: 1.5rem; }
+
+.res-envoi:focus { outline: none; }
+
+.res-avant-envoi + .res-nav,
+.res-envoi:not([hidden]) + .res-nav { margin-top: 1.5rem; }
+
+// Fin de parcours : les boutons s'empilent, le principal d'abord.
+.res-actions { flex-direction: column; }
+
+// --- Prendre un rendez-vous : le calendrier, les heures, le récapitulatif ---
+// Le modèle des agendas en ligne : les jours libres ressortent dans le mois ; un jour choisi
+// montre ses heures ; une heure choisie fait apparaître « Suivant » à côté d'elle.
+// Sur téléphone, les heures prennent la place du calendrier (data-vue, posé par
+// js/reservation-rdv.js) ; à partir de la tablette, elles viennent à sa droite.
+.res-etat { margin-top: 1.5rem; }
+.res-panneau-suite { margin-top: 1rem; }
+
+// Le mois et ses deux flèches.
+.res-cal-tete {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.res-cal-mois {
+  flex: 1 1 auto;
+  padding-left: 0.25rem;
+  color: var(--res-titre);
+}
+
+.res-page .button.res-cal-fleche {
+  flex: 0 0 auto;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+
+  &::before { @include fleche-du-site; }
+  &.res-cal-fleche-avant::before { transform: rotate(180deg); }
+}
+
+// Sept colonnes, du lundi au dimanche.
+.res-cal-semaine,
+.res-cal-jours {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 2px;
+}
+
+.res-cal-semaine {
+  margin-bottom: 0.25rem;
+  font-size: 0.75rem;
+  text-align: center;
+}
+
+// Un jour : un rond. Sans créneau, il n'est qu'un repère ; libre, il ressort en blanc
+// sur le fond pâle, comme tout ce qui se remplit dans un panneau ; choisi, il se remplit.
+.res-cal-jour {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 1;
+  width: 100%;
+  max-width: 3rem;
+  margin: 0 auto;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  font: inherit;
+  line-height: 1;
+  color: var(--res-texte);
+}
+
+span.res-cal-jour { opacity: 0.5; }
+
+button.res-cal-jour {
+  background-color: var(--res-fond);
+  font-weight: bold;
+  color: var(--res-titre);
+  cursor: pointer;
+
+  // Au doigt, le survol resterait accroché au jour qu'on vient de toucher.
+  @media (hover: hover) {
+    &:hover { box-shadow: inset 0 0 0 2px var(--res-accent); }
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--res-titre);
+    outline-offset: 2px;
+  }
+
+  &[aria-pressed="true"] {
+    background-color: var(--res-titre);
+    color: var(--res-page);
+  }
+}
+
+// Aujourd'hui : un point sous le chiffre.
+.res-cal-jour.est-aujourdhui::after {
+  content: '';
+  position: absolute;
+  bottom: 14%;
+  left: 50%;
+  width: 4px;
+  height: 4px;
+  margin-left: -2px;
+  border-radius: 50%;
+  background-color: currentColor;
+}
+
+.res-cal .help { margin-top: 0.75rem; }
+
+// Les heures du jour choisi : une par ligne, un bouton du site chacune.
+
+.res-heures-jour {
+  margin: 0 0 0.75rem;
+  color: var(--res-titre);
+
+  &:focus { outline: none; }
+}
+
+.res-heures-liste > .res-erreur { margin: 0 0 0.75rem; }
+
+.res-heure {
+  display: flex;
+  gap: 0.5rem;
+
+  & + & { margin-top: 0.5rem; }
+
+  .button {
+    flex: 1 1 0;
+    min-width: 0;
+    height: 2.75rem;
+  }
+
+  // L'heure est un radio du formulaire, et son libellé un bouton du site. Le site
+  // n'habille en blanc à bord violet que ses <a> et ses <button> : mêmes valeurs ici.
+  .res-heure-bouton {
+    border: 2px solid var(--res-trait);
+    box-shadow: none;
+    background-color: var(--res-fond);
+    color: var(--res-titre);
+
+    &:hover { border-color: var(--res-accent); }
+  }
+
+  // « Suivant » n'existe qu'à côté de l'heure choisie, qui se remplit comme le jour.
+  .res-heure-suivant { display: none; }
+  input:checked ~ .res-heure-suivant { display: inline-flex; }
+
+  input:checked + .res-heure-bouton {
+    border-color: var(--res-titre);
+    background-color: var(--res-titre);
+    color: var(--res-page);
+  }
+
+  input:focus-visible + .res-heure-bouton {
+    outline: 2px solid var(--res-titre);
+    outline-offset: 2px;
+  }
+}
+
+// Sur téléphone, un seul des deux à la fois ; et devant les heures, les phrases
+// d'introduction ont déjà été lues.
+@include mixins.mobile {
+  .res-creneau[data-vue="jour"] .res-heures,
+  .res-creneau[data-vue="heure"] .res-cal,
+  .res-creneau[data-vue="heure"] .res-intro { display: none; }
+}
+
+.res-recap {
+  margin: 0 0 0.75rem;
+  border-radius: var(--bulma-radius-large);
+  background-color: var(--res-fond);
+  overflow: hidden;
+  > div {
+    padding: 0.625rem 0.75rem;
+    &:not([hidden]) ~ div { border-top: 2px solid var(--res-fond-doux); }
+  }
+  dt { font-size: 0.875rem; }
+  dd {
+    margin: 0;
+    color: var(--res-titre);
+  }
+  .res-recap-detail {
+    display: block;
+    font-size: 0.875rem;
+    color: var(--res-texte);
+  }
+}
+
+// --- L'aiguillage : par où l'on entre dans la prise de rendez-vous (rendez-vous.html) ---
+// Il remplace la fenêtre qui s'ouvrait sur « Prendre un rendez-vous » (Florent,
+// 29/11/2026) : quatre écrans, ceux de la fenêtre, et leurs choix — un intitulé, une
+// précision, la durée, le tarif. Chaque choix est un lien : il mène à un autre écran de
+// la page, ou à la page d'un rendez-vous.
+//
+// Un écran à la fois, sans script. Chaque écran est une section qui a son ancre ; seule
+// celle que vise l'adresse s'affiche (:target), la première quand l'adresse n'en vise
+// aucune. Le bouton Précédent du navigateur et les liens directs en découlent. Le
+// retour est un lien au-dessus du titre, au nom de l'écran d'avant : il ajoute une page
+// à l'historique, comme tout lien. Un navigateur qui ne connaît pas :has() montre les
+// quatre écrans à la suite, et l'impression aussi : tout y reste lisible et utilisable.
+//
+// L'ancre de chaque écran est un élément vide, posé au-dessus du haut de la page : la
+// viser montre l'écran depuis le haut, logo visible (brief du 30/11/2026), sans
+// s'arrêter à mi-hauteur sur le titre.
+@media screen {
+  @supports selector(:has(*)) {
+    // L'ancre est posée au-dessus du haut de la page : la viser ramène au haut de la
+    // page, logo compris, quel que soit l'endroit où le choix a été fait.
+    .res-ancre {
+      position: absolute;
+      top: -6rem;
+      left: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .res-aiguillage > section { display: none; }
+
+    .res-aiguillage > .res-ancre:target + section,
+    .res-aiguillage:not(:has(> .res-ancre:target)) > section:first-of-type { display: block; }
+  }
+}
+
+.res-ancre:focus { outline: none; }
+
+// Quand les écrans se suivent, de l'air entre deux.
+@media print {
+  .res-aiguillage > section + section { margin-top: 3rem; }
+}
+
+@supports not selector(:has(*)) {
+  .res-aiguillage > section + section { margin-top: 3rem; }
+}
+
+// --- Les cartes de l'aiguillage (habillage « astres ») ---
+.res-aiguillage {
+  --aig-carte: 28px;
+  --aig-courbe: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+// Le contenu d'un écran arrive par un fondu bref, sans glissement ni cascade.
+@keyframes aig-arrivee {
+  from { opacity: 0; }
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  .res-aiguillage > section > * { animation: aig-arrivee 0.24s ease-out backwards; }
+}
+
+// Le titre de l'écran : un peu plus d'air dessous.
+.res-aiguillage h1 { margin-bottom: 1.5rem; }
+
+// Le retour : le nom de l'écran d'avant, au-dessus du titre. Le même dans l'aiguillage
+// et dans les parcours (_includes/reservation/retour.html, 17/12/2026), lien ou bouton :
+// le bouton perd tout ce qui le distinguerait d'un lien.
+.res-parent {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  margin: 0 0 0.125rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--res-accent);
+  font: inherit;
+  font-size: 0.9375rem;
+  line-height: 1.25;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+
+  &[hidden] { display: none; }
+
+  &:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+  &:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; border-radius: 4px; }
+
+  &::before {
+    content: "";
+    width: 0.4375rem;
+    height: 0.4375rem;
+    border: solid currentColor;
+    border-width: 0 0 1.5px 1.5px;
+    // transform plutôt que les propriétés rotate et translate : Chrome 102 ne les a pas.
+    transform: rotate(45deg);
+    transition: transform 0.16s var(--aig-courbe);
+  }
+
+  &:hover,
+  &:active { color: var(--res-titre); }
+
+  &:hover::before,
+  &:active::before { transform: translateX(-3px) rotate(45deg); }
+}
+
+// Le chevron d'un choix : un trait fin, sans pastille.
+.res-chevron {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  color: var(--res-accent);
+  transition: transform 0.16s var(--aig-courbe);
+
+  &::before {
+    content: "";
+    width: 0.5rem;
+    height: 0.5rem;
+    border: solid currentColor;
+    border-width: 1.5px 1.5px 0 0;
+    transform: translateX(-2px) rotate(45deg);
+  }
+}
+
+// --- Les deux portes du premier écran : des cartes, le nom en Abril, un chevron ---
+.res-portes {
+  display: grid;
+  gap: 0.875rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  > li { padding: 0; }
+  > li::before { content: none; }
+}
+
+// En position relative, la carte passe devant l'horizon du titre (h1::after), qui
+// déborde d'un pixel sous lui pour ne pas laisser de fente : sinon il mange le haut
+// de la carte collée au titre, et le liseré du survol s'y perd.
+.res-porte,
+.res-voie {
+  position: relative;
+  border: 0;
+  border-radius: var(--aig-carte);
+  background-color: var(--surface);
+  box-shadow: var(--ombre);
+  text-decoration: none;
+  transition: box-shadow 0.2s, transform 0.08s var(--aig-courbe);
+
+  &:hover { box-shadow: var(--ombre), inset 0 0 0 1px var(--trait-bouton); }
+  &:hover .res-chevron { transform: translateX(3px); }
+  &:active { transform: translateY(1px); }
+}
+
+.res-porte {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 92px;
+  padding: 0 1.5rem;
+  color: var(--fort);
+
+  &:hover { color: var(--fort); }
+}
+
+.res-porte-nom {
+  font-family: v.$family-serif;
+  font-size: 1.625rem;
+  line-height: 1.15;
+  color: var(--fort);
+}
+
+// --- Les séances et les lieux : une carte par choix ---
+// Le nom, la durée, la note ; à droite, le prix en Abril et le chevron.
+.res-groupe {
+  margin: 1.75rem 0 0.625rem 0.25rem !important;
+  color: var(--fort);
+  font-size: 0.9375rem;
+
+  h1 + & { margin-top: 0 !important; }
+}
+
+.res-voies {
+  display: grid;
+  gap: 0.875rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  > li { padding: 0; }
+  > li::before { content: none; }
+}
+
+.res-voie {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 1rem;
+  padding: 1.25rem 1.25rem 1.25rem 1.5rem;
+  color: var(--texte);
+
+  &:hover { color: var(--texte); }
+}
+
+.res-voie-nom,
+.res-voie-duree,
+.res-voie-note { display: block; }
+
+.res-voie-nom {
+  color: var(--fort);
+  font-family: v.$family-medium;
+  font-size: 1.0625rem;
+  line-height: 1.3;
+}
+
+.res-voie-duree {
+  margin-top: 0.125rem;
+  font-size: 0.9375rem;
+}
+
+.res-voie-note {
+  margin-top: 0.375rem;
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+// À droite : le tarif en haut, dans la police des titres ; le chevron en bas. Une
+// carte sans tarif (un lieu) garde son chevron au milieu.
+.res-voie-cote {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: space-between;
+
+  > .res-chevron:only-child { margin-block: auto; }
+}
+
+.res-voie-prix {
+  color: var(--fort);
+  font-family: v.$family-serif;
+  font-size: 1.5rem;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+// --- L'écran « Nouveau client » ---
+// Une seule action principale, dans sa carte ; la découverte est une carte à part, dessous
+// (Florent, 27/12/2026). Cette carte ne se touche pas : seul son bouton agit.
+.res-offre {
+  margin-top: 1.5rem;
+  padding: 1.5rem;
+  border-radius: var(--aig-carte);
+  background-color: var(--surface);
+  box-shadow: var(--ombre);
+}
+
+.res-aiguillage .res-offre-nom {
+  margin: 0;
+  color: var(--fort);
+  font-family: v.$family-serif;
+  font-size: 1.5rem;
+  font-weight: normal;
+  line-height: 1.2;
+}
+
+.res-offre-note { margin: 0.25rem 0 0 !important; }
+
+// Le bouton principal : celui du site, sur toute la largeur de sa carte.
+.res-aiguillage .button.is-primary.res-aiguillage-action {
+  display: flex;
+  box-sizing: border-box;
+  width: 100%;
+  height: auto;
+  min-height: 3.25rem;
+  margin-top: 1.25rem;
+}
+
+.res-aiguillage-suite {
+  margin-top: 0.75rem !important;
+  text-align: center;
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+  }
+}
+
+.res-aiguillage a:focus-visible {
+  outline: 2px solid var(--res-titre);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .res-porte,
+  .res-porte::before,
+  .res-porte::after,
+  .res-voie,
+  .res-chevron,
+  .res-parent::before { transition: none; }
+
+  .res-porte:active,
+  .res-voie:active { transform: none; }
+}
+
+@include mixins.tablet {
+  .campagne-section.res-section { padding-top: 1.5rem; }
+  .res-nav .button.is-primary { flex: 0 1 auto; min-width: 12rem; }
+  .res-panneau { padding: 1.5rem; }
+
+  .res-ligne {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    column-gap: 1.5rem;
+    padding: 0.5rem 0.75rem;
+
+    .res-ligne-reponses label:last-of-type { padding-right: 0; }
+    .res-erreur { grid-column: 1 / -1; margin: 0 0 0.25rem; }
+  }
+
+  .res-actions { flex-direction: row; }
+
+  // Le calendrier et les heures, côte à côte. La colonne des heures est là dès le
+  // départ : rien ne bouge quand un jour est choisi.
+  .res-creneau-choix {
+    display: grid;
+    // Le calendrier n'a pas besoin de toute la place : la colonne des heures en prend
+    // assez pour « Lundi 21 décembre » sur une ligne (Florent, 17/12/2026).
+    grid-template-columns: minmax(0, 1fr) 16rem;
+    gap: 0.75rem;
+    align-items: start;
+
+    .res-panneau { padding: 1rem; }
+  }
+  // Côte à côte, les deux panneaux partent de la même ligne : pas l'écart qui les
+  // sépare quand ils sont l'un sous l'autre (règle du ciel, plus loin : même poids).
+  .res-section .res-page .res-creneau-choix .res-panneau + .res-panneau { margin-top: 0; }
+  .res-recap > div {
+    display: grid;
+    grid-template-columns: 8rem 1fr;
+    column-gap: 1rem;
+    align-items: baseline;
+  }
+}
+
+// =====================================================================
+// Le ciel des parcours (habillage « astres », Florent, 30/11/2026)
+// =====================================================================
+// Sur l'aiguillage, tout ce qui précède le contenu est dans le ciel : le lien de
+// retour, le titre et sa petite lune ; puis l'horizon, le contenu en cartes.
+// Dans les étapes d'un parcours (Florent, 02/12/2026), le ciel ne porte que le logo, le
+// nom du parcours, les traits et les noms d'étapes, avec la lune ; l'horizon vient sous
+// les noms d'étapes ; le lien de retour et le titre de l'écran sont sur le sol, au-dessus
+// de la première carte : le titre change à chaque écran, c'est lui qui dit ce qu'on
+// demande, et il reste sous les yeux quand on regarde le formulaire.
+// Le ciel s'étend à toute la largeur de l'écran sans sortir du balisage : chaque
+// élément du ciel peint son fond au-delà de ses bords (border-image, « fill » et une
+// marge extérieure de 100vw). Dans les étapes d'un parcours, le ciel est compact ;
+// l'entrée du rendez-vous (l'aiguillage) garde le grand ciel.
+$ciel-plein: linear-gradient(var(--ciel-haut), var(--ciel-haut)) fill 0 / 0 / 0 100vw;
+
+.campagne-section.res-section {
+  padding: 0;
+  overflow-x: hidden;
+  overflow-x: clip;
+  background: var(--fond);
+}
+
+.res-section > .campagne-conteneur {
+  max-width: none;
+  padding: 0 var(--marge) 4rem;
+}
+
+.res-section .res-page {
+  position: relative;
+  max-width: 34rem;
+  margin: 0 auto;
+  padding: 0;
+
+  // Le ciel.
+  .res-surtitre,
+  .res-parcours-traits,
+  .res-parcours,
+  .res-parent,
+  h1 {
+    position: relative;
+    margin: 0;
+    border-image: $ciel-plein;
+    @include t.encre-du-ciel;
+  }
+
+  // Le nom du parcours, au-dessus des traits (Florent, 02/12/2026) : un paragraphe,
+  // pas un titre ; il ne change pas d'un écran à l'autre.
+  .res-surtitre {
+    padding: 0;
+    font-family: v.$family-sans-serif;
+    font-size: 0.9375rem;
+    line-height: 1.25;
+    color: var(--fort);
+
+    + .res-parcours-traits { padding-top: 0.375rem; }
+
+    // Jamais coupé (Florent, 20/12/2026) : un nom long (l'évènement et sa date) passe
+    // sur deux lignes plutôt que de finir en points de suspension.
+    > span { display: block; }
+
+    // Sur téléphone, la lune descend jusqu'à cette ligne : le texte s'arrête avant elle.
+    @media screen and (max-width: 768px) { > span { padding-right: 2.25rem; } }
+  }
+
+  .res-parcours-traits {
+    padding: 0.75rem 0 0.5rem;
+    background: transparent;
+  }
+
+  .res-parcours-trait { background-color: rgba(251, 239, 227, 0.26); }
+  .res-parcours-trait > span { background-color: #{v.$ivoire}; }
+
+  ol.res-parcours {
+    margin: 0;
+    padding: 0 0 0.25rem;
+
+    li { color: var(--texte); }
+    li.est-en-cours { color: var(--fort); }
+  }
+
+  // « Écran 2 sur 3 » : l'annonce que le script écrit (zone data-annonce) reste pour
+  // les lecteurs d'écran seuls ; la barre montre déjà l'avancement (Florent, 02/12/2026).
+
+  // Le lien de retour : un chevron fin et le libellé, sans pastille.
+  .res-parent {
+    display: flex;
+    align-items: center;
+    min-height: 48px;
+    padding: 0.75rem 0 0;
+    color: var(--texte);
+
+    &[hidden] { display: none; }
+
+    &:hover { color: var(--fort); }
+    &:focus-visible { outline-color: #{v.$ivoire}; }
+  }
+
+  h1 {
+    padding: 1.25rem 2.5rem calc(1.75rem + #{v.$horizon-telephone}) 0;
+    border-image: linear-gradient(180deg, var(--ciel-haut), var(--ciel-bas)) fill 0 / 0 / 0 100vw;
+    font-family: v.$family-serif;
+    font-weight: 400;
+    font-size: 2.125rem;
+    line-height: 1.1;
+    color: var(--fort);
+    text-wrap: balance;
+
+    // La petite lune.
+    &::before {
+      content: "";
+      position: absolute;
+      z-index: 2;
+      top: 0.5rem;
+      right: -54px;
+      width: 84px;
+      height: 84px;
+      border-radius: 50%;
+      background: rgba(251, 239, 227, 0.03);
+      box-shadow: inset 6px -5px 0 0 #{v.$ivoire};
+      pointer-events: none;
+    }
+
+    // L'horizon : le sol monte en arc sous le titre.
+    &::after {
+      content: "";
+      position: absolute;
+      left: calc(50% - 50vw);
+      bottom: -1px;
+      width: 100vw;
+      height: v.$horizon-telephone;
+      @include v.horizon(v.$horizon-telephone, $forme-seule: true);
+      background: var(--res-page);
+    }
+
+    + * { margin-top: 0; }
+  }
+
+  // Un titre qui annonce une réussite : la coche, sur le ciel.
+
+  .res-intro { color: var(--texte); }
+
+  // Dans les étapes d'un parcours : le ciel s'arrête aux noms d'étapes, qui portent la
+  // lune et l'horizon. Assez d'air sous les noms pour que l'arc ne les touche pas.
+  .res-parcours-traits {
+    padding-bottom: 0.25rem;
+
+    // La petite lune, à droite, au bord de la colonne, au-dessus des traits (à côté du
+    // nom du parcours, ou dans l'en-tête quand il n'y en a pas) : son croissant, en bas
+    // à gauche du disque, reste loin des textes. Quand les traits restent collés en
+    // haut de l'écran, elle passe au-dessus de lui, hors de vue.
+    &::before {
+      content: "";
+      position: absolute;
+      bottom: calc(100% - 0.25rem);
+      right: -40px;
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: rgba(251, 239, 227, 0.03);
+      box-shadow: inset 5px -4px 0 0 #{v.$ivoire};
+      pointer-events: none;
+    }
+  }
+
+  // Le bas du ciel, dans les étapes d'un parcours : les noms d'étapes portent l'horizon,
+  // avec assez d'air dessous pour que l'arc ne les touche pas.
+  ol.res-parcours:not(:last-child) {
+    padding-bottom: calc(0.25rem + #{v.$horizon-telephone-compact});
+    border-image: linear-gradient(180deg, var(--ciel-haut), var(--ciel-bas)) fill 0 / 0 / 0 100vw;
+
+    // L'horizon : le sol monte en arc sous les noms d'étapes.
+    &::after {
+      content: "";
+      position: absolute;
+      left: calc(50% - 50vw);
+      bottom: -1px;
+      width: 100vw;
+      height: v.$horizon-telephone-compact;
+      @include v.horizon(v.$horizon-telephone-compact, $forme-seule: true);
+      background: var(--res-page);
+    }
+  }
+
+  // Le titre de l'écran, sur le sol : l'encre du thème (les propriétés que le ciel
+  // redéfinit reviennent à celles de la page), Abril italique, 28 px, 20 px au-dessus
+  // de la première carte. Le lien de retour du premier écran, sur le sol aussi.
+  .res-parcours ~ h1,
+  .res-parcours ~ * h1,
+  .res-parcours ~ * .res-parent {
+    --fort: inherit;
+    --texte: inherit;
+    --trait: inherit;
+    --trait-champ: inherit;
+    --trait-bouton: inherit;
+    --sur-fort: inherit;
+    --sur-plein: inherit;
+    --encart: inherit;
+    --etiquette: inherit;
+    --alerte: inherit;
+    border-image: none;
+    color: var(--texte);
+  }
+
+  .res-parcours ~ h1,
+  .res-parcours ~ * h1 {
+    margin: 0 0 20px;
+    padding: 0.25rem 0 0;
+    font-size: 1.75rem;
+    line-height: 1.25;
+    color: var(--fort);
+
+    &::before,
+    &::after { content: none; }
+  }
+
+  // Le retour d'un écran de parcours : sur le sol, au-dessus du titre, à la même place
+  // sur chaque écran (17/12/2026).
+  .res-parcours ~ * .res-parent {
+    min-height: 44px;
+    padding-top: 0.25rem;
+
+    &:hover { color: var(--fort); }
+    &:focus-visible { outline-color: var(--fort); }
+  }
+  .res-parcours ~ * .res-parent:not([hidden]) ~ h1 { padding-top: 0; }
+
+  // Le contenu : des cartes.
+  // En position relative, comme les cartes du premier écran : devant l'horizon du titre.
+  .res-panneau {
+    position: relative;
+    padding: 1.25rem;
+    border-radius: 28px;
+    background-color: var(--surface);
+    box-shadow: var(--ombre);
+
+    + .res-panneau { margin-top: 1rem; }
+  }
+
+  label,
+  dt,
+  legend { color: var(--fort); }
+
+  // Une seule règle (Florent, 01/12/2026) : toute question ou étiquette — le libellé
+  // d'un champ, la légende d'un groupe, la question qui chapeaute des choix, celle
+  // d'une ligne du questionnaire — en encre forte, à la même taille ; le libellé d'un
+  // choix en encre forte, à la taille du texte ; toute aide ou explication en texte,
+  // à 15 px.
+  .res-champ > label,
+  legend,
+  label.help,
+  .res-panneau > .res-intro,
+  .res-ligne-question { color: var(--fort); font-size: 1.125rem; }
+
+  .is-checkradio + label { color: var(--fort); font-size: 1.125rem; }
+
+  .help:not(label):not(.is-danger):not(.res-erreur),
+  .res-choix-detail,
+  .res-recap-detail { color: var(--texte); font-size: 0.9375rem; }
+
+  // Le récapitulatif et les choix n'ont pas de fond à eux dans leur carte.
+  .res-recap,
+  .res-declaration,
+  .res-choix,
+  .res-lignes { background-color: transparent; border-radius: 0; }
+
+  .res-recap > div:not([hidden]) ~ div,
+  .res-ligne:not([hidden]) ~ .res-ligne,
+  .res-choix-option:not([hidden]) ~ .res-choix-option { border-top: 1px solid var(--trait); }
+
+  .res-recap dd { color: var(--fort); }
+  .res-recap-detail { color: var(--texte); }
+
+  // Les erreurs se voient : contour d'alerte de 2 px, message de 15 px.
+  .help.is-danger,
+  .res-erreur { color: var(--alerte); font-size: 0.9375rem; }
+
+  .input.is-danger,
+  select.is-danger,
+  .textarea.is-danger,
+  textarea.is-danger { border: 2px solid var(--alerte); }
+
+  // Les liens d'un texte : soulignés.
+  a:not(.button):not(.res-porte):not(.res-voie):not(.res-parent):not(.evenement):not(.res-fin-evenement) {
+    color: var(--fort);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+  }
+
+  // Le bouton d'un écran : l'action principale, en bouton plein de 56 px (le retour est
+  // en haut, au-dessus du titre).
+  .res-nav {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-top: 1.5rem;
+
+    .button.is-primary { flex: 1 1 auto; min-height: 56px; font-size: 1.0625rem; }
+  }
+
+  .res-aiguillage-action { min-height: 56px; font-size: 1.0625rem; }
+
+  // « La réservation ne répond pas », « Aucun créneau » : un encart, pas une ligne en
+  // petit ; celui de la panne cerclé de la couleur d'alerte.
+  .res-etat[data-rdv-panne],
+  .res-etat[data-rdv-vide] {
+    margin-top: 1.25rem;
+    padding: 1.25rem;
+    border-radius: 24px;
+    background: var(--surface);
+    box-shadow: var(--ombre);
+
+    a:not(.button) { padding-block: 0.7rem; }
+    .help.is-danger { margin: 0 0 0.5rem; font-size: 1.0625rem; }
+  }
+
+  .res-etat[data-rdv-panne] { box-shadow: inset 0 0 0 2px var(--alerte), var(--ombre); }
+
+  .res-etat-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1rem;
+  }
+
+  // Le calendrier : des jours ronds. Un jour sans créneau n'est qu'un chiffre atténué ;
+  // un jour libre, un bouton cerclé et teinté ; le jour choisi, un disque plein.
+  .res-cal-mois { font-family: v.$family-serif; font-size: 1.375rem; color: var(--fort); }
+
+  .button.res-cal-fleche { width: 44px; min-height: 44px; padding: 0; }
+
+  // La flèche désactivée (le mois en cours, au plus tôt) : ni fond ni cercle, le
+  // chevron à 30 % — elle ne doit pas attirer l'œil plus que la flèche active.
+  .button.res-cal-fleche[disabled],
+  .button.res-cal-fleche:disabled {
+    background: transparent;
+    box-shadow: none;
+    opacity: 1;
+
+    &::before { opacity: 0.3; }
+  }
+
+  .res-cal-semaine { color: var(--texte); }
+
+  .res-cal-jour { color: var(--fort); }
+
+  // Un jour sans créneau : le chiffre seul, atténué mais lisible (3:1 sur la carte).
+  span.res-cal-jour { color: var(--jour-pris); opacity: 1; }
+
+  // Un jour libre : un fond teinté, un cercle (3:1 sur la carte), le chiffre en Medium.
+  button.res-cal-jour {
+    background-color: var(--jour-libre);
+    box-shadow: inset 0 0 0 1px var(--jour-libre-trait);
+    font-family: v.$family-medium;
+    font-weight: 400;
+
+    @media (hover: hover) {
+      &:hover { box-shadow: inset 0 0 0 1px var(--fort); }
+    }
+
+    &[aria-pressed="true"] {
+      background-color: var(--fort);
+      box-shadow: none;
+      color: var(--sur-fort);
+    }
+  }
+
+  .res-heures-jour { color: var(--fort); }
+
+  // Les heures : des pilules au trait léger ; l'heure choisie se remplit (un bouton
+  // radio coché).
+  .res-heure .button { height: auto; min-height: 48px; }
+
+  .res-heure .res-heure-bouton {
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    box-shadow: inset 0 0 0 1px var(--trait-bouton);
+    color: var(--fort);
+
+    &:hover { box-shadow: inset 0 0 0 1px var(--fort); }
+  }
+
+  .res-heure input:checked + .res-heure-bouton {
+    background-color: var(--fort);
+    box-shadow: none;
+    color: var(--sur-fort);
+  }
+
+  .res-heure input:focus-visible + .res-heure-bouton { outline: 2px solid var(--fort); outline-offset: 3px; }
+}
+
+// La seule sortie d'un parcours : un lien, souligné comme tout lien d'un texte, 44 px au
+// doigt. Pour toute page de parcours : un état d'arrêt (panne, échec) la porte aussi.
+.res-section .res-page .res-fin-sortie {
+  margin-top: 2.5rem;
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}
+
+// =====================================================================
+// La fin d'un parcours (corrections du 06/12/2026)
+// =====================================================================
+// Une seule forme pour toutes les fins : la barre à sa dernière étape, remplie ; le
+// titre sur le sol, avec la coche ; la carte (la date d'un rendez-vous en grand, puis le
+// message) ; « La suite » en disques numérotés reliés par le fil pointillé ; les
+// évènements à venir là où ils l'étaient ; une seule sortie, vers l'accueil.
+.res-section .res-page.res-fin {
+  .insecable { white-space: nowrap; }
+
+  .res-fin-carte > :last-child { margin-bottom: 0; }
+
+  .res-fin-date strong {
+    font-family: v.$family-serif;
+    font-weight: 400;
+    font-size: 1.75rem;
+    line-height: 1.2;
+    color: var(--fort);
+  }
+
+  .res-fin-suite { margin-top: 2.25rem; }
+
+  .res-fin-suite h2 { margin: 0 0 1.25rem; font-size: 1.5rem; }
+
+  .res-fin-suite ol {
+    counter-reset: etape;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    li {
+      counter-increment: etape;
+      position: relative;
+      margin: 0;
+      padding: 0.375rem 0 1.5rem 3.5rem;
+      color: var(--texte);
+
+      &:last-child { padding-bottom: 0; }
+
+      &::before {
+        content: counter(etape);
+        position: absolute;
+        left: 0;
+        top: 0;
+        display: grid;
+        place-items: center;
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        background-color: var(--fort);
+        color: var(--sur-fort);
+        font-family: v.$family-medium;
+        font-size: 1rem;
+      }
+
+      &::after {
+        content: "";
+        position: absolute;
+        left: 18px;
+        top: 40px;
+        bottom: 2px;
+        border-left: 1.5px dotted var(--trait-champ);
+      }
+
+      &:last-child::after { display: none; }
+
+      // Une étape seule ne se numérote pas (corrections du 07/12/2026) : ni disque, ni fil.
+      &:only-child {
+        padding: 0;
+
+        &::before { content: none; }
+      }
+    }
+  }
+
+  // La confirmation tient dans une seule carte (proposition D, Florent, 09/12/2026) : la
+  // date, le message, un filet, puis « La suite », son titre en Futura Medium, petit.
+  // Les étapes gardent leurs disques et leur fil.
+  .res-fin-carte > .res-fin-suite {
+    margin-top: 1.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--trait);
+
+    h2 {
+      margin: 0 0 1rem;
+      font-family: v.$family-medium;
+      font-style: normal;
+      font-size: 1rem;
+      line-height: 1.4;
+      color: var(--fort);
+    }
+  }
+
+  // Juste sous la carte, qu'elle clôt (proposition D, 09/12/2026).
+  .res-fin-sortie.res-fin-sortie-carte { margin-top: 0.75rem; }
+
+  // Le repère qui marque le passage aux évènements (proposition D, 09/12/2026) : 56 px
+  // d'air, un filet sur la largeur de la colonne, interrompu au centre par l'étoile à
+  // quatre branches, puis 30 px d'air. Décoratif.
+  .res-fin-repere {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin: 3.5rem 0 1.875rem;
+
+    &::before,
+    &::after {
+      content: "";
+      flex: 1;
+      border-top: 1px solid var(--trait);
+    }
+
+    > span {
+      flex: none;
+      width: 14px;
+      height: 14px;
+      background-color: var(--texte);
+      opacity: 0.7;
+      clip-path: v.$etoile;
+    }
+  }
+
+  // Les évènements à venir (proposition D, 09/12/2026) : une liste compacte, qui ne
+  // ressemble pas à la carte de la confirmation. Un seul cadre au trait, sans fond ni
+  // ombre ; une ligne par évènement, un lien entier, séparées par un filet.
+  .res-fin-evenements {
+    h2 {
+      margin: 0 0 1rem;
+      font-size: 1.375rem;
+      line-height: 1.2;
+    }
+
+    ul {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      border: 1px solid var(--trait);
+      border-radius: 24px;
+    }
+
+    li { margin: 0; }
+    li + li { border-top: 1px solid var(--trait); }
+
+    a.res-fin-evenement {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      min-height: 44px;
+      padding: 0.875rem 1rem 0.875rem 1.25rem;
+      color: var(--fort);
+      text-decoration: none;
+
+      &:hover .res-fin-evenement-titre { text-decoration: underline; }
+      &:hover .res-chevron { transform: translateX(3px); }
+      &:focus-visible { outline-offset: -3px; }
+    }
+
+    li:first-child a:focus-visible { border-radius: 24px 24px 0 0; }
+    li:last-child a:focus-visible { border-radius: 0 0 24px 24px; }
+    li:only-child a:focus-visible { border-radius: 24px; }
+
+    .res-chevron { color: var(--fort); }
+  }
+
+  // À gauche, le jour en Abril et le mois abrégé dessous, sans disque.
+  .res-fin-evenement-date {
+    flex: 0 0 2.5rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    line-height: 1;
+  }
+
+  .res-fin-evenement-jour {
+    font-family: v.$family-serif;
+    font-size: 1.5rem;
+    color: var(--fort);
+  }
+
+  .res-fin-evenement-mois {
+    margin-top: 0.25rem;
+    font-size: 0.75rem;
+    color: var(--texte);
+  }
+
+  // Au milieu, le titre en encre forte, l'horaire et le lieu en petit dessous.
+  .res-fin-evenement-texte {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+  }
+
+  .res-fin-evenement-titre { color: var(--fort); line-height: 1.3; }
+
+  .res-fin-evenement-detail {
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: var(--texte);
+  }
+
+  // Sous le cadre, l'agenda.
+  .res-fin-agenda {
+    margin: 0.5rem 0 0;
+
+    a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+    }
+  }
+}
+
+// =====================================================================
+// À partir de 769 px : une colonne centrée ; le ciel et l'horizon sur toute la largeur
+// =====================================================================
+// --- Les coordonnées sur deux colonnes, à partir de 769 px (Florent, 01/12/2026) ---
+// Prénom et Nom, puis E-mail et Téléphone, deux colonnes égales, 16 px entre elles.
+// Chaque champ prend quatre rangées de la grille (sous-grille) : le libellé, le champ,
+// l'aide (passée sous le champ), l'erreur. Les deux champs d'une ligne partagent ces
+// rangées : l'aide du téléphone ne décale pas son champ, et une erreur agrandit la
+// rangée des deux sans déplacer le champ voisin. L'ordre de lecture et de tabulation
+// est celui du balisage.
+@include mixins.tablet {
+  .res-section .res-page .res-coordonnees {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 16px;
+
+    // Aucune marge sur un champ en sous-grille : Safari ne la comptait pas de la même
+    // façon d'un chargement à l'autre, et la carte changeait de hauteur (21/12/2026).
+    // L'écart entre deux lignes de champs passe au-dessus du libellé, dès la deuxième.
+    > .res-champ {
+      display: grid;
+      grid-row: span 4;
+      grid-template-rows: subgrid;
+      row-gap: 0;
+      margin-bottom: 0;
+
+      > label { grid-row: 1; align-self: end; }
+      > .input,
+      > .select { grid-row: 2; }
+      > .help:not(.res-erreur) { grid-row: 3; margin: 0.375rem 0 0; }
+      > .res-erreur { grid-row: 4; }
+    }
+    > .res-champ:not(.res-champ-civilite) ~ .res-champ:not(.res-champ-civilite) ~ .res-champ > label { padding-top: 1rem; }
+
+    // Le champ court (l'âge de l'enfant) garde sa largeur dans sa colonne.
+    > .res-champ-court { max-width: none; }
+    > .res-champ-court > .input { max-width: 10rem; }
+
+    // La civilité : sur sa ligne, juste avant le prénom et le nom (Florent, 03/12/2026).
+    // Un fieldset, dont la légende n'entre pas dans une grille : le bloc s'empile, et sa
+    // légende a la hauteur d'un libellé.
+    > .res-champ-civilite { display: block; grid-column: 1 / -1; }
+  }
+
+  // Les pilules de la civilité : 52 px à partir de 769 px, 72 px de large au moins.
+  .res-civilite-choix > span { height: 52px; }
+
+  // Florent, 08/12/2026 : la civilité (la largeur de ses pilules), puis le prénom et le
+  // nom en deux colonnes égales ; l'e-mail et le téléphone en deux moitiés égales. Cinq
+  // colonnes : C, 1fr, Y, 1fr, Y, où Y = (C - l'écart) / 2. Le prénom prend 1fr + Y, le
+  // nom autant ; l'e-mail C + 1fr, le téléphone Y + 1fr + Y, autant. C : trois pilules de
+  // 4,5 rem et deux écarts de 8 px (14,5 rem) ; l'écart des colonnes : 1 rem. Sans :has(),
+  // la mise en page d'au-dessus reste.
+  .res-section .res-page .res-coordonnees:has(> .res-champ-civilite:first-child) {
+    grid-template-columns: 14.5rem minmax(0, 1fr) 6.75rem minmax(0, 1fr) 6.75rem;
+    column-gap: 1rem;
+
+    > .res-champ-civilite { grid-column: 1; }
+    > .res-champ-civilite .res-civilite { flex-wrap: nowrap; }
+    > .res-champ-civilite .res-civilite-choix > span { width: 4.5rem; padding: 0; }
+    > .res-champ:nth-child(2) { grid-column: 2 / 4; }
+    > .res-champ:nth-child(3) { grid-column: 4 / 6; }
+    > .res-champ:nth-child(4) { grid-column: 1 / 3; }
+    > .res-champ:nth-child(5) { grid-column: 3 / 6; }
+  }
+
+  // La date de naissance et la profession sur une ligne (Florent, 08/12/2026).
+  .res-section .res-page [data-ecran="vous"] > .res-panneau {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 16px;
+    align-items: end;
+
+    > .res-champ { margin-bottom: 0; }
+    // La civilité, quand elle y passe (le prénom vient de la réservation) : seule sur sa ligne.
+    > .res-champ-civilite { grid-column: 1 / -1; margin-bottom: 1rem; }
+    // L'invitation à appeler, avant 16 ans : sa propre ligne, sous les deux champs.
+    > .res-age { grid-column: 1 / -1; order: 1; margin: 1rem 0 0; }
+  }
+}
+
+@include mixins.tablet {
+  // Le logo des parcours sur la colonne (Florent, 02/12/2026) : le conteneur de
+  // l'en-tête prend la largeur et le centrage de la colonne ; le dessin du logo commence
+  // au bord de son image, sans retrait, et s'aligne ainsi sur le titre. Gabarits
+  // campagne (pages en « res-section ») et essentiel ; la page de campagne n'est pas
+  // concernée. Sous 769 px, rien ne change.
+  .parcours-colonne .campagne-entete .campagne-conteneur {
+    max-width: v.$colonne-parcours;
+    margin-inline: auto;
+  }
+
+  .res-section > .campagne-conteneur { padding-bottom: 5rem; }
+
+  .res-section .res-page.res-fin .res-fin-evenements h2 { font-size: 1.625rem; }
+
+  .res-section .res-page {
+    max-width: v.$colonne-parcours;
+
+    h1 {
+      padding: 1.5rem 4rem calc(2rem + #{v.$horizon-ordinateur}) 0;
+      font-size: 2.75rem;
+
+      &::before { top: 0; right: -6.5rem; width: 124px; height: 124px; box-shadow: inset 8px -7px 0 0 #{v.$ivoire}; }
+      &::after { height: v.$horizon-ordinateur; @include v.horizon(v.$horizon-ordinateur, $forme-seule: true); }
+    }
+
+    .res-parcours-traits { padding-top: 1.25rem; }
+
+    .res-surtitre {
+      padding-top: 0.25rem;
+      font-size: 1.0625rem;
+
+      + .res-parcours-traits { padding-top: 0.5rem; }
+    }
+
+    // Entre 769 et 1000 px, la marge est étroite : la lune s'en rapproche, pour rester à l'écran.
+    .res-parcours-traits::before { right: calc(-1 * min(7rem, var(--marge) + 1rem)); width: 96px; height: 96px; box-shadow: inset 7px -6px 0 0 #{v.$ivoire}; }
+
+    ol.res-parcours:not(:last-child) {
+      padding-bottom: calc(0.5rem + #{v.$horizon-ordinateur-compact});
+
+      &::after { height: v.$horizon-ordinateur-compact; @include v.horizon(v.$horizon-ordinateur-compact, $forme-seule: true); }
+    }
+
+    .res-parcours ~ h1,
+    .res-parcours ~ * h1 {
+      padding-top: 0.5rem;
+      font-size: 2.125rem;
+    }
+
+    .res-intro { font-size: 1.0625rem; }
+
+    .res-panneau { padding: 1.75rem; border-radius: 32px; }
+
+    // L'action à droite, à sa largeur.
+    .res-nav .button.is-primary { flex: 0 1 auto; min-width: 15rem; margin-left: auto; }
+  }
+}
+
+@media print {
+  .res-section .res-page {
+    .res-surtitre,
+    .res-parcours-traits,
+    .res-parcours,
+    .res-parent,
+    h1 {
+      border-image: none;
+      --fort: #2A1845;
+      --texte: #2A1845;
+    }
+
+    h1::before,
+    h1::after,
+    .res-parcours-traits::before,
+    ol.res-parcours::after { display: none; }
+  }
+}
+
+
+// --- Le paiement dans la page (js/paiement.js) ---
+// La page de paiement de Stancer, dans une fenêtre intégrée — sur ordinateur seulement (sur
+// téléphone, elle s'ouvre en plein écran) : sans cadre, toute la largeur de la colonne,
+// assez haute pour le formulaire et la validation de la banque ; puis js/paiement.js pose
+// la hauteur que Stancer annonce.
+.paiement-cadre-conteneur { margin: 1rem 0; }
+.paiement-cadre {
+  display: block;
+  width: 100%;
+  height: 820px;
+  border: 0;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 0 0 1px #E8DEF6; // la bordure claire de la palette d’interface
+}
+// Le repli, mis en avant quand la validation de la banque tarde dans la fenêtre.
+.est-mis-en-avant { font-weight: 700; }
+
+// Le code promo d'une journée (02/12/2026) : le champ et « Appliquer » sur une ligne ;
+// le bouton passe dessous sur un écran étroit.
+.res-code-promo {
+  > label { display: block; margin-bottom: 0.5rem; color: var(--fort); font-size: 1.125rem; }
+  .res-code-promo-ligne { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .res-code-promo-ligne .input { flex: 1 1 12rem; }
+  .res-code-promo-ligne .button { flex: 0 0 auto; }
+  .res-code-ok { margin-top: 0.5rem; color: var(--fort); font-size: 0.9375rem; font-weight: 600; }
+  .help.is-danger { margin-top: 0.5rem; }
+}
+
+// Le créneau ou la place gardés quinze minutes (js/blocage.js, 15/12/2026) : une ligne
+// discrète sous le choix, sur l'accueil du questionnaire et avant l'envoi.
+.res-garde {
+  margin: 0.75rem 0 1rem;
+  font-size: 0.9rem;
+  color: var(--res-titre);
+}
+
+// Sa ligne est réservée tant que gestion n'a pas répondu (21/12/2026) : le texte arrive
+// sans pousser le formulaire.
+.res-garde[data-en-attente] { visibility: hidden; }

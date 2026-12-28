@@ -17,14 +17,14 @@ class BoutonEchangeOffertTag < Liquid::Tag
     	extra_classes = extra_classes_array.join(' ')
 	end
 
-	href = ""
+	# Droit à la réservation de l'échange, sans passer par l'aiguillage.
+	href = context.environments.first["site"]["baseurl"].to_s + "/rendez-vous/rencontre.html"
 	default_classes = "button bt-prise-rdv"
 
 	# Write the output HTML string
 	output = '<a class="' + default_classes + ' ' + extra_classes + '" '
 	output += 'href="' + href + '" '
 	output += 'data-track="bt_echange_offert" '
-	output += 'data-panel="nouveau-client" '
 	output += '>'
 	output += 'Réserver mon échange offert'
 	output += '</a>'

@@ -1,0 +1,31 @@
+{% comment %}
+  Le bloc d'inscription d'une page d'évènement : celui du site, à l'identique
+  (contenu-evenement.html : .purple-border.inscription-rapide, ses étiquettes, son
+  bouton « S'inscrire »). Rien ne change à l'œil ; seule la destination du bouton
+  dépend de la case « Questionnaire de santé » de l'évènement :
+  - journée du site : l'inscription, qui contient le questionnaire si la case est cochée ;
+  - journée chez un organisateur, case cochée (externe-questionnaire) : le questionnaire
+    d'abord, qui renvoie ensuite chez l'organisateur — une aide le dit sous le bloc ;
+  - journée chez un organisateur, case décochée (externe) : son site, comme aujourd'hui.
+  Paramètres : variante, date, heure, lien (inscription), lien_questionnaire.
+{% endcomment %}
+{% assign variante = include.variante %}
+{% if variante == "complet" %}
+<div class="purple-border inscription-rapide">
+  <p class="notification">L'inscription est impossible car l'évènement est complet</p>
+</div>
+{% else %}
+<div class="purple-border inscription-rapide">
+  <span class="valeur is-styled-tag">{{ include.date }}</span> <span class="valeur is-styled-tag">{{ include.heure }}</span>
+  {% if variante == "externe-questionnaire" %}
+  <a href="{{ include.lien_questionnaire }}" class="button is-primary" data-track="bt_inscription_externe">S'inscrire</a>
+  {% elsif variante == "externe" %}
+  <a href="{{ include.lien }}" target="_blank" class="button is-primary" data-track="bt_inscription_externe">S'inscrire</a>
+  {% else %}
+  <a href="{{ include.lien }}" class="button is-primary" data-track="bt_inscription_breathwork">S'inscrire</a>
+  {% endif %}
+</div>
+{% if variante == "externe-questionnaire" %}
+<p class="help">L'inscription commence par le questionnaire de santé, obligatoire avant le stage. Elle se termine sur le site de l'organisateur.</p>
+{% endif %}
+{% endif %}

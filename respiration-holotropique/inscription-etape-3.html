@@ -1,30 +1,65 @@
 ---
-layout: default
-title: Inscription journée de Respiration Holotropique
+layout: campagne
+title: Inscription à un stage de respiration holotropique
 section: evenements
-layout_remove_florent: true
-layout_remove_newsletter: true
 sitemap: false
 ---
-
-<section class="section article confirmation">
-    <div class="container">
-        <div class="content">
-            <div class="columns is-multiline is-centered">
-                <div class="column is-12-mobile is-12-tablet is-7-desktop is-7-widescreen is-7-fullhd ">
-                    <div class="purple-border">
-                        <div class="block">
-                            <h1 class="icon-text"><i class="icon icon-confirmation"></i> Votre inscription est terminée !</h1>
-                            <p>Vous allez recevoir un email de confirmation.</p>
-                            <p>Vous recevrez un rappel par e-mail ainsi que plus de détails sur les aspects pratiques une semaine avec la date de l'atelier.</p>
-                            <div class="light-bg">
-                                <h3>Important</h3>
-                                <p>S'il s'agit de <strong>votre première respiration holotropique avec moi</strong>, je vous contacterai pour faire un entretien d'environ 20 min (téléphone ou visio).</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div> 
+{% comment %}
+  La fin de l'inscription à une journée de breathwork holotropique, après le paiement
+  (ou une inscription sans rien à payer). Une fin de parcours (corrections du
+  06/12/2026) : la barre remplie, le titre à la coche, la carte, « La suite », une
+  seule sortie. Textes validés par Florent le 07/12/2026.
+{% endcomment %}
+{% include reservation/fin-garde.html vers="/evenements.html" %}
+<section class="campagne-section campagne-etape res-section">
+  <div class="campagne-conteneur">
+    <div class="res-page res-fin">
+      {% include reservation/parcours.html surtitre="Inscription" etape=3 libelles="Inscription|Paiement|Confirmation" avancement=100 suite="Confirmation" fin="oui" %}
+      <h1 class="res-titre-coche">{% include coche.html %}<span>Votre inscription est confirmée</span></h1>
+      <div class="res-panneau res-fin-carte">
+        <p class="res-fin-date" data-si-stage hidden><strong data-stage></strong></p>
+        <p>Vous allez recevoir un e-mail de confirmation.</p>
+        <div class="res-fin-suite">
+          <h2>La suite</h2>
+          <ol>
+            <li>Une à deux semaines avant le stage, vous recevez un rappel par e-mail, avec les détails pratiques.</li>
+            <li data-si-questionnaire hidden>Ce sera <strong>votre premier breathwork holotropique avec moi</strong>&nbsp;: un entretien préalable est nécessaire avant le stage, sauf si nous l'avons déjà fait. Je vous appelle pour cet entretien, d'environ 20&nbsp;minutes, par téléphone ou en visio.</li>
+          </ol>
         </div>
+      </div>
+      {% include reservation/fin.html %}
     </div>
+  </div>
 </section>
+{% comment %}
+  Le stage, dans la carte et le sur-titre : l'évènement et sa date, gardés dans l'onglet
+  par la page du paiement (corrections du 07/12/2026). La ligne du premier breathwork
+  ne vaut que pour un stage qui demande le questionnaire de santé, et pour qui a répondu
+  n'avoir jamais pratiqué avec Florent (26/12/2026) : le paiement garde l'évènement et
+  cette réponse, et la table ci-dessous dit quel stage le demande. L'e-mail de
+  confirmation dit la même chose. Sans l'évènement (un
+  paiement fait depuis le lien d'un e-mail), la ligne ne s'affiche pas.
+{% endcomment %}
+{% include reservation/stages-du-site.html %}
+<script>
+  (function () {
+    var sante = { {% for e in stages_site %}{% capture qs %}{% include reservation/stage-sante.html stage=e %}{% endcapture %}{% if qs contains "oui" %}{{ e.notion_page_id | jsonify }}: true, {% endif %}{% endfor %}"": false };
+    var texte = null, evenement = null, premiere = null;
+    try {
+      texte = sessionStorage.getItem('luminose_inscription_surtitre');
+      evenement = sessionStorage.getItem('luminose_inscription_evenement');
+      premiere = sessionStorage.getItem('luminose_inscription_premiere');
+    } catch (e) { texte = null; }
+    // La ligne est retirée, pas masquée : seule, l'étape qui reste ne se numérote pas.
+    var ligne = document.querySelector('[data-si-questionnaire]');
+    if (evenement && sante[evenement] === true && premiere === 'oui') ligne.hidden = false; else ligne.remove();
+    var surtitre = document.querySelector('.res-surtitre');
+    if (!texte) return;
+    if (surtitre) {
+      surtitre.firstElementChild.textContent = texte;
+      surtitre.title = texte;
+    }
+    document.querySelector('[data-stage]').textContent = texte;
+    document.querySelector('[data-si-stage]').hidden = false;
+  })();
+</script>
