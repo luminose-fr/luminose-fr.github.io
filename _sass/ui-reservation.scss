@@ -1963,7 +1963,7 @@ html.a-la-banque { overflow: hidden; }
   p { margin: 0.125rem 0 0; }
 
   // Toujours en vue, sauf sur un écran si bas qu'elle couvrirait la banque.
-  @media (min-height: 600px) { position: sticky; top: 8px; z-index: 1; }
+  @media (min-height: 600px) { position: sticky; top: 0; z-index: 1; }
 }
 // Le repli, mis en avant quand la validation de la banque tarde dans la fenêtre.
 .est-mis-en-avant { font-weight: 700; }
