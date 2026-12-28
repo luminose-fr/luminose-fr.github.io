@@ -11,7 +11,7 @@ balises: false
   (POST /v1/oracle/commande), qui fixe le montant — jamais cette page — et crée le
   paiement chez Stancer. Payé et vérifié par gestion (POST /v1/oracle/etat), la
   personne arrive sur la page de confirmation, à son adresse de toujours
-  (confirmation-achat.html). Ouverte en entier, la page de Stancer ramène ici
+  (confirmation-achat.html). La page de Stancer ramène ici
   (?retour=stancer#<référence>). La mécanique : js/paiement.js (data-paiement="oracle").
   Le prix affiché est celui réglé dans Gestion (GET /v1/oracle/prix, js/prix-oracle.js) :
   aucun montant ne s'écrit ici.
@@ -157,11 +157,10 @@ balises: false
           <p>Un instant, je prépare votre paiement…</p>
         </div>
 
-        <div data-vue="carte" hidden>
-          <h1>Payer la commande</h1>
-          <p>L'Oracle de mes ressources, frais de port compris — <strong data-montant></strong>, par carte bancaire, sur la page sécurisée de Stancer, mon prestataire de paiement.</p>
-          <div class="paiement-cadre-conteneur" data-cadre></div>
-          <p class="help">La page de paiement ne s'affiche pas, ou la validation de votre banque reste bloquée&nbsp;? <a href="#" data-payer-repli>Ouvrir la page de paiement</a> (vous reviendrez ensuite ici).</p>
+        {% comment %} Le temps que la page de Stancer s'ouvre. {% endcomment %}
+        <div data-vue="carte" role="status" hidden>
+          <h1>Paiement</h1>
+          <p>J'ouvre la page sécurisée de Stancer, mon prestataire de paiement, pour régler <span data-montant></span> par carte…</p>
         </div>
 
         <div data-vue="verification" role="status" hidden>
