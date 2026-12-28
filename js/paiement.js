@@ -190,61 +190,77 @@
     var consigne = document.createElement('div');
     consigne.className = 'paiement-consigne';
     consigne.setAttribute('role', 'status');
+    consigne.setAttribute('aria-live', 'polite');
     cadre.replaceChildren(consigne, f);
     var fini = false;
     var minuterie = null;
     function conclure() {
       if (fini) return;
       fini = true;
-      clearTimeout(minuterie);
+      validationDeLaBanque(false);
       cadre.replaceChildren();
       apres();
     }
     // La validation de la banque : Stancer donne à sa page toute la largeur de la fenêtre et
     // 480 px de haut, que rien ne change d'ici (ni largeur, ni hauteur, ni échelle, ni plein
-    // écran : mesuré le 28/12/2026). Ce qu'il faut faire tombe sous le pli de ce cadre : la
-    // page le dit donc elle-même, au-dessus, le temps de cette étape.
+    // écran : mesuré le 28/12/2026). Le conteneur passe donc en surcouche sur tout l'écran,
+    // calée sur le cadre de la banque, avec ce qu'il faut faire écrit au-dessus. La fenêtre
+    // n'est jamais déplacée dans la page : cela rechargerait le paiement.
     var aLaBanque = false;
+    var endormis = [];
     function validationDeLaBanque(oui) {
       if (oui === aLaBanque) return;
       aLaBanque = oui;
+      clearTimeout(minuterie);
+      document.documentElement.classList.toggle('a-la-banque', oui);
+      cadre.classList.toggle('est-en-surcouche', oui);
       f.classList.toggle('est-a-la-banque', oui);
       consigne.replaceChildren();
-      if (oui) {
-        [['strong', 'Validez le paiement avec votre banque'],
-          ['p', 'Ouvrez l’application de votre banque sur votre téléphone et acceptez le paiement. Si un code vous est demandé, faites défiler la page de la banque ci-dessous.']
-        ].forEach(function (l) {
-          var el = document.createElement(l[0]);
-          el.textContent = l[1];
-          consigne.appendChild(el);
+      endormis.forEach(function (el) { el.inert = false; });
+      endormis = [];
+      if (!oui) return;
+      // Le reste de la page, sous la surcouche, ne se parcourt plus au clavier.
+      for (var e = cadre; e !== document.body; e = e.parentElement) {
+        Array.prototype.forEach.call(e.parentElement.children, function (el) {
+          if (el !== e && !el.inert) { el.inert = true; endormis.push(el); }
         });
       }
-      var haut = (oui ? consigne : f).getBoundingClientRect().top - 12;
-      if (oui) {
-        // Tout tient, ou l'écran est trop bas pour les deux (moins de 600 px, comme dans la
-        // feuille de style) : la consigne en haut de l'écran. Sinon, le bas du cadre de la
-        // banque en bas de l'écran (Stancer laisse 44 px de blanc dessous) ; la consigne
-        // reste collée en haut, par-dessus le montant que la banque répète.
-        if (window.innerHeight >= 600) haut = Math.max(haut, f.getBoundingClientRect().bottom - 44 + 8 - window.innerHeight);
-      } else if (haut >= 0) return;
-      var doux = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      window.scrollBy({ top: haut, behavior: doux ? 'smooth' : 'auto' });
+      var titre = document.createElement('strong');
+      titre.textContent = 'Confirmez le paiement auprès de votre banque';
+      var texte = document.createElement('p');
+      texte.textContent = 'Validez dans l’application de votre banque, ou saisissez le code qu’elle vous envoie. Si le bas du message est masqué, faites défiler le cadre.';
+      consigne.append(titre, texte);
+      // Écran trop bas pour la consigne et le cadre (moins de 600 px, comme dans la feuille de
+      // style) : la surcouche s'ouvre sur la consigne. Sinon, sur le bas du cadre de la banque
+      // (Stancer laisse 44 px de blanc dessous) : la consigne, collée en haut, ne couvre que
+      // le montant, que la banque répète.
+      cadre.scrollTop = window.innerHeight < 600 ? 0
+        : f.getBoundingClientRect().bottom + cadre.scrollTop - 44 + 8 - window.innerHeight;
+      minuterie = setTimeout(function () {
+        repli.classList.add('est-mis-en-avant');
+        // Le repli de la page est sous la surcouche : il se répète dans la consigne.
+        var lien = document.createElement('a');
+        lien.href = url;
+        lien.textContent = 'Ouvrir la page de paiement';
+        texte.append(' Rien ne se passe\u00a0? ', lien);
+      }, 60000);
     }
+    // Ce qui clôt l'étape de la banque ; un autre statut, intermédiaire, ne la ferme pas.
+    var APRES_LA_BANQUE = ['secure-auth-end', 'secure-auth-error', 'finished', 'error', 'invalid'];
     window.addEventListener('message', function (e) {
-      if (e.origin !== STANCER || e.source !== f.contentWindow || !e.data || typeof e.data !== 'object') return;
+      if (fini || e.origin !== STANCER || e.source !== f.contentWindow || !e.data || typeof e.data !== 'object') return;
       var hauteur = Number(e.data.height);
       // Sa page occupe toute la fenêtre : elle annonce au moins la hauteur que nous lui donnons,
       // plus 10. Suivre ce chiffre agrandissait la fenêtre à chaque message, et creusait un vide
       // autour du contenu (28/12/2026). Elle ne grandit que si le contenu dépasse vraiment.
       // Pendant la validation de la banque, la hauteur est fixée par la feuille de style.
       if (e.data.status !== 'secure-auth-start' && !aLaBanque && hauteur - 10 > f.clientHeight) f.style.height = Math.min(1400, hauteur) + 'px';
-      if (e.data.status === 'secure-auth-start') {
-        clearTimeout(minuterie);
-        minuterie = setTimeout(function () { repli.classList.add('est-mis-en-avant'); }, 60000);
+      if (e.data.status === 'secure-auth-start') validationDeLaBanque(true);
+      if (APRES_LA_BANQUE.indexOf(e.data.status) !== -1 && aLaBanque) {
+        validationDeLaBanque(false);
+        f.scrollIntoView({ block: 'start' });
       }
-      if (e.data.status === 'secure-auth-end' || e.data.status === 'secure-auth-error') clearTimeout(minuterie);
-      if (e.data.status === 'finished' || e.data.status === 'error') return conclure();
-      if (e.data.status) validationDeLaBanque(e.data.status === 'secure-auth-start');
+      if (e.data.status === 'finished' || e.data.status === 'error') conclure();
     });
     var tours = 0;
     (function sonde() {
@@ -256,7 +272,7 @@
         });
       }, 4000);
     })();
-    return function () { fini = true; clearTimeout(minuterie); cadre.replaceChildren(); };
+    return function () { fini = true; validationDeLaBanque(false); cadre.replaceChildren(); };
   }
   function surUnTelephone() { return window.matchMedia('(max-width: 768px), (pointer: coarse)').matches; }
   // Sur ordinateur, le paiement prend la place du récapitulatif : la synthèse vient d'être
