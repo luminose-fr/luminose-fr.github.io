@@ -1725,6 +1725,9 @@
   });
   window.addEventListener('pagehide', function () {
     clearTimeout(enregistrementPrevu);
+    // Sans formulaire montré (« Ouvrez ce questionnaire par votre lien »), rien à garder :
+    // un brouillon vide faisait dire à la page rechargée « Votre séance est réservée ».
+    if (form.hidden) return;
     enregistrer();
   });
 
