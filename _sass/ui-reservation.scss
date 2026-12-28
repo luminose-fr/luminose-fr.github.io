@@ -1927,11 +1927,31 @@ $ciel-plein: linear-gradient(var(--ciel-haut), var(--ciel-haut)) fill 0 / 0 / 0 
 }
 // Pendant la validation de la banque : plus large que la colonne, centrée sur elle, sans
 // jamais dépasser l'écran. 832 px donnent 800 px à la page de la banque.
-.paiement-cadre.est-a-la-banque {
+.paiement-cadre.est-a-la-banque,
+.paiement-consigne:not(:empty) {
   --largeur-banque: min(832px, 100vw - 3rem);
   width: var(--largeur-banque);
   max-width: none;
   margin-left: calc((100% - var(--largeur-banque)) / 2);
+}
+// La hauteur exacte de la page de Stancer à cette étape (762 px) : plus haute, elle centre
+// son contenu et le vide revient. Prime sur la hauteur posée par js/paiement.js.
+.paiement-cadre.est-a-la-banque { height: 764px !important; }
+// La consigne au-dessus du cadre de la banque (28/12/2026) : elle reste en vue quand l'écran
+// est trop bas pour tout montrer, sauf s'il est si bas qu'elle couvrirait la banque.
+.paiement-consigne:not(:empty) {
+  margin-bottom: 0.75rem;
+  padding: 0.875rem 1.25rem;
+  border-radius: 12px;
+  background-color: var(--encart);
+  color: var(--texte);
+  font-size: 1rem;
+  line-height: 1.4;
+
+  strong { display: block; color: var(--fort); font-size: 1.125rem; }
+  p { margin: 0.125rem 0 0; }
+
+  @media (min-height: 600px) { position: sticky; top: 8px; z-index: 6; }
 }
 // Le repli, mis en avant quand la validation de la banque tarde dans la fenêtre.
 .est-mis-en-avant { font-weight: 700; }
